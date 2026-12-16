@@ -23,6 +23,7 @@ vi.mock("@/hooks/useItuCourseCatalog", () => ({ useItuCourseCatalog: () => ({ br
 vi.mock("@/lib/i18n/client", () => ({ useLanguage: () => ({
   language: "en", t: (key: string, values?: Record<string, string | number>) => translate("en", key, values),
 }) }));
+import SmartSemesterPlanner from "@/components/semester-planner/SmartSemesterPlanner";
 import CurriculumExplorer, { ElectiveDetails } from "@/components/curriculum/CurriculumExplorer";
 
 afterEach(() => { state.effects = []; state.updates = []; state.query = ""; state.initialValues.clear(); state.currentValues.clear(); state.hookIndex = 0; state.profile = null; vi.unstubAllGlobals(); });
@@ -172,8 +173,7 @@ it("keeps an available faculty's programs when another faculty endpoint fails", 
   expect(html).toContain("Computer Engineering");
 });
 
-it("shows equivalence evidence limitations before generating a semester plan", async () => {
-  const { default: SmartSemesterPlanner } = await import("@/components/semester-planner/SmartSemesterPlanner");
+it("shows equivalence evidence limitations before generating a semester plan", () => {
   const enrollment = { id: "main", type: "main", facultyId: "1", facultyName: "Science", educationLevel: "undergraduate", planType: "undergraduate", programCode: "FZT_LS", programName: "Physics", curriculumPlanId: 2611, curriculumPlanName: "Plan" };
   state.profile = { ...EMPTY_PROFILE, programEnrollments: [enrollment] };
   state.initialValues.set(0, [{ enrollment, curriculum: { planId: 2611, programCode: "FZT_LS", title: "Physics", planTitle: "Plan", semesters: [], prerequisites: {}, equivalenceRules: [], prerequisiteBranchesLoaded: [], prerequisiteDataAvailable: true, warnings: ["Official equivalence coverage is unavailable for this curriculum."], fetchedAt: "2026-01-01T00:00:00.000Z" }, progress: { version: 3, planId: 2611, courses: {} } }]);
@@ -182,8 +182,7 @@ it("shows equivalence evidence limitations before generating a semester plan", a
   expect(html).toContain("Official equivalence coverage is unavailable for this curriculum.");
 });
 
-it("offers a collapsed OBS review for skipped courses without showing prerequisite warnings", async () => {
-  const { default: SmartSemesterPlanner } = await import("@/components/semester-planner/SmartSemesterPlanner");
+it("offers a collapsed OBS review for skipped courses without showing prerequisite warnings", () => {
   const enrollment = { id: "main", type: "main", facultyId: "1", facultyName: "Science", educationLevel: "undergraduate", planType: "undergraduate", programCode: "MAT_LS", programName: "Mathematics", curriculumPlanId: 2611, curriculumPlanName: "Plan" };
   state.profile = { ...EMPTY_PROFILE, programEnrollments: [enrollment] };
   state.initialValues.set(0, [{
