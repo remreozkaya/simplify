@@ -46,21 +46,18 @@ export function parseElectiveGroup(
     const title = clean(whole.slice(whole.indexOf(rawCode) + rawCode.length));
     if (!title) return;
     const language = normalizeCourseLanguage($(cells[1]).text());
+    const theoryHours = firstNumericValue($(cells[4]).text());
+    const tutorialHours = firstNumericValue($(cells[5]).text());
+    const labHours = firstNumericValue($(cells[6]).text());
     courses.push({
       code,
       title,
       ...(language ? { language } : {}),
       creditOptions: parseNumericOptions($(cells[2]).text()),
       ectsOptions: parseNumericOptions($(cells[3]).text()),
-      ...(firstNumericValue($(cells[4]).text()) !== undefined
-        ? { theoryHours: firstNumericValue($(cells[4]).text()) }
-        : {}),
-      ...(firstNumericValue($(cells[5]).text()) !== undefined
-        ? { tutorialHours: firstNumericValue($(cells[5]).text()) }
-        : {}),
-      ...(firstNumericValue($(cells[6]).text()) !== undefined
-        ? { labHours: firstNumericValue($(cells[6]).text()) }
-        : {}),
+      ...(theoryHours !== undefined ? { theoryHours } : {}),
+      ...(tutorialHours !== undefined ? { tutorialHours } : {}),
+      ...(labHours !== undefined ? { labHours } : {}),
     });
   });
   return {
