@@ -183,3 +183,19 @@ describe("ITU curriculum parsers", () => {
     });
   });
 });
+
+it.each(["-1", "0x10", "1e2", "3 / invalid", "20 / 40", "9 5"])(
+  "keeps ambiguous or malformed prerequisite credit thresholds unknown (%s)", value => {
+    const { records } = parsePrerequisites(`<table><tbody><tr><td>MAT 201</td><td></td><td></td><td>${value}</td></tr></tbody></table>`);
+    expect(records[0].expression?.kind).toBe("unknown");
+    expect(records[0].minimumCredits).toBeUndefined();
+  },
+);
+
+it("preserves uncertainty when two rows disagree about a prerequisite", () => {
+  const row = (credits: number) => `<tr><td>MAT 201</td><td></td><td></td><td>${credits}</td></tr>`;
+  const read = (...values: number[]) => parsePrerequisites(`<table><tbody>${values.map(row).join("")}</tbody></table>`).records[0];
+  expect(read(60, 40).expression?.kind).toBe("unknown");
+  expect(read(40, 60).expression?.kind).toBe("unknown");
+  expect(read(60, 60).minimumCredits).toBe(60);
+});
