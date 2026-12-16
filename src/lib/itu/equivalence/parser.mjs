@@ -1,6 +1,9 @@
 import * as cheerio from "cheerio";
 
-import { isValidCourseCode, normalizeCourseCode } from "../courseCode.mjs";
+import { COURSE_BRANCH_SOURCE, COURSE_CODE_SOURCE, normalizeCourseCode } from "../courseCode.mjs";
+
+const spacedBranch = new RegExp(String.raw`^(${COURSE_BRANCH_SOURCE})\s+`, "u");
+const leadingCode = new RegExp(String.raw`^${COURSE_CODE_SOURCE}(?=\s|[A-ZÇĞİÖŞÜ]|$)`, "u");
 
 function clean(value) {
   return value.replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
@@ -8,16 +11,14 @@ function clean(value) {
 
 function leadingCourseCode(value, knownCourseCodes = []) {
   const cleaned = clean(value);
-  const compact = cleaned.replace(/^([A-ZÇĞİÖŞÜ]{2,8})\s+/u, "$1");
-  const known = knownCourseCodes
-    .map((code) => ({ normalized: normalizeCourseCode(code), compact: normalizeCourseCode(code).replace(/\s+/g, "") }))
-    .filter((course) => compact.startsWith(course.compact))
-    .sort((first, second) => second.compact.length - first.compact.length)[0];
+  const compact = cleaned.replace(spacedBranch, "$1");
+  // OBS sometimes joins the title directly to the target code.
+  const known = knownCourseCodes.find(course => compact.startsWith(course.compact));
   if (known) return { normalized: known.normalized, official: known.normalized };
-  const match = cleaned.match(/^([A-ZÇĞİÖŞÜ]{2,8})\s*(\d{2,5}[A-Z]{0,3})(?=\s|[A-ZÇĞİÖŞÜ]|$)/u);
+  const match = cleaned.match(leadingCode);
   if (!match) return null;
-  const official = `${match[1]} ${match[2]}`;
-  return isValidCourseCode(official) ? { normalized: normalizeCourseCode(official), official } : null;
+  const official = `${match[1]} ${match[2]}${match[3]}`;
+  return { normalized: official, official };
 }
 
 function cellLines($, cell) {
@@ -34,6 +35,10 @@ function cellLines($, cell) {
  */
 export function parseOfficialEquivalenceTable(html, knownTargetCourseCodes = []) {
   const $ = cheerio.load(html);
+  const targets = knownTargetCourseCodes
+    .map(normalizeCourseCode)
+    .map(normalized => ({ normalized, compact: normalized.replace(/\s+/g, "") }))
+    .sort((first, second) => second.compact.length - first.compact.length);
   const records = [];
   const failures = [];
   const tables = $("table").filter((_, table) => {
@@ -44,7 +49,7 @@ export function parseOfficialEquivalenceTable(html, knownTargetCourseCodes = [])
   tables.find("tbody tr").each((rowIndex, row) => {
     const cells = $(row).find("td");
     if (cells.length < 2) return;
-    const target = leadingCourseCode($(cells[0]).text(), knownTargetCourseCodes);
+    const target = leadingCourseCode($(cells[0]).text(), targets);
     if (!target) {
       failures.push({ row: rowIndex + 1, reason: "Target course code could not be parsed.", raw: clean($(cells[0]).text()) });
       return;

@@ -4,7 +4,7 @@ import { calculateGpa } from "@/lib/curriculum/transcript";
 import { mergeTranscriptCourses } from "@/lib/curriculum/transcriptStore";
 import type { TranscriptCourseRecord } from "@/lib/curriculum/types";
 import type { Language } from "@/lib/i18n/translations";
-import { courseLanguageVariants, normalizeCourseCode } from "@/lib/itu/courseCode.mjs";
+import { courseLanguageVariants, isValidCourseCode, normalizeCourseCode } from "@/lib/itu/courseCode.mjs";
 import type { WeeklyProgram } from "@/types/calendar";
 
 export const CURRENT_SEMESTER_STORAGE_KEY = "simplify-current-semester-v1";
@@ -82,7 +82,7 @@ export function importWeeklySemesterCourses(
   program.courseSelections.forEach(selection => {
     if (!selection.sectionId) return;
     const code = selection.courseId.replace(/^[^:]+:/, "");
-    if (/^[A-ZÇĞİÖŞÜ]{2,8}\s*\d{2,5}[A-Z]{0,3}$/u.test(code)) add(code);
+    if (isValidCourseCode(code)) add(code);
   });
   return [...courses.values()];
 }

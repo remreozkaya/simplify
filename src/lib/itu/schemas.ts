@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidCourseBranchCode } from "@/lib/itu/courseCode.mjs";
 
 import type {
   ItuBranch,
@@ -123,8 +124,8 @@ const branchCodeSchema = z.preprocess(
     .string()
     .min(2)
     .max(12)
-    .regex(
-      BRANCH_CODE_PATTERN,
+    .refine(
+      code => BRANCH_CODE_PATTERN.test(code) || isValidCourseBranchCode(code),
       "Branch code contains invalid characters.",
     ),
 );

@@ -1,10 +1,11 @@
 import storedEquivalences from "@/data/itu/equivalences.json";
 import { z } from "zod";
 
+import { isValidCourseCode, normalizeCourseCode } from "@/lib/itu/courseCode.mjs";
 import { GRADES } from "@/lib/curriculum/grades";
 import type { EquivalenceRule, EquivalenceStore } from "@/lib/curriculum/equivalence";
 
-const courseCode = z.string().regex(/^[A-ZÇĞİÖŞÜ]{2,8}\s\d{2,5}[A-Z]{0,3}$/u);
+const courseCode = z.string().refine(code => isValidCourseCode(code) && code === normalizeCourseCode(code));
 const ruleSchema = z.object({
   id: z.string().min(1), curriculumId: z.string().min(1), programId: z.number().int().positive(),
   programCode: z.string().min(1), planType: z.string().min(1), planTypeId: z.number().int().positive(),
