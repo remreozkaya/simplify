@@ -1,5 +1,4 @@
 import { gradePoint, isGrade, isPassingGrade } from "@/lib/curriculum/grades";
-import type { Grade } from "@/lib/curriculum/grades";
 import type { TranscriptCourseRecord } from "@/lib/curriculum/types";
 import { isValidCourseCode, normalizeCourseCode } from "@/lib/itu/courseCode.mjs";
 
@@ -58,7 +57,7 @@ function makeRecord(cells: string[], section: Exclude<Section, null>): string | 
   const credit = parseCredit(creditValue ?? "");
   if (!credit) return "Credit must be a number or counted/transcript pair.";
   if (!gradeValue || !isGrade(gradeValue)) return `Unknown grade: ${gradeValue || "empty"}.`;
-  const grade = gradeValue as Grade;
+  const grade = gradeValue;
   return {
     term, crn, courseCode: normalizedCode, courseName,
     ...(courseLanguage ? { courseLanguage: courseLanguage.toUpperCase() } : {}),
@@ -118,12 +117,13 @@ export function parseTranscriptMarkdown(markdown: string): TranscriptParseResult
     const cells = cellsOf(cleanedRow);
     if (!cells.length) return;
     const first = cells[0].toLocaleLowerCase("tr-TR");
+    const english = cells[0].toLowerCase();
     if (/^\d+\s*\.?\s*(?:yarıyıl|yariyil|semester)$/iu.test(first) || /^\d+(?:st|nd|rd|th)\s+semester$/iu.test(first)) {
       flushPending(); semesterMode = true; section = "calculated"; return;
     }
-    if (first === "completed english courses" || first === "ingilizce tamamlanan dersler") { flushPending(); semesterMode = false; section = "calculated"; return; }
+    if (english === "completed english courses" || first === "ingilizce tamamlanan dersler") { flushPending(); semesterMode = false; section = "calculated"; return; }
     if (first === "non-calculated courses" || first === "kullanılmayan dersler") { flushPending(); semesterMode = false; section = "non-calculated"; return; }
-    if (isHeader(cells) && cells.some((cell) => ["sayılan kredi", "counted credit"].includes(cell.toLocaleLowerCase("tr-TR")))) {
+    if (isHeader(cells) && cells.some((cell) => cell.toLocaleLowerCase("tr-TR") === "sayılan kredi" || cell.toLowerCase() === "counted credit")) {
       flushPending(); semesterMode = true; section = "calculated"; return;
     }
     if (isSeparator(cells) || isHeader(cells) || cells.every((cell) => !cell)) return;

@@ -145,3 +145,17 @@ describe("transcript parser", () => {
     expect(parsed.invalidRows[0].reason).toContain("Term");
   });
 });
+
+it("recognizes uppercase English summaries and credit headers alongside Turkish headings", () => {
+  const parsed = parseTranscriptMarkdown([
+    "COMPLETED ENGLISH COURSES",
+    "202510\t1\tMAT103E\tMath\t4\tAA",
+    "TERM\tCRN\tCOURSE CODE\tCOURSE NAME\tLANGUAGE\tGRADE\tCOUNTED CREDIT\tCREDIT",
+    "202520\t2\tFIZ101E\tPhysics\tEN\tBB\t2\t3",
+    "KULLANILMAYAN DERSLER",
+    "202520\t3\tBED101\tSport\tTR\t1\tDD",
+  ].join("\n"));
+  expect(parsed.invalidRows).toEqual([]);
+  expect(parsed.nonCalculatedCourses).toHaveLength(1);
+  expect(calculateGpa([...parsed.calculatedCourses, ...parsed.nonCalculatedCourses])).toBeCloseTo(25 / 7);
+});
