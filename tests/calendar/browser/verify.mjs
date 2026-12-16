@@ -13,6 +13,7 @@ await mkdir(screenshots, { recursive: true });
 const server = await createServer({
   configFile: false, root,
   resolve: { alias: { "@": resolve(root, "src"), "next/link": resolve(root, "tests/calendar/browser/nextLink.tsx") } },
+  optimizeDeps: { entries: ["tests/calendar/browser/index.html"] },
   oxc: { jsx: { runtime: "automatic" } },
   server: { host: "127.0.0.1", port: 3108, strictPort: true },
 });

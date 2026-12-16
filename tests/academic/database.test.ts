@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { ACADEMIC_KEYS } from '@/lib/academic/keys';
 
 const a = '11111111-1111-4111-8111-111111111111';
 const b = '22222222-2222-4222-8222-222222222222';
@@ -31,6 +32,24 @@ async function asUser(id: string) {
 async function save(revision: number, payload: unknown = 'saved') {
   return db.query<{ revision: number; payload: unknown }>('select * from public.save_academic_record($1, $2::jsonb, $3)', [key, payload === null ? null : JSON.stringify(payload), revision]);
 }
+
+it('accepts every application record key and rejects unknown keys atomically', async () => {
+  const owner = '33333333-3333-4333-8333-333333333333';
+  await db.exec('reset role; begin');
+  try {
+    await db.query('insert into auth.users values ($1)', [owner]);
+    await asUser(owner);
+    const insert = 'select record_key from public.save_academic_record($1, null, 0)';
+    for (const recordKey of ACADEMIC_KEYS) {
+      expect((await db.query(insert, [recordKey])).rows).toEqual([{ record_key: recordKey }]);
+    }
+    await expect(db.query(insert, ['simplify-theme'])).rejects.toMatchObject({ code: '23514' });
+  } finally {
+    await db.exec('rollback');
+    await asUser(owner);
+  }
+  expect((await db.query('select * from public.academic_records')).rows).toEqual([]);
+});
 
 it('enforces RLS, atomic revision checks, reset tombstones and deletion cascade in PostgreSQL', async () => {
   await asUser(a);
