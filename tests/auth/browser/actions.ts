@@ -24,3 +24,5 @@ export async function changePasswordAction() { return { status: "success" as con
 export async function saveProfileAction() { return { status: "error" as const, message: "Fixture profile action." }; }
 export async function exportAccountAction() { return { status: "error" as const }; }
 export async function deleteAccountAction() { return { status: "error" as const }; }
+
+export async function logoutAction() { throw new Error("Unexpected fixture logout"); }

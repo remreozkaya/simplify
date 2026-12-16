@@ -1,3 +1,4 @@
+import AppNavigation from "@/components/AppNavigation";
 import { bindAcademicStorage } from "@/lib/academic/storage";
 import { createRoot } from "react-dom/client";
 import LocalizedMetadata from "@/components/LocalizedMetadata";
@@ -15,4 +16,17 @@ const mode = new URLSearchParams(location.search).get("mode");
 const Form = mode === "profile" ? <ProfileProvider initialProfile={EMPTY_PROFILE}><ProfilePage email="fixture@example.invalid" canChangePassword deletionAvailable={false} /></ProfileProvider> : mode === "login" ? <LoginForm nextPath="/" /> : mode === "forgot" ? <ForgotPasswordForm /> : mode === "reset" ? <ResetPasswordForm /> : <SignupForm />;
 // Isolated fixture storage; production requires account hydration.
 bindAcademicStorage(window.localStorage);
-createRoot(document.getElementById("root")!).render(<main className={mode === "profile" ? "mx-auto p-4" : "mx-auto max-w-md p-4"}><LocalizedMetadata /><LanguageToggle />{Form}</main>);
+createRoot(document.getElementById("root")!).render(
+  mode === "navigation" ? (
+    <ProfileProvider initialProfile={EMPTY_PROFILE}>
+      <AppNavigation />
+      <main id="main-content" tabIndex={-1} />
+    </ProfileProvider>
+  ) : (
+    <main className={mode === "profile" ? "mx-auto p-4" : "mx-auto max-w-md p-4"}>
+      <LocalizedMetadata />
+      <LanguageToggle />
+      {Form}
+    </main>
+  ),
+);

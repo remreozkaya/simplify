@@ -76,6 +76,22 @@ try {
   await page.getByRole("button", { name: /^Show / }).first().click();
   for (const name of ["currentPassword", "newPassword", "confirmPassword"]) assert.equal(await page.locator(`input[name="${name}"]`).inputValue(), "");
   evidence.push({ mode: "profile", stage: "success then language/visibility toggle", passwordsCleared: true });
+  await page.goto("http://127.0.0.1:3109/tests/auth/browser/index.html?mode=navigation");
+  const trigger = page.locator("nav button[aria-expanded]");
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 480 });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    const preview = page.locator("#profile-preview");
+    await preview.waitFor();
+    const box = await preview.boundingBox();
+    assert.ok(box && box.x >= 0 && box.x + box.width <= width && box.y + box.height <= 480,
+      `Profile preview clipped at ${width}px`);
+    await page.keyboard.press("Escape");
+    await preview.waitFor({ state: "hidden" });
+    assert.ok(await trigger.evaluate(button => button === document.activeElement));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ result: "passed", evidence, screenshots }, null, 2));
 } finally {
