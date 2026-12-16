@@ -81,7 +81,7 @@ function ProfileControl() {
         aria-label={t("navigation.profilePreview")}
         aria-controls={open ? "profile-preview" : undefined}
         aria-expanded={open}
-        className="inline-grid size-11 place-items-center rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+        className="inline-grid size-11 place-items-center rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 dark:hover:text-blue-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
       >
         {initials ? (
           <span className="text-xs" aria-hidden="true">
@@ -97,7 +97,7 @@ function ProfileControl() {
           id="profile-preview"
           role="region"
           aria-label={t("navigation.profilePreview")}
-          className="absolute right-0 top-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-2rem)] break-words rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xl dark:border-slate-700 dark:bg-slate-900"
+          className="absolute -right-12 xl:right-0 max-h-[calc(100dvh-5rem)] overflow-y-auto top-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-2rem)] break-words rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xl dark:border-slate-700 dark:bg-slate-900"
         >
           {complete ? (
             <>
@@ -177,7 +177,7 @@ export default function AppNavigation() {
           className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-950 dark:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
         >
           <BrandMark />
-          Simplify
+          <span className="max-[360px]:sr-only">Simplify</span>
         </Link>
         <div className="hidden flex-1 gap-1 text-sm font-semibold text-slate-600 dark:text-slate-300 xl:flex">
           {planningTools.map((link) => {
@@ -210,7 +210,7 @@ export default function AppNavigation() {
               <span className="sr-only">{t("navigation.primary")}</span>
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
             </summary>
-            <div className="absolute left-4 right-4 top-[calc(100%+8px)] grid max-h-[70svh] gap-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-2">
+            <div className="absolute left-4 right-4 top-[calc(100%+8px)] grid max-h-[calc(100dvh-5rem)] gap-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-2">
               {planningTools.map(link => <Link key={link.href} href={link.href} aria-current={pathname.startsWith(link.href) ? "page" : undefined} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className={`flex min-h-11 items-center rounded-lg px-3 py-3 text-sm font-medium ${pathname.startsWith(link.href) ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`}>{t(link.label)}</Link>)}
             </div>
           </details>
