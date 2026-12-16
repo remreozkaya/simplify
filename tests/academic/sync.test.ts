@@ -214,3 +214,52 @@ it('keeps an account-change lock terminal when an older response arrives afterwa
   expect(() => f.sync.setItem(key, '"must not reopen"')).toThrow();
   f.sync.dispose();
 });
+
+it('does not roll back a completed save when a previous refresh arrives late', async () => {
+  const f = fixture();
+  await f.sync.initialize();
+  let release!: () => void;
+  f.transport.load = async userId => {
+    await new Promise<void>(resolve => { release = resolve; });
+    return { userId, records: [] };
+  };
+  const refresh = f.sync.refresh();
+  f.sync.setItem(key, '"new"');
+  await f.sync.flush();
+  release();
+  await refresh;
+  expect(f.sync.getItem(key)).toBe('"new"');
+  f.sync.setItem(key, '"next"');
+  await f.sync.flush();
+  expect(f.sync.getSnapshot().status).toBe('saved');
+  f.sync.dispose();
+});
+
+it('keeps the latest refresh when two responses arrive in reverse order', async () => {
+  const f = fixture();
+  await f.sync.initialize();
+  const load = f.transport.load;
+  let release!: () => void;
+  f.transport.load = async userId => {
+    await new Promise<void>(resolve => { release = resolve; });
+    return { userId, records: [{ record_key: key, payload: 'older', revision: 1 }] };
+  };
+  const older = f.sync.refresh();
+  f.transport.load = load;
+  f.remote('latest', 2);
+  await f.sync.refresh();
+  release();
+  await older;
+  expect(f.sync.getItem(key)).toBe('"latest"');
+  f.sync.dispose();
+});
+
+it('keeps local work locked when the server sends an unsupported record version', async () => {
+  const f = fixture();
+  f.transport.load = async userId => ({
+    userId, records: [{ record_key: key, payload: 'future', revision: 1, schema_version: 2 }],
+  });
+  await f.sync.initialize();
+  expect(f.sync.getSnapshot()).toMatchObject({ ready: false, status: 'error' });
+  f.sync.dispose();
+});
