@@ -17,7 +17,7 @@ export function applySessionPersistence(
     ...options, httpOnly: true, secure: process.env.NODE_ENV === "production",
     sameSite: "lax", path: "/",
   };
-  if (remember !== false) return sessionOptions;
+  if (remember !== false || options.maxAge === 0) return sessionOptions;
   delete sessionOptions.maxAge;
   delete sessionOptions.expires;
   return sessionOptions;

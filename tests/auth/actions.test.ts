@@ -118,14 +118,14 @@ describe("isolated authentication action integration", () => {
   });
 
   it("refuses password reset with an expired provider session despite a recovery cookie", async () => {
-    mocks.cookieValues.set(RECOVERY_COOKIE, "1");
+    mocks.cookieValues.set(RECOVERY_COOKIE, verified.id);
     mocks.getUser.mockResolvedValue({ data: { user: null }, error: { code: "session_expired" } });
     expect(await resetPasswordAction(idle, reset())).toMatchObject({ status: "error", message: "This password reset link is invalid or has expired." });
     expect(mocks.updateUser).not.toHaveBeenCalled();
   });
 
   it("updates recovery password, ends the temporary session and removes auth cookies", async () => {
-    mocks.cookieValues.set(RECOVERY_COOKIE, "1");
+    mocks.cookieValues.set(RECOVERY_COOKIE, verified.id);
     mocks.cookieValues.set("sb-disposable-auth-token.0", "fixture");
     await expect(resetPasswordAction(idle, reset())).rejects.toThrow("REDIRECT:/reset-password?updated=1");
     expect(mocks.updateUser).toHaveBeenCalledWith({ password: "NewPassword123!" });
@@ -183,10 +183,46 @@ describe("isolated authentication action integration", () => {
     expect(mocks.signOut).toHaveBeenCalledOnce();
   });
 
+  it("rejects a reset when another account is now signed in", async () => {
+    mocks.cookieValues.set(RECOVERY_COOKIE, "previous-account");
+    expect(await resetPasswordAction(idle, reset())).toMatchObject({ status: "error" });
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("checks the account returned by password reauthentication", async () => {
+    mocks.signInWithPassword.mockResolvedValue({ data: { user: { ...verified, id: "other" } }, error: null });
+    expect(await changePasswordAction(idle, change())).toMatchObject({ status: "error" });
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("does not turn a signup token into password recovery by changing the redirect", async () => {
+    const response = await authCallback(new NextRequest("http://localhost:3000/auth/callback?token_hash=fixture&type=signup&next=%2Freset-password"));
+    expect(response.headers.get("location")).toBe("http://localhost:3000/reset-password?error=invalid");
+    expect(mocks.verifyOtp).not.toHaveBeenCalled();
+    expect(mocks.setCookie).not.toHaveBeenCalled();
+  });
+
+  it("uses the selected PKCE flow and refuses non-recovery exchanges for resets", async () => {
+    mocks.exchangeCodeForSession.mockResolvedValue({ data: { user: verified, redirectType: null }, error: null });
+    const response = await authCallback(new NextRequest("http://localhost:3000/auth/callback?code=fixture&sb_flow_id=selected_flow&next=%2Freset-password"));
+    expect(mocks.exchangeCodeForSession).toHaveBeenCalledWith("fixture", { flowId: "selected_flow" });
+    expect(response.headers.get("location")).toBe("http://localhost:3000/reset-password?error=invalid");
+    expect(mocks.setCookie).not.toHaveBeenCalled();
+    expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
+  });
+
+  it("binds a verified recovery OTP to the returned user", async () => {
+    mocks.verifyOtp.mockResolvedValue({ data: { user: verified }, error: null });
+    const response = await authCallback(new NextRequest("http://localhost:3000/auth/callback?token_hash=fixture&type=recovery&next=%2Freset-password"));
+    expect(response.headers.get("location")).toBe("http://localhost:3000/reset-password");
+    expect(mocks.setCookie).toHaveBeenCalledWith(RECOVERY_COOKIE, verified.id, expect.objectContaining({ maxAge: 900, httpOnly: true }));
+  });
+
   it("opens a bounded recovery session after successful callback", async () => {
+    mocks.exchangeCodeForSession.mockResolvedValue({ data: { user: verified, redirectType: "recovery" }, error: null });
     const response = await authCallback(new NextRequest("http://localhost:3000/auth/callback?code=fixture&next=%2Freset-password"));
     expect(response.headers.get("location")).toBe("http://localhost:3000/reset-password");
-    expect(mocks.setCookie).toHaveBeenCalledWith(RECOVERY_COOKIE, "1", expect.objectContaining({ maxAge: 900, httpOnly: true }));
+    expect(mocks.setCookie).toHaveBeenCalledWith(RECOVERY_COOKIE, verified.id, expect.objectContaining({ maxAge: 900, httpOnly: true }));
     expect(mocks.signOut).not.toHaveBeenCalled();
   });
 

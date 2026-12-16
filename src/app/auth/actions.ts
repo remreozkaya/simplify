@@ -92,6 +92,7 @@ export async function loginAction(
   }
 
   const cookieStore = await cookies();
+  cookieStore.delete(RECOVERY_COOKIE);
   cookieStore.set(
     REMEMBER_COOKIE,
     remember ? "1" : "0",
@@ -292,7 +293,8 @@ export async function resetPasswordAction(
   }
 
   const cookieStore = await cookies();
-  if (cookieStore.get(RECOVERY_COOKIE)?.value !== "1") {
+  const recoveryUserId = cookieStore.get(RECOVERY_COOKIE)?.value;
+  if (!recoveryUserId) {
     return {
       status: "error",
       message: "This password reset link is invalid or has expired.",
@@ -302,7 +304,7 @@ export async function resetPasswordAction(
   try {
     const supabase = await createClient({ remember: false });
     const { data: userData, error: userError } = await supabase.auth.getUser();
-    if (userError || !userData.user) {
+    if (userError || userData.user?.id !== recoveryUserId) {
       return {
         status: "error",
         message: "This password reset link is invalid or has expired.",

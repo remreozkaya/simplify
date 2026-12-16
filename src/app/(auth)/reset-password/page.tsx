@@ -41,7 +41,7 @@ export default async function ResetPasswordPage({
   const cookieStore = await cookies();
   const invalid =
     params.error === "invalid" ||
-    cookieStore.get(RECOVERY_COOKIE)?.value !== "1";
+    !cookieStore.get(RECOVERY_COOKIE)?.value;
 
   if (invalid) {
     return (

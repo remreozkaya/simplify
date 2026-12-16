@@ -32,40 +32,38 @@ export async function GET(request: NextRequest) {
   const tokenHash = url.searchParams.get("token_hash");
   const rawType = url.searchParams.get("type") as EmailOtpType | null;
 
+  const resetting = nextPath.startsWith("/reset-password");
+  const invalid = () => NextResponse.redirect(new URL(failurePath(nextPath), url.origin));
   try {
     const supabase = await createClient({ remember: false });
-    let error = null;
+    let recoveryUserId: string | undefined;
 
     if (code) {
-      ({ error } = await supabase.auth.exchangeCodeForSession(code));
+      const flowId = url.searchParams.get("sb_flow_id");
+      const { data, error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
+      if (error) return invalid();
+      // Supabase returns the PKCE verifier's redirect type at runtime.
+      if ("redirectType" in data && data.redirectType === "recovery") recoveryUserId = data.user.id;
     } else if (tokenHash && rawType && EMAIL_OTP_TYPES.has(rawType)) {
-      ({ error } = await supabase.auth.verifyOtp({
-        token_hash: tokenHash,
-        type: rawType,
-      }));
+      if (resetting !== (rawType === "recovery")) return invalid();
+      const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: rawType });
+      if (error) return invalid();
+      if (rawType === "recovery") recoveryUserId = data.user?.id;
     } else {
-      return NextResponse.redirect(new URL(failurePath(nextPath), url.origin));
+      return invalid();
     }
 
-    if (error) {
-      return NextResponse.redirect(new URL(failurePath(nextPath), url.origin));
-    }
-
-    if (nextPath.startsWith("/reset-password")) {
-      const cookieStore = await cookies();
-      cookieStore.set(
-        RECOVERY_COOKIE,
-        "1",
-        secureCookieOptions(RECOVERY_MAX_AGE),
-      );
+    const cookieStore = await cookies();
+    if (resetting && recoveryUserId) {
+      cookieStore.set(RECOVERY_COOKIE, recoveryUserId, secureCookieOptions(RECOVERY_MAX_AGE));
       return NextResponse.redirect(new URL(nextPath, url.origin));
     }
 
-    // Email confirmation establishes a temporary PKCE session. End it so the
-    // product flow remains verification -> explicit login -> application.
-    await supabase.auth.signOut();
+    cookieStore.delete(RECOVERY_COOKIE);
+    await supabase.auth.signOut({ scope: "local" });
+    if (resetting || recoveryUserId) return invalid();
     return NextResponse.redirect(new URL(nextPath, url.origin));
   } catch {
-    return NextResponse.redirect(new URL(failurePath(nextPath), url.origin));
+    return invalid();
   }
 }
