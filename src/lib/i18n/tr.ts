@@ -182,7 +182,6 @@ const tr = {
     heroTitleLine2: "Tek bir yerde.",
     startPlanning: "Planlamaya başla",
     exploreCurriculum: "Müfredatı keşfet",
-    closingTitle: "Bir sonraki dönemini planla.",
 
     description: "Akademik ilerlemenizi inceleyin, dönem derslerinizi seçin ve haftalık programınızı oluşturun.",
     yourPrograms: "Akademik programlarınız",

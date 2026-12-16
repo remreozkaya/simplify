@@ -185,7 +185,6 @@ const en = {
     heroTitleLine2: "All in one place.",
     startPlanning: "Start planning",
     exploreCurriculum: "Explore curriculum",
-    closingTitle: "Plan your next semester.",
 
     description: "Review your academic progress, choose semester courses and build your weekly schedule.",
     yourPrograms: "Your academic programs",
