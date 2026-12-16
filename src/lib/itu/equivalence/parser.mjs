@@ -13,9 +13,12 @@ function leadingCourseCode(value, knownCourseCodes = []) {
   const cleaned = clean(value);
   const compact = cleaned.replace(spacedBranch, "$1");
   // OBS sometimes joins the title directly to the target code.
-  const known = knownCourseCodes.find(course => compact.startsWith(course.compact));
-  if (known) return { normalized: known.normalized, official: known.normalized };
   const match = cleaned.match(leadingCode);
+  if (!match || !/^($|\s)/.test(cleaned.slice(match[0].length))) {
+    const known = knownCourseCodes.find(course =>
+      compact.startsWith(course.compact) && !/^\d/.test(compact.slice(course.compact.length)));
+    if (known) return { normalized: known.normalized, official: known.normalized };
+  }
   if (!match) return null;
   const official = `${match[1]} ${match[2]}${match[3]}`;
   return { normalized: official, official };
@@ -57,8 +60,8 @@ export function parseOfficialEquivalenceTable(html, knownTargetCourseCodes = [])
     const lines = cellLines($, cells[1]);
     if (!lines.length) return;
     const alternatives = lines.map((line) => leadingCourseCode(line)).filter(Boolean);
-    if (!alternatives.length) {
-      failures.push({ row: rowIndex + 1, reason: "No valid equivalent course code was found.", raw: clean($(cells[1]).text()) });
+    if (alternatives.length !== lines.length) {
+      failures.push({ row: rowIndex + 1, reason: "One or more equivalent course codes could not be parsed.", raw: clean($(cells[1]).text()) });
       return;
     }
     records.push({ target, alternatives });

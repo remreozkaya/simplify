@@ -148,7 +148,9 @@ async function main() {
   const allTargets = JSON.parse(await readFile(targetsPath, "utf8"));
   const onlyPlan = option("plan");
   const targets = allTargets.filter((target) => !onlyPlan || String(target.planId) === onlyPlan);
-  const nextRules = new Map(store.rules.map((rule) => [rule.id, rule]));
+  let nextRules = store.rules;
+  const previousFailures = store.failures.filter(failure => !targets.some(target =>
+    target.planId === failure.planId && target.programCode === failure.programCode));
   const failures = [];
   let imported = 0;
   let stale = 0;
@@ -173,9 +175,8 @@ async function main() {
         const parsed = parseOfficialEquivalenceTable(html, planCourseCodes);
         if (parsed.failures.length) throw new Error(`${parsed.failures.length} row(s) could not be validated.`);
         const incoming = parsed.records.map((record) => toRule(target, branch, record, retrievedAt));
-        const merged = mergeVerifiedScope([...nextRules.values()], incoming, { programCode: target.programCode, planId: target.planId, branchCode: branch.dersBransKodu }, retrievedAt);
-        nextRules.clear();
-        merged.rules.forEach((rule) => nextRules.set(rule.id, rule));
+        const merged = mergeVerifiedScope(nextRules, incoming, { programCode: target.programCode, planId: target.planId, branchCode: branch.dersBransKodu }, retrievedAt);
+        nextRules = merged.rules;
         stale += merged.stale;
         imported += incoming.length;
       } catch (error) {
@@ -187,10 +188,10 @@ async function main() {
   const nextStore = {
     version: 1,
     generatedAt: new Date().toISOString(),
-    rules: [...nextRules.values()].sort((a, b) => a.planId - b.planId || a.targetCourseCode.localeCompare(b.targetCourseCode)),
-    failures,
+    rules: nextRules.sort((a, b) => a.planId - b.planId || a.targetCourseCode.localeCompare(b.targetCourseCode)),
+    failures: [...previousFailures, ...failures],
   };
-  await writeFile(storePath, `${JSON.stringify(nextStore, null, 2)}\n`, "utf8");
+  if (targets.length) await writeFile(storePath, `${JSON.stringify(nextStore, null, 2)}\n`, "utf8");
   console.log(JSON.stringify({ targets: targets.length, imported, stale, failures: failures.length, totalRules: nextStore.rules.length }, null, 2));
   if (failures.length) process.exitCode = 1;
 }
