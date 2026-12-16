@@ -3,7 +3,7 @@ import * as cheerio from "cheerio";
 import { isValidCourseBranchCode, isValidCourseCode, normalizeCourseCode } from "@/lib/itu/courseCode.mjs";
 import { ITU_EMPTY_CELL_VALUES } from "@/lib/itu/constants";
 import { parsePrerequisiteExpression } from "@/lib/itu/curriculum/prerequisiteExpression";
-import { firstNumericValue } from "@/lib/itu/curriculum/parsers/numbers";
+import { parseAcademicNumber } from "@/lib/itu/curriculum/parsers/numbers";
 import type { ItuCoursePrerequisite } from "@/lib/itu/curriculum/types";
 
 function clean(value: string): string {
@@ -68,7 +68,7 @@ export function parsePrerequisites(html: string) {
         .join(" "),
     );
     const rawCredits = clean($(cells[3]).text());
-    const minimumCredits = firstNumericValue(rawCredits);
+    const minimumCredits = parseAcademicNumber(rawCredits);
     let expression: ItuCoursePrerequisite["expression"];
     try {
       if (cells.length < 4 || (minimumCredits === undefined && !ITU_EMPTY_CELL_VALUES.has(rawCredits))) {
@@ -81,7 +81,13 @@ export function parsePrerequisites(html: string) {
     }
     targets.forEach((courseCode) => {
       // A later valid row cannot resolve a separate unreadable row for the same course.
-      if (records.get(courseCode)?.expression?.kind === "unknown") return;
+      const previous = records.get(courseCode);
+      if (previous?.expression?.kind === "unknown") return;
+      if (previous && (previous.minimumCredits !== minimumCredits ||
+          JSON.stringify(previous.expression) !== JSON.stringify(expression))) {
+        records.set(courseCode, { courseCode, expression: { kind: "unknown", raw: rawExpression || rawCredits } });
+        return;
+      }
       records.set(courseCode, {
         courseCode,
         ...(rawExpression ? { rawExpression } : {}),

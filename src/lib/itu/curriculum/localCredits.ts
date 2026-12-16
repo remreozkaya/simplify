@@ -28,3 +28,13 @@ export function buildLocalCreditIndex(catalog: CreditCatalog): Map<string, numbe
   }
   return index;
 }
+
+const indexes = new WeakMap<CreditCatalog, ReadonlyMap<string, number | null>>();
+
+export function getLocalCreditIndex(catalog: CreditCatalog): ReadonlyMap<string, number | null> {
+  const existing = indexes.get(catalog);
+  if (existing) return existing;
+  const index = buildLocalCreditIndex(catalog);
+  indexes.set(catalog, index);
+  return index;
+}

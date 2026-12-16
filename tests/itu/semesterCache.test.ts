@@ -118,3 +118,26 @@ it("preserves same-term offerings when parsed rows normalize to no recurring mee
   html = restrictedSchedule("BLG_LS", "Final Exam");
   expect(await getCoursesByBranch({branchId:310, branchCode:"BLG"})).toEqual(markCatalogUnavailable(first));
 });
+
+it("shares simultaneous semester and branch requests and permits retries after failure", async () => {
+  let semesterRequests = 0;
+  let branchRequests = 0;
+  vi.stubGlobal("fetch", async (url: URL) => {
+    if (url.pathname.includes("GetAktifDonem")) {
+      semesterRequests++;
+      return Response.json({ aktifDonem: "2026 Fall" });
+    }
+    branchRequests++;
+    return new Response(branchRequests === 1 ? "invalid" : fixture);
+  });
+  const { getCoursesByBranch } = await import("@/lib/itu/services/getCoursesByBranch");
+  const load = () => getCoursesByBranch({ branchId: 310, branchCode: "BLG" });
+  const failures = await Promise.allSettled([load(), load()]);
+  expect(failures.map(result => result.status)).toEqual(["rejected", "rejected"]);
+  expect([semesterRequests, branchRequests]).toEqual([1, 1]);
+
+  const [one, two] = await Promise.all([load(), load()]);
+  expect(one).toEqual(two);
+  expect(one.courses.length).toBeGreaterThan(0);
+  expect([semesterRequests, branchRequests]).toEqual([2, 2]);
+});

@@ -19,6 +19,12 @@ describe("authentication redirects", () => {
     expect(getSafeNextPath("javascript:alert(1)")).toBe("/");
   });
 
+  it("checks the normalized path before returning a redirect", () => {
+    expect(getSafeNextPath("/plans/..//example.test")).toBe("/");
+    expect(getSafeNextPath("/%2e//example.test", "/login")).toBe("/login");
+    expect(getSafeNextPath("/plans/../profile?q=//test")).toBe("/profile?q=//test");
+  });
+
   it("limits callback targets to verification and password reset", () => {
     expect(getSafeAuthCallbackPath("/reset-password")).toBe(
       "/reset-password",

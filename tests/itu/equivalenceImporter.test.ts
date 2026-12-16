@@ -50,6 +50,19 @@ describe("official equivalence importer", () => {
     expect(parsed.failures).toHaveLength(1);
   });
 
+  it("rejects partial rows instead of publishing only the readable alternatives", () => {
+    const partial = html.replace("CEN 113E Introduction to Computer Engineering", "unreadable");
+    const parsed = parseOfficialEquivalenceTable(partial, ["BLG 113E", "FIZ 101L"]);
+    expect(parsed.failures).toHaveLength(1);
+    expect(parsed.records.map(record => record.target.normalized)).toEqual(["FIZ 101L"]);
+  });
+
+  it("preserves explicit suffixes and digits when a shorter target is known", () => {
+    const table = html.replace("BLG 113EIntroduction", "BLG 113E Introduction");
+    const parsed = parseOfficialEquivalenceTable(table, ["BLG 113", "FIZ 10"]);
+    expect(parsed.records.map(record => record.target.normalized)).toEqual(["BLG 113E", "FIZ 101L"]);
+  });
+
   it("stores unique, verified official records with source metadata", () => {
     const store = getEquivalenceStore();
     expect(store.rules.length).toBeGreaterThan(0);
@@ -94,13 +107,16 @@ it("loads --targets from an external JSON file instead of the bundled target sel
     }
     symlinkSync(resolve("node_modules"), join(root, "node_modules"), "dir");
     mkdirSync(join(root, "src/data/itu"), { recursive: true });
-    writeFileSync(join(root, "src/data/itu/equivalences.json"), JSON.stringify({ version: 1, generatedAt: null, rules: [], failures: [] }));
+    const storePath = join(root, "src/data/itu/equivalences.json");
+    const failures = [{ programCode: "OTHER_LS", planId: 99, reason: "HTTP 503" }];
+    writeFileSync(storePath, JSON.stringify({ version: 1, generatedAt: null, rules: [], failures }));
     writeFileSync(join(root, "src/data/itu/equivalence-targets.json"), "bundled targets must not be read");
     const externalTargets = join(root, "external-targets.json");
     writeFileSync(externalTargets, "[]");
     const result = spawnSync(process.execPath, [join(root, "scripts/import-course-equivalences.mjs"), `--targets=${externalTargets}`], { encoding: "utf8" });
     expect(result.status, result.stderr).toBe(0);
     expect(JSON.parse(result.stdout)).toMatchObject({ targets: 0, imported: 0 });
+    expect(JSON.parse(readFileSync(storePath, "utf8")).failures).toEqual(failures);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

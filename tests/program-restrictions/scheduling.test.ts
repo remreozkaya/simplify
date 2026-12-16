@@ -42,3 +42,14 @@ it("prefers eligible sections within a fallback schedule when another course is 
   expect(result.schedules[0].selections[1].sectionId).toBe("eligible");
   expect(result.schedules[0].unknownRestrictionCount).toBe(1);
 });
+
+it("reports a complete search when verified sections conflict and pinned choices exclude every fallback", () => {
+  const pinned = { ...course, pinnedSectionId: "eligible" };
+  const other = { ...pinned, courseId: "BLG 102", courseCode: "BLG 102" };
+  const result = generateSchedules([pinned, other], {
+    programMemberships: programs("BLG_LS"), maxVisitedNodes: 2,
+  });
+  expect(result.schedules).toEqual([]);
+  expect(result.visitedNodes).toBe(2);
+  expect(result.searchLimitReached).toBe(false);
+});

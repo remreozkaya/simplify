@@ -11,7 +11,7 @@ export function parseCourseInformation(html, code) {
     if (url.origin !== 'https://obs.itu.edu.tr' || url.pathname !== '/public/DersKatalog/DersKatalogBilgiBransDersKodu') return false;
     if (url.searchParams.get('bransKodu') !== query.branch || url.searchParams.get('dersNo') !== query.number) return false;
     const rowCode = $(element).closest('tr').children('td').first().text();
-    return rowCode.split(/\s*-\s*/).some(value => courseInformationQuery(value)?.key === query.key);
+    return rowCode.split(/(?<=\d[A-Z]{0,3})\s*-\s*/i).some(value => courseInformationQuery(value)?.key === query.key);
   });
   if (matches) return "available";
   // HTTP 500/error pages also occur for absent records; they are not proof of absence.

@@ -9,9 +9,10 @@ import {
 import { normalizeCoursePage } from "@/lib/itu/normalizers/normalizeCoursePage";
 import { parseCoursePage } from "@/lib/itu/parsers/parseCoursePage";
 import { getUndergraduateBranches } from "@/lib/itu/services/getUndergraduateBranches";
-import type { ItuCourseCatalog, ItuCoursesQuery } from "@/lib/itu/types";
+import type { ItuBranch, ItuCourseCatalog, ItuCoursesQuery } from "@/lib/itu/types";
 
 const validatedCatalogs = new Map<string, ItuCourseCatalog>();
+const pendingCatalogs = new Map<string, Promise<ItuCourseCatalog>>();
 
 export async function getCoursesByBranch(
   query: ItuCoursesQuery,
@@ -32,6 +33,23 @@ export async function getCoursesByBranch(
   const cached = validatedCatalogs.get(key);
   if (cached && Date.now() - Date.parse(cached.fetchedAt) < ITU_CACHE_REVALIDATE_SECONDS * 1000) return cached;
 
+  const pending = pendingCatalogs.get(key);
+  if (pending) return pending;
+  const request = refreshCatalog(key, branch, semester, cached);
+  pendingCatalogs.set(key, request);
+  try {
+    return await request;
+  } finally {
+    pendingCatalogs.delete(key);
+  }
+}
+
+async function refreshCatalog(
+  key: string,
+  branch: ItuBranch,
+  semester: string,
+  cached: ItuCourseCatalog | undefined,
+): Promise<ItuCourseCatalog> {
   try {
     const html = await fetchCoursePage(branch.id);
     const rows = parseCoursePage(html);

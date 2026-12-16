@@ -23,6 +23,9 @@ export const MAX_GENERATED_SCHEDULES = 500;
 const MAX_GENERATION_VISITED_NODES = 250_000;
 export const LARGE_SEARCH_SPACE_THRESHOLD = 50_000;
 
+type Section = GeneratorCourse["sections"][number];
+type Eligibility = NonNullable<GeneratedCourseSelection["programEligibility"]>;
+
 type IndexedSelection = GeneratedCourseSelection & {
   courseIndex: number;
 };
@@ -47,7 +50,8 @@ export function calculateCombinationCount(
 
 function searchConflictFreeSchedules(
   courses: readonly GeneratorCourse[],
-  options: GenerateScheduleOptions = {},
+  options: GenerateScheduleOptions,
+  eligibility?: ReadonlyMap<Section, Eligibility>,
 ): GenerateScheduleResult {
   if (courses.length === 0) {
     return {
@@ -62,7 +66,6 @@ function searchConflictFreeSchedules(
     1,
     Math.floor(options.maxResults ?? MAX_GENERATED_SCHEDULES),
   );
-  const constraints = options.constraints ?? { excludedDays: [] };
   const stopAfterFirst = options.stopAfterFirst ?? false;
   const weights = options.weights ?? DEFAULT_SCHEDULE_WEIGHTS;
   const maxVisitedNodes = Math.max(
@@ -74,23 +77,10 @@ function searchConflictFreeSchedules(
     .map((course, courseIndex) => ({
       course,
       courseIndex,
-      sections: [...course.sections]
-        .filter(
-          (section) =>
-            (!course.pinnedSectionId ||
-              section.id === course.pinnedSectionId) &&
-            section.meetings.length > 0 &&
-            satisfiesConstraints(section.meetings, constraints),
-        )
-        .sort(
-          (first, second) =>
-            (options.programMemberships?.length ?
-              Number(evaluateProgramEligibility(first.programRestriction ?? first.majorRestriction, options.programMemberships).status !== "eligible") -
-              Number(evaluateProgramEligibility(second.programRestriction ?? second.majorRestriction, options.programMemberships).status !== "eligible") : 0) ||
-            first.crn.localeCompare(second.crn, undefined, {
-              numeric: true,
-            }) || first.id.localeCompare(second.id),
-        ),
+      sections: [...course.sections].sort((first, second) =>
+        Number(eligibility?.get(first) === "unknown") - Number(eligibility?.get(second) === "unknown") ||
+        first.crn.localeCompare(second.crn, undefined, { numeric: true }) || first.id.localeCompare(second.id),
+      ),
     }))
     .sort(
       (first, second) =>
@@ -189,7 +179,7 @@ function searchConflictFreeSchedules(
         courseCode: course.courseCode,
         sectionId: section.id,
         crn: section.crn,
-        ...(options.programMemberships?.length ? { programEligibility: evaluateProgramEligibility(section.programRestriction ?? section.majorRestriction, options.programMemberships).status } : {}),
+        ...(eligibility ? { programEligibility: eligibility.get(section) } : {}),
       };
       const sectionMeetings: GeneratedMeeting[] = section.meetings.map(
         (meeting) => ({
@@ -238,21 +228,37 @@ export function generateConflictFreeSchedules(
   options: GenerateScheduleOptions = {},
 ): GenerateScheduleResult {
   const memberships = options.programMemberships ?? [];
-  if (!memberships.length) return searchConflictFreeSchedules(courses, options);
-  const status = (section: GeneratorCourse["sections"][number]) =>
-    evaluateProgramEligibility(section.programRestriction ?? section.majorRestriction, memberships).status;
-  const allowed = courses.map((course) => ({ ...course, sections: course.sections.filter((section) => status(section) !== "ineligible") }));
-  const restrictionBlockedCourses = courses.filter((course) => {
-    const considered = course.sections.filter((section) => !course.pinnedSectionId || section.id === course.pinnedSectionId);
-    return considered.length > 0 && considered.every((section) => status(section) === "ineligible");
-  }).map((course) => course.courseCode);
+  const constraints = options.constraints ?? { excludedDays: [] };
+  const eligibility = new Map<Section, Eligibility>();
+  const restrictionBlockedCourses: string[] = [];
+  let hasUnknown = false;
+  const allowed = courses.map(course => {
+    const considered = course.sections.filter(section =>
+      !course.pinnedSectionId || section.id === course.pinnedSectionId);
+    const permitted = considered.filter(section => {
+      if (!memberships.length) return true;
+      const { status } = evaluateProgramEligibility(section.programRestriction ?? section.majorRestriction, memberships);
+      eligibility.set(section, status);
+      return status !== "ineligible";
+    });
+    if (considered.length && !permitted.length) restrictionBlockedCourses.push(course.courseCode);
+    const sections = permitted.filter(section =>
+      section.meetings.length > 0 && satisfiesConstraints(section.meetings, constraints));
+    if (sections.some(section => eligibility.get(section) === "unknown")) hasUnknown = true;
+    return { ...course, sections };
+  });
+  if (!memberships.length) return searchConflictFreeSchedules(allowed, options);
   if (restrictionBlockedCourses.length) return { schedules: [], truncated: false, visitedNodes: 0, restrictionBlockedCourses };
-  const verified = allowed.map((course) => ({ ...course, sections: course.sections.filter((section) => status(section) === "eligible") }));
-  const preferred = searchConflictFreeSchedules(verified, options);
-  if (preferred.schedules.length || preferred.searchLimitReached || preferred.truncated) return { ...preferred, restrictionBlockedCourses };
+  const verified = hasUnknown ? allowed.map(course => ({
+    ...course, sections: course.sections.filter(section => eligibility.get(section) === "eligible"),
+  })) : allowed;
+  const preferred = searchConflictFreeSchedules(verified, options, eligibility);
+  if (!hasUnknown || preferred.schedules.length || preferred.searchLimitReached || preferred.truncated) {
+    return { ...preferred, restrictionBlockedCourses };
+  }
   const remainingNodes = (options.maxVisitedNodes ?? MAX_GENERATION_VISITED_NODES) - preferred.visitedNodes;
   if (remainingNodes <= 0) return { ...preferred, searchLimitReached: true, restrictionBlockedCourses };
-  const fallback = searchConflictFreeSchedules(allowed, { ...options, maxVisitedNodes: remainingNodes });
+  const fallback = searchConflictFreeSchedules(allowed, { ...options, maxVisitedNodes: remainingNodes }, eligibility);
   return { ...fallback, visitedNodes: preferred.visitedNodes + fallback.visitedNodes, restrictionBlockedCourses };
 }
 

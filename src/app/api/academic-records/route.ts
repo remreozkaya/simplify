@@ -49,7 +49,8 @@ export async function PUT(request: Request) {
   try {
     const origin = request.headers.get('origin');
     if (origin && origin !== new URL(request.url).origin) return reply({ error: 'invalid_origin' }, 403);
-    if (!request.headers.get('content-type')?.startsWith('application/json')) return reply({ error: 'invalid_content_type' }, 415);
+    const mediaType = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
+    if (mediaType !== 'application/json') return reply({ error: 'invalid_content_type' }, 415);
     const auth = await session(request);
     if (auth.response) return auth.response;
     let body: unknown;

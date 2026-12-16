@@ -9,6 +9,10 @@ describe("remember-me cookie policy", () => {
     ).toEqual({ maxAge: 3600, path: "/", httpOnly: true, sameSite: "lax", secure: false });
   });
 
+  it("retains provider cookie deletion instructions for session-only users", () => {
+    expect(applySessionPersistence({ maxAge: 0 }, false)).toMatchObject({ maxAge: 0, httpOnly: true });
+  });
+
   it("uses browser-session cookies when remember me is not selected", () => {
     expect(
       applySessionPersistence(

@@ -12,6 +12,10 @@ export const days = [
 
 export type Day = (typeof days)[number];
 
+export function isDay(value: unknown): value is Day {
+  return typeof value === "string" && days.some(day => day === value);
+}
+
 export type CourseBlock = {
   majorRestriction?: string;
   programRestriction?: ProgramRestriction;

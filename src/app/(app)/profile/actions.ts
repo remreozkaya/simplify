@@ -98,7 +98,7 @@ export async function changePasswordAction(
     if (!providerSupportsPassword(data.user.app_metadata)) return { status: "error", message: "Your password is managed by your sign-in provider." };
 
     const verification = await supabase.auth.signInWithPassword({ email: data.user.email, password: parsed.data.currentPassword });
-    if (verification.error) {
+    if (verification.error || verification.data.user?.id !== data.user.id) {
       return { status: "error", message: "Your current password is incorrect.", fieldErrors: { currentPassword: "Current password is incorrect." } };
     }
 

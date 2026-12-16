@@ -4,7 +4,7 @@ import { calculateGpa } from "@/lib/curriculum/transcript";
 import { mergeTranscriptCourses } from "@/lib/curriculum/transcriptStore";
 import type { TranscriptCourseRecord } from "@/lib/curriculum/types";
 import type { Language } from "@/lib/i18n/translations";
-import { courseLanguageVariants, normalizeCourseCode } from "@/lib/itu/courseCode.mjs";
+import { courseLanguageVariants, isValidCourseCode, normalizeCourseCode } from "@/lib/itu/courseCode.mjs";
 import type { WeeklyProgram } from "@/types/calendar";
 
 export const CURRENT_SEMESTER_STORAGE_KEY = "simplify-current-semester-v1";
@@ -82,7 +82,7 @@ export function importWeeklySemesterCourses(
   program.courseSelections.forEach(selection => {
     if (!selection.sectionId) return;
     const code = selection.courseId.replace(/^[^:]+:/, "");
-    if (/^[A-ZÇĞİÖŞÜ]{2,8}\s*\d{2,5}[A-Z]{0,3}$/u.test(code)) add(code);
+    if (isValidCourseCode(code)) add(code);
   });
   return [...courses.values()];
 }
@@ -114,7 +114,11 @@ export function currentSemesterGpa(courses: readonly CurrentSemesterCourse[]) {
 
 export function groupTranscriptSemesters(courses: readonly TranscriptCourseRecord[]) {
   const groups = new Map<string, TranscriptCourseRecord[]>();
-  for (const course of courses) groups.set(course.term, [...(groups.get(course.term) ?? []), course]);
+  for (const course of courses) {
+    const group = groups.get(course.term);
+    if (group) group.push(course);
+    else groups.set(course.term, [course]);
+  }
   let cumulative: TranscriptCourseRecord[] = [];
   return [...groups].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([term, records]) => {
     // An old attempt can be excluded today but still count before its retake.
@@ -122,7 +126,7 @@ export function groupTranscriptSemesters(courses: readonly TranscriptCourseRecor
     cumulative = mergeTranscriptCourses(cumulative, historicalRecords);
     return {
       term,
-      courses: [...records].sort((a, b) => a.courseCode.localeCompare(b.courseCode)),
+      courses: records.sort((a, b) => a.courseCode.localeCompare(b.courseCode)),
       gpa: calculateGpa(historicalRecords),
       overallGpa: calculateGpa(cumulative),
     };

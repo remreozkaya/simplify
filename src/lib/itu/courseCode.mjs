@@ -2,7 +2,7 @@
 export const COURSE_BRANCH_SOURCE = /(?=[A-ZÇĞİÖŞÜ_-]{2,8}(?![A-ZÇĞİÖŞÜ_-]))[A-ZÇĞİÖŞÜ]+(?:[_-][A-ZÇĞİÖŞÜ]+)*/u.source;
 export const COURSE_CODE_SOURCE = String.raw`(${COURSE_BRANCH_SOURCE})\s*(\d{2,5})([A-Z]{0,3})`;
 const COURSE_BRANCH_PATTERN = new RegExp(`^${COURSE_BRANCH_SOURCE}$`, "u");
-const COURSE_CODE_PATTERN = new RegExp(`^${COURSE_CODE_SOURCE}$`, "u");
+export const COURSE_CODE_PATTERN = new RegExp(`^${COURSE_CODE_SOURCE}$`, "u");
 
 /** @param {string} value */
 export function isValidCourseBranchCode(value) {

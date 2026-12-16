@@ -8,7 +8,7 @@ import { useLanguage } from '@/lib/i18n/client';
 import { AcademicSync, browserTransport, type SyncSnapshot } from '@/lib/academic/sync';
 import { bindAcademicStorage } from '@/lib/academic/storage';
 import { downloadPrivacyData } from '@/lib/legal/browserStorage';
-import type { AcademicKey } from '@/lib/academic/keys';
+import { ACADEMIC_KEYS, type AcademicKey } from '@/lib/academic/keys';
 
 const initial: SyncSnapshot = { ready: false, status: 'loading', conflicts: [], recoveries: [], pending: 0, epoch: 0, cacheFailed: false };
 const labels = {
@@ -45,7 +45,6 @@ const names = {
   en: ['Weekly plans', 'Selected weekly plan', 'Schedule generator', 'Transcript history', 'Current semester', 'Curriculum progress', 'Selected curriculum'],
   tr: ['Haftalık programlar', 'Seçili haftalık program', 'Program oluşturucu', 'Transkript geçmişi', 'Mevcut dönem', 'Müfredat ilerlemesi', 'Seçili müfredat'],
 };
-const keys: AcademicKey[] = ['simplify-weekly-programs', 'simplify-selected-weekly-program', 'simplify-schedule-generator-session', 'simplify-transcript-v1', 'simplify-current-semester-v1', 'simplify-curriculum-progress-v1', 'simplify-saved-curriculum-v1'];
 const button = 'rounded-lg border border-current px-3 py-1.5 text-sm font-medium disabled:opacity-50';
 
 export default function AcademicProvider({ userId, children }: { userId: string; children: React.ReactNode }) {
@@ -136,7 +135,7 @@ export default function AcademicProvider({ userId, children }: { userId: string;
         </div>)}
       </div>}
       {snapshot.conflicts.map(key => <div key={key} className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="font-semibold">{names[language][keys.indexOf(key)]}</span>
+        <span className="font-semibold">{names[language][ACADEMIC_KEYS.indexOf(key)]}</span>
         <button className={button} disabled={busy} onClick={() => void resolve(key, 'cloud')}>{copy.cloud}</button>
         <button className={button} disabled={busy} onClick={() => void resolve(key, 'local')}>{copy.local}</button>
       </div>)}

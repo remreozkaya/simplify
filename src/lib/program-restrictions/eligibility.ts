@@ -26,8 +26,9 @@ export const normalizeProgramCode = (code: string) => code.trim().toUpperCase();
 /** Blank/dash/special-value semantics are unverified. Never infer unrestricted. */
 export function parseProgramRestriction(raw?: string): ProgramRestriction {
   const tokens = raw?.trim().toUpperCase().split(/[\s,;|/]+/u).filter(Boolean) ?? [];
-  const codes = [...new Set(tokens.filter((token) => /^[A-Z0-9]+(?:_[A-Z0-9]+)*_(?:LS|YD)(?:_[A-Z0-9]+)*$/u.test(token)))];
-  if (!tokens.length || tokens.length !== tokens.filter((token) => /^[A-Z0-9]+(?:_[A-Z0-9]+)*_(?:LS|YD)(?:_[A-Z0-9]+)*$/u.test(token)).length) {
+  const valid = tokens.filter(token => /^[A-Z0-9]+(?:_[A-Z0-9]+)*_(?:LS|YD)(?:_[A-Z0-9]+)*$/u.test(token));
+  const codes = [...new Set(valid)];
+  if (!tokens.length || tokens.length !== valid.length) {
     return { raw, state: "unknown", codes, reason: tokens.length ? "unrecognized-value" : "missing-value" };
   }
   return { raw, state: "allowlist", codes };

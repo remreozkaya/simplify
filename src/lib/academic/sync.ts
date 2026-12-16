@@ -26,7 +26,9 @@ async function digest(raw: string) {
 }
 function acknowledgementKey(id: string) { return RECOVERY_ACK_PREFIX + id.slice(RECOVERY_PREFIX.length); }
 function valid(record: AcademicRecord) {
-  return isAcademicKey(record.record_key) && Number.isSafeInteger(record.revision) && record.revision > 0 && validateRecord(record.record_key, record.payload);
+  return (record.schema_version === undefined || record.schema_version === 1)
+    && isAcademicKey(record.record_key) && Number.isSafeInteger(record.revision)
+    && record.revision > 0 && validateRecord(record.record_key, record.payload);
 }
 
 export class AcademicSync implements AcademicStorage {
@@ -36,6 +38,7 @@ export class AcademicSync implements AcademicStorage {
   private conflicts = new Set<AcademicKey>();
   private listeners = new Set<() => void>();
   private timer?: ReturnType<typeof setTimeout>;
+  private refreshGeneration = 0;
   private running: Promise<void> | null = null;
   private disposed = false;
   private snapshot: SyncSnapshot = { ready: false, status: 'loading', conflicts: [], recoveries: [], pending: 0, epoch: 0, cacheFailed: false };
@@ -93,23 +96,25 @@ export class AcademicSync implements AcademicStorage {
       }
       await this.acknowledgeCompletedSources();
       this.publish({ ready: true, status: this.conflicts.size ? 'conflict' : this.pending.size ? 'unsaved' : 'saved' });
-      this.persist();
       await this.findRecoveries();
       if (this.pending.size) this.schedule();
     } catch (error) { this.fail(error); }
   }
+  private payloadFor(key: AcademicKey) {
+    const entry = this.pending.get(key);
+    return entry ? entry.payload : this.records.get(key)?.payload ?? null;
+  }
   getItem(key: string): string | null {
     this.assertReady();
     if (!isAcademicKey(key)) throw new Error('Unknown academic record.');
-    const payload = this.pending.has(key) ? this.pending.get(key)!.payload : this.records.get(key)?.payload;
+    const payload = this.payloadFor(key);
     return payload == null ? null : JSON.stringify(payload);
   }
   setItem(key: string, value: string) {
     this.assertReady();
     const payload: unknown = JSON.parse(value);
     if (!isAcademicKey(key) || !validateRecord(key, payload)) throw new Error('Invalid or oversized academic record.');
-    const current = this.getItem(key);
-    if (same(current === null ? null : JSON.parse(current), payload)) return;
+    if (same(this.payloadFor(key), payload)) return;
     this.pending.set(key, { key, payload, revision: this.pending.get(key)?.revision ?? this.records.get(key)?.revision ?? 0 });
     this.persist();
     this.publish({ status: this.conflicts.size ? 'conflict' : 'unsaved' });
@@ -120,6 +125,7 @@ export class AcademicSync implements AcademicStorage {
     if (this.running) return this.running;
     clearTimeout(this.timer);
     if (this.disposed || !this.snapshot.ready || ['account_changed', 'invalid_recovery'].includes(this.snapshot.status)) return Promise.resolve();
+    this.refreshGeneration++;
     this.running = this.savePending().finally(() => {
       this.running = null;
       if (!this.disposed && !['error', 'account_changed', 'invalid_recovery'].includes(this.snapshot.status) && [...this.pending.keys()].some(key => !this.conflicts.has(key))) this.schedule();
@@ -159,11 +165,12 @@ export class AcademicSync implements AcademicStorage {
   }
   async refresh() {
     if (this.disposed || !this.snapshot.ready || this.running || this.snapshot.status === 'account_changed') return;
+    const generation = ++this.refreshGeneration;
     try {
       const result = await this.transport.load(this.userId);
       if (this.disposed) return;
       this.checkIdentity(result.userId);
-      if (this.running) return;
+      if (generation !== this.refreshGeneration) return;
       if (!result.records.every(valid)) throw new Error('Invalid cloud records.');
       const incoming = new Map(result.records.map(record => [record.record_key, record]));
       let changed = false;
@@ -177,7 +184,11 @@ export class AcademicSync implements AcademicStorage {
       this.records = incoming;
       this.publish({ epoch: this.snapshot.epoch + (changed ? 1 : 0), status: this.conflicts.size ? 'conflict' : this.pending.size ? 'unsaved' : 'saved' });
       await this.findRecoveries();
-    } catch (error) { this.fail(error); }
+    } catch (error) {
+      if (generation === this.refreshGeneration || (error as { code?: string })?.code === 'account_changed') {
+        this.fail(error);
+      }
+    }
   }
   async resolve(key: AcademicKey, choice: 'cloud' | 'local') {
     if (!this.conflicts.has(key)) return;
@@ -188,6 +199,7 @@ export class AcademicSync implements AcademicStorage {
       this.checkIdentity(result.userId);
       if (!result.records.every(valid)) throw new Error('Invalid cloud records.');
       if (this.pending.get(key) !== chosenPending) return;
+      this.refreshGeneration++;
       const remote = result.records.find(record => record.record_key === key);
       if (remote) this.records.set(key, remote); else this.records.delete(key);
       if (choice === 'cloud') this.pending.delete(key);

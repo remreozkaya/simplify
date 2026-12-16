@@ -18,40 +18,28 @@ export function calculateScheduleMetrics(
     };
   }
 
-  const meetingsByDay = new Map<string, MeetingTime[]>();
-
-  meetings.forEach((meeting) => {
-    const current = meetingsByDay.get(meeting.day) ?? [];
-    current.push(meeting);
-    meetingsByDay.set(meeting.day, current);
-  });
+  const meetingsByDay = new Map<string, { start: number; end: number }[]>();
+  let earliestStartMinutes = Infinity;
+  let latestEndMinutes = 0;
+  for (const meeting of meetings) {
+    const start = timeToMinutes(meeting.startTime);
+    const end = timeToMinutes(meeting.endTime);
+    earliestStartMinutes = Math.min(earliestStartMinutes, start);
+    latestEndMinutes = Math.max(latestEndMinutes, end);
+    const current = meetingsByDay.get(meeting.day);
+    if (current) current.push({ start, end });
+    else meetingsByDay.set(meeting.day, [{ start, end }]);
+  }
 
   let totalGapMinutes = 0;
+  for (const day of meetingsByDay.values()) {
+    day.sort((a, b) => a.start - b.start);
+    let latestEnd = day[0].end;
+    for (let i = 1; i < day.length; i++) {
+      totalGapMinutes += normalizeGapMinutes(day[i].start - latestEnd);
+      latestEnd = Math.max(latestEnd, day[i].end);
+    }
+  }
 
-  meetingsByDay.forEach((dayMeetings) => {
-    const sorted = [...dayMeetings].sort(
-      (first, second) =>
-        timeToMinutes(first.startTime) - timeToMinutes(second.startTime),
-    );
-
-    let latestEnd = timeToMinutes(sorted[0].endTime);
-
-    sorted.slice(1).forEach((meeting) => {
-      const start = timeToMinutes(meeting.startTime);
-      const end = timeToMinutes(meeting.endTime);
-      totalGapMinutes += normalizeGapMinutes(start - latestEnd);
-      latestEnd = Math.max(latestEnd, end);
-    });
-  });
-
-  return {
-    campusDays: meetingsByDay.size,
-    totalGapMinutes,
-    earliestStartMinutes: Math.min(
-      ...meetings.map((meeting) => timeToMinutes(meeting.startTime)),
-    ),
-    latestEndMinutes: Math.max(
-      ...meetings.map((meeting) => timeToMinutes(meeting.endTime)),
-    ),
-  };
+  return { campusDays: meetingsByDay.size, totalGapMinutes, earliestStartMinutes, latestEndMinutes };
 }

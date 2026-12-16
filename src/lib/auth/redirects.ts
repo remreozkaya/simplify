@@ -11,7 +11,7 @@ export function getSafeNextPath(
 
   try {
     const parsed = new URL(value, "https://simplify.invalid");
-    if (parsed.origin !== "https://simplify.invalid") return fallback;
+    if (parsed.origin !== "https://simplify.invalid" || parsed.pathname.startsWith("//")) return fallback;
     return `${parsed.pathname}${parsed.search}${parsed.hash}`;
   } catch {
     return fallback;
