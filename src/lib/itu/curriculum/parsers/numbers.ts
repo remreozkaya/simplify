@@ -3,7 +3,9 @@ export function parseNumericOptions(value: string): number[] {
   if (!normalized || /^(?:-|--|—)$/.test(normalized)) return [];
   const values = normalized
     .split("/")
-    .map((part) => Number(part.replace(/\s+/g, "").replace(",", ".")))
+    .map((part) => part.replace(/\s+/g, "").replace(",", "."))
+    .filter(Boolean)
+    .map(Number)
     .filter((number) => Number.isFinite(number));
   return [...new Set(values)];
 }
