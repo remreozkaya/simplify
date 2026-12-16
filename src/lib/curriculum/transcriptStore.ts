@@ -105,20 +105,13 @@ export function mergeTranscriptCourses(
   incoming: readonly TranscriptCourseRecord[],
 ): TranscriptCourseRecord[] {
   const merged = new Map<string, TranscriptCourseRecord>();
-  existing.forEach((course) => {
+  for (const course of [...existing, ...incoming]) {
     const courseCode = normalizeCourseCode(course.courseCode);
     const current = merged.get(courseCode);
     if (!current || termOrder(course.term) >= termOrder(current.term)) {
       merged.set(courseCode, { ...course, courseCode });
     }
-  });
-  incoming.forEach((course) => {
-    const courseCode = normalizeCourseCode(course.courseCode);
-    const current = merged.get(courseCode);
-    if (!current || termOrder(course.term) >= termOrder(current.term)) {
-      merged.set(courseCode, { ...course, courseCode });
-    }
-  });
+  }
   return [...merged.values()].sort((first, second) =>
     termOrder(first.term) - termOrder(second.term) ||
     first.courseCode.localeCompare(second.courseCode, "tr"),

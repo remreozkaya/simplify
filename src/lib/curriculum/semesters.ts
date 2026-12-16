@@ -114,7 +114,11 @@ export function currentSemesterGpa(courses: readonly CurrentSemesterCourse[]) {
 
 export function groupTranscriptSemesters(courses: readonly TranscriptCourseRecord[]) {
   const groups = new Map<string, TranscriptCourseRecord[]>();
-  for (const course of courses) groups.set(course.term, [...(groups.get(course.term) ?? []), course]);
+  for (const course of courses) {
+    const group = groups.get(course.term);
+    if (group) group.push(course);
+    else groups.set(course.term, [course]);
+  }
   let cumulative: TranscriptCourseRecord[] = [];
   return [...groups].sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true })).map(([term, records]) => {
     // An old attempt can be excluded today but still count before its retake.
@@ -122,7 +126,7 @@ export function groupTranscriptSemesters(courses: readonly TranscriptCourseRecor
     cumulative = mergeTranscriptCourses(cumulative, historicalRecords);
     return {
       term,
-      courses: [...records].sort((a, b) => a.courseCode.localeCompare(b.courseCode)),
+      courses: records.sort((a, b) => a.courseCode.localeCompare(b.courseCode)),
       gpa: calculateGpa(historicalRecords),
       overallGpa: calculateGpa(cumulative),
     };
