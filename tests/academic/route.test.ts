@@ -50,6 +50,16 @@ describe('verified academic storage boundary', () => {
     expect((await PUT(huge)).status).toBe(413);
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
+  it('accepts JSON media types with parameters and rejects unrelated subtypes', async () => {
+    const body = { key: 'simplify-weekly-programs', payload: [], revision: 0 };
+    const invalid = request('PUT', body);
+    invalid.headers.set('content-type', 'application/jsonp');
+    expect((await PUT(invalid)).status).toBe(415);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    const valid = request('PUT', body);
+    valid.headers.set('content-type', 'Application/JSON; charset=utf-8');
+    expect((await PUT(valid)).status).toBe(200);
+  });
   it('reports missing database setup without a successful empty result', async () => {
     mocks.read.mockResolvedValue({ data: null, error: { code: '42P01', message: 'secret detail' } });
     const response = await GET(request());
