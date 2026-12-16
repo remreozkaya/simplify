@@ -1,9 +1,9 @@
+import { TIME_PATTERN } from "@/lib/schedule/time";
 import { parseProgramRestriction } from "@/lib/program-restrictions/eligibility";
 import {
-  days,
+  isDay,
   type CourseBlock,
   type CourseSelection,
-  type Day,
   type WeeklyProgram,
 } from "@/types/calendar";
 
@@ -11,12 +11,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function isDay(value: unknown): value is Day {
-  return typeof value === "string" && days.some((day) => day === value);
-}
-
 function isTime(value: unknown): value is string {
-  return typeof value === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+  return typeof value === "string" && TIME_PATTERN.test(value);
 }
 
 function optionalString(value: unknown): string | undefined {

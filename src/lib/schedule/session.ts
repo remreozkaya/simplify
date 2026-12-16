@@ -1,6 +1,6 @@
-
+import { TIME_PATTERN } from "@/lib/schedule/time";
 import { academicStorage } from "@/lib/academic/storage";
-import { days, type Day } from "@/types/calendar";
+import { isDay, type Day } from "@/types/calendar";
 
 export const GENERATOR_SESSION_STORAGE_KEY = "simplify-schedule-generator-session";
 
@@ -34,12 +34,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isTimeOrEmpty(value: unknown): value is string {
   return (
     typeof value === "string" &&
-    (value === "" || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value))
+    (value === "" || TIME_PATTERN.test(value))
   );
-}
-
-function isDay(value: unknown): value is Day {
-  return typeof value === "string" && days.some((day) => day === value);
 }
 
 function parseCourse(value: unknown): GeneratorSessionCourse | null {

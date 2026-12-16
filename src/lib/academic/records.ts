@@ -1,3 +1,4 @@
+import { TIME_PATTERN } from '@/lib/schedule/time';
 import { z } from 'zod';
 import { days } from '@/types/calendar';
 import { storeSchema as progressSchema } from '@/lib/curriculum/progress';
@@ -8,7 +9,7 @@ import { parseGeneratorSession } from '@/lib/schedule/session';
 import { isAcademicKey } from './keys';
 
 export const MAX_DOCUMENT_BYTES = 1024 * 1024;
-const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
+const time = z.string().regex(TIME_PATTERN);
 const weeklySchema = z.array(z.object({
   id: z.string().min(1), name: z.string(), updatedAt: z.string().datetime(),
   courseBlocks: z.array(z.object({

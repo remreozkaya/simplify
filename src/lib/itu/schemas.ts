@@ -1,3 +1,5 @@
+import { days } from "@/types/calendar";
+import { TIME_PATTERN } from "@/lib/schedule/time";
 import { z } from "zod";
 import { isValidCourseBranchCode } from "@/lib/itu/courseCode.mjs";
 
@@ -11,7 +13,6 @@ import type {
   ItuCourseTableRow,
 } from "@/lib/itu/types";
 
-const TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const BRANCH_CODE_PATTERN = /^[A-Z0-9ÇĞİÖŞÜ]{2,12}$/u;
 const COURSE_CODE_PATTERN =
   /^[A-Z0-9ÇĞİÖŞÜ][A-Z0-9ÇĞİÖŞÜ ._-]{1,29}$/u;
@@ -93,14 +94,6 @@ function normalizeOptionalInteger(value: unknown): unknown {
   return value;
 }
 
-function timeToMinutes(time: string): number {
-  const [hour, minute] = time
-    .split(":")
-    .map(Number);
-
-  return hour * 60 + minute;
-}
-
 const nonEmptyTextSchema = z
   .string()
   .trim()
@@ -171,15 +164,7 @@ const optionalNonNegativeIntegerSchema =
       .optional(),
   );
 
-const ituWeekdaySchema = z.enum([
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-]);
+const ituWeekdaySchema = z.enum(days);
 
 export const ituBranchSchema: z.ZodType<ItuBranch> =
   z.object({
@@ -216,22 +201,9 @@ export const ituCourseMeetingSchema: z.ZodType<ItuCourseMeeting> =
       building: optionalTextSchema,
       room: optionalTextSchema,
     })
-    .superRefine((meeting, context) => {
-      const startMinutes = timeToMinutes(
-        meeting.startTime,
-      );
-      const endMinutes = timeToMinutes(
-        meeting.endTime,
-      );
-
-      if (endMinutes <= startMinutes) {
-        context.addIssue({
-          code: z.ZodIssueCode.custom,
-          path: ["endTime"],
-          message:
-            "Meeting end time must be later than its start time.",
-        });
-      }
+    .refine(meeting => meeting.endTime > meeting.startTime, {
+      path: ["endTime"],
+      message: "Meeting end time must be later than its start time.",
     });
 
 const ituCourseSectionSchema: z.ZodType<ItuCourseSection> =

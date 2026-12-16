@@ -1,3 +1,4 @@
+import { TIME_PATTERN } from "@/lib/schedule/time";
 import type { AcademicCalendar } from "@/lib/calendar/academicCalendar";
 import type { Language } from "@/lib/i18n/translations";
 import { days, type CourseBlock, type WeeklyProgram } from "@/types/calendar";
@@ -5,7 +6,6 @@ import { days, type CourseBlock, type WeeklyProgram } from "@/types/calendar";
 const weekdayNumbers = [1, 2, 3, 4, 5, 6, 0];
 const timeZone = "Europe/Istanbul";
 const dayMs = 86_400_000;
-const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const encoder = new TextEncoder();
 
 // Türkiye has used year-round UTC+03:00 since 2016, covering the published terms.
@@ -62,8 +62,8 @@ function meetingEvents(
   stamp: string,
 ) {
   const weekday = weekdayNumbers[days.indexOf(meeting.day)];
-  if (weekday === undefined || !timePattern.test(meeting.startTime) ||
-      !timePattern.test(meeting.endTime) || meeting.endTime <= meeting.startTime) {
+  if (weekday === undefined || !TIME_PATTERN.test(meeting.startTime) ||
+      !TIME_PATTERN.test(meeting.endTime) || meeting.endTime <= meeting.startTime) {
     throw new CalendarExportError("invalidMeeting");
   }
 
