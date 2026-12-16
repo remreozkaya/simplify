@@ -1,5 +1,7 @@
 "use client";
 
+import { selectClassName } from "./fieldStyles";
+
 import ProgramRestrictionWarning from "./ProgramRestrictionWarning";
 import { evaluateProgramEligibility, type ProgramMembership } from "@/lib/program-restrictions/eligibility";
 
@@ -13,9 +15,6 @@ import {
 import { formatSectionLabel } from "@/lib/calendar/sectionLabels";
 import { useLanguage } from "@/lib/i18n/client";
 import type { CourseSelection, FacultyOption } from "@/types/calendar";
-
-const selectClassName =
-  "min-w-0 w-full truncate rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm outline-none transition-[border-color,box-shadow,background-color] duration-200 ease-out focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400";
 
 const overlayFieldClassName =
   "col-start-2 flex h-10 min-w-0 w-full items-center truncate rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm sm:col-auto";
@@ -115,7 +114,7 @@ export function SortableCourseRow({
         type="button"
         aria-label={t("weeklyPlanner.dragCourse")}
         title={t("weeklyPlanner.drag")}
-        className="row-span-3 flex h-11 w-11 sm:row-span-1 sm:h-10 sm:w-9 touch-none cursor-grab self-start items-center justify-center rounded-lg bg-transparent text-gray-400 transition-[background-color,color,transform] duration-150 ease-out active:scale-95 active:cursor-grabbing active:bg-gray-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200"
+        className="row-span-3 flex h-11 w-11 sm:row-span-1 sm:h-10 sm:w-9 touch-none cursor-grab self-start items-center justify-center rounded-lg bg-transparent text-gray-500 dark:text-gray-400 transition-[background-color,color,transform] duration-150 ease-out active:scale-95 active:cursor-grabbing active:bg-gray-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-blue-300"
         {...attributes}
         {...listeners}
         aria-roledescription={t("courses.desired")}
@@ -200,7 +199,7 @@ export function SortableCourseRow({
       <button
         type="button"
         onClick={() => onDelete(selection)}
-        className="col-start-2 shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 shadow-sm transition-colors duration-200 sm:col-auto"
+        className="col-start-2 shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200 dark:hover:bg-red-900 transition-colors duration-200 sm:col-auto"
       >
         {t("weeklyPlanner.delete")}
       </button>
@@ -260,7 +259,7 @@ export function DraggedCourseRow({
         <span className="truncate">{sectionText}</span>
       </div>
 
-      <div className="col-start-2 shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 shadow-sm sm:col-auto">
+      <div className="col-start-2 shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200 dark:hover:bg-red-900 sm:col-auto">
         {t("weeklyPlanner.delete")}
       </div>
     </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { inputClassName, selectClassName } from "./fieldStyles";
+
 import { SELECTED_WEEKLY_PROGRAM_KEY } from "@/lib/academic/keys";
 import { resolveSelectedWeeklyProgram } from "@/lib/calendar/selectedProgram";
 import { academicStorage } from "@/lib/academic/storage";
@@ -62,13 +64,6 @@ import {
 } from "@/types/calendar";
 
 const NEW_PROGRAM_VALUE = "__new_program__";
-
-const selectClassName =
-  "min-w-0 w-full truncate rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm outline-none transition-[border-color,box-shadow,background-color] duration-200 ease-out focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400";
-
-const inputClassName =
-  "min-w-0 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm outline-none transition-[border-color,box-shadow] duration-200 ease-out focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
-
 
 const dropAnimation = {
   duration: 220,
@@ -193,7 +188,6 @@ export default function WeeklyCalendar({
   );
 
   const hasUnsavedNameChanges = programName !== savedProgramName;
-
 
   const activeSelection =
     courseSelections.find((selection) => selection.id === activeSelectionId) ??
@@ -842,7 +836,7 @@ export default function WeeklyCalendar({
               type="button"
               onClick={handleSaveProgramName}
               disabled={!hasLoadedPrograms || !hasUnsavedNameChanges}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-400"
             >
               {t("weeklyPlanner.save")}
             </button>
@@ -851,7 +845,7 @@ export default function WeeklyCalendar({
               type="button"
               onClick={handleDeleteProgram}
               disabled={!hasLoadedPrograms}
-              className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 shadow-sm transition-colors duration-200 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200 dark:hover:bg-red-900 transition-colors duration-200 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("weeklyPlanner.deleteProgram")}
             </button>
@@ -1066,7 +1060,7 @@ export default function WeeklyCalendar({
                     className={
                       time.endsWith(":00")
                         ? "absolute -left-11 w-10 -translate-y-1/2 pr-1 text-right text-xs font-medium text-gray-600"
-                        : "absolute -left-11 w-10 -translate-y-1/2 pr-1 text-right text-xs text-gray-400"
+                        : "absolute -left-11 w-10 -translate-y-1/2 pr-1 text-right text-xs text-gray-500 dark:text-gray-400"
                     }
                   >
                     {time}

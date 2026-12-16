@@ -1,5 +1,7 @@
 "use client";
 
+import { inputClassName, selectClassName } from "./fieldStyles";
+
 import { academicStorage } from "@/lib/academic/storage";
 
 import type { ProgramMembership } from "@/lib/program-restrictions/eligibility";
@@ -62,14 +64,8 @@ type ScheduleGeneratorPanelProps = {
   onSave: (schedule: GeneratedSchedule) => string;
 };
 
-const selectClassName =
-  "min-w-0 w-full truncate rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400";
-
 const desiredCourseRowGridClassName =
   "grid grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)_minmax(0,2.3fr)_5rem] items-end gap-3";
-
-const inputClassName =
-  "rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
 const TIME_OPTIONS = Array.from({ length: 25 }, (_value, index) =>
   minutesToTime(8 * 60 + index * 30),
@@ -641,7 +637,7 @@ export default function ScheduleGeneratorPanel({
                   <button
                     type="button"
                     onClick={() => handleRemoveCourse(row.id)}
-                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-600 shadow-sm transition-colors hover:bg-red-100"
+                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200 dark:hover:bg-red-900 transition-colors hover:bg-red-100"
                   >
                     {t("common.remove")}
                   </button>
@@ -666,7 +662,7 @@ export default function ScheduleGeneratorPanel({
                 setEarliestStartTime(event.target.value);
                 invalidateResults(isReady ? "ready" : "idle");
               }}
-              className={`mt-1 w-full ${inputClassName}`}
+              className={`mt-1 ${inputClassName}`}
             >
               <option value="">{t("courses.noEarliest")}</option>
               {TIME_OPTIONS.map((time) => (
@@ -685,7 +681,7 @@ export default function ScheduleGeneratorPanel({
                 setLatestEndTime(event.target.value);
                 invalidateResults(isReady ? "ready" : "idle");
               }}
-              className={`mt-1 w-full ${inputClassName}`}
+              className={`mt-1 ${inputClassName}`}
             >
               <option value="">{t("courses.noLatest")}</option>
               {TIME_OPTIONS.map((time) => (
