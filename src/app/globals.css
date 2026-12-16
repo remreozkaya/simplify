@@ -39,7 +39,7 @@
   --color-gray-800: #2c2c2b;
   --color-gray-900: #202020;
   --color-gray-950: #191919;
-  --color-blue-600: #0075e3;
+  --color-blue-600: #0069cc;
   --color-blue-700: #005bb5;
   --radius-lg: 0.375rem;
   --radius-xl: 0.5rem;
@@ -61,18 +61,8 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-body,
-nav,
-main,
-section,
-aside,
-footer,
-button,
-input,
-select,
-textarea {
-  transition-property: background-color, border-color, color;
-  transition-duration: 180ms;
+html:has(.app-navigation) {
+  scroll-padding-top: 5rem;
 }
 
 /* Legacy fallbacks apply only when a component has no explicit dark variant. */
@@ -121,15 +111,6 @@ textarea {
 .dark select:not([class*="dark:bg-"]),
 .dark textarea:not([class*="dark:bg-"]) {
   background-color: #202020;
-  color: #eeeeec;
-}
-
-.dark .app-navigation:not([class*="dark:bg-"]) {
-  background-color: rgba(25, 25, 25, 0.94);
-}
-
-.dark .theme-toggle:not([class*="dark:bg-"]) {
-  background-color: #2c2c2b;
   color: #eeeeec;
 }
 
@@ -206,7 +187,7 @@ textarea {
 
 @media (max-width: 639px) {
   /* Prevent iOS zoom from disturbing the layout while editing planner fields. */
-  :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
     font-size: 1rem;
   }
 }
