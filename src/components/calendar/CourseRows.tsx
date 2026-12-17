@@ -17,7 +17,7 @@ import { useLanguage } from "@/lib/i18n/client";
 import type { CourseSelection, FacultyOption } from "@/types/calendar";
 
 const overlayFieldClassName =
-  "col-start-2 flex h-10 min-w-0 w-full items-center truncate rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm sm:col-auto";
+  "col-start-2 flex h-11 min-w-0 w-full items-center truncate rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm sm:col-auto";
 
 export const courseRowGridClassName =
   "grid w-full min-w-0 grid-cols-[2.75rem_minmax(0,1fr)] sm:grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,2fr)_minmax(0,3fr)_5rem] items-end gap-3 rounded-xl px-2 py-3 sm:py-1";
@@ -105,7 +105,7 @@ export function SortableCourseRow({
       }}
       className={`${courseRowGridClassName} border transition-[background-color,border-color,box-shadow,opacity] duration-200 ease-out ${
         isDragging
-          ? "border-blue-200 bg-blue-50/40 opacity-20"
+          ? "border-primary/30 bg-selected opacity-20"
           : "border-transparent bg-transparent"
       }`}
     >
@@ -114,7 +114,7 @@ export function SortableCourseRow({
         type="button"
         aria-label={t("weeklyPlanner.dragCourse")}
         title={t("weeklyPlanner.drag")}
-        className="row-span-3 flex h-11 w-11 sm:row-span-1 sm:h-10 sm:w-9 touch-none cursor-grab self-start items-center justify-center rounded-lg bg-transparent text-gray-500 dark:text-gray-400 transition-[background-color,color,transform] duration-150 ease-out active:scale-95 active:cursor-grabbing active:bg-gray-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-blue-300"
+        className="row-span-3 flex h-11 w-11 sm:row-span-1 sm:h-11 sm:w-9 touch-none cursor-grab self-start items-center justify-center rounded-lg bg-transparent text-gray-500 dark:text-gray-400 transition-[background-color,color,transform] duration-150 ease-out active:scale-95 active:cursor-grabbing active:bg-gray-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-blue-300"
         {...attributes}
         {...listeners}
         aria-roledescription={t("courses.desired")}
@@ -243,7 +243,7 @@ export function DraggedCourseRow({
     <div
       className={`${courseRowGridClassName} cursor-grabbing border border-blue-300 bg-white shadow-xl ring-2 ring-blue-100/80`}
     >
-      <div className="row-span-3 flex h-11 w-11 sm:row-span-1 sm:h-10 sm:w-9 self-start items-center justify-center rounded-lg bg-transparent text-gray-500">
+      <div className="row-span-3 flex h-11 w-11 sm:row-span-1 sm:h-11 sm:w-9 self-start items-center justify-center rounded-lg bg-transparent text-gray-500">
         <DragHandleIcon />
       </div>
 

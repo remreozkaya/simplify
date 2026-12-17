@@ -209,3 +209,44 @@ input::placeholder, textarea::placeholder {
     font-size: 1rem;
   }
 }
+
+@layer components {
+  .ui-title {
+    @apply text-3xl font-semibold tracking-[-0.04em] text-foreground sm:text-4xl;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-heading {
+    @apply text-lg font-semibold tracking-tight text-foreground;
+  }
+
+  .ui-panel {
+    @apply rounded-2xl border border-divider bg-surface text-foreground;
+    box-shadow: 0 2px 4px rgb(16 28 32 / 0.035);
+  }
+
+  .ui-action {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-center text-sm font-semibold text-on-primary transition-colors;
+  }
+
+  .ui-action:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+  }
+
+  .ui-action:disabled {
+    opacity: 0.5;
+  }
+
+  .ui-field {
+    @apply min-h-11 w-full min-w-0 rounded-xl border border-control bg-surface px-3 py-2 text-sm text-foreground;
+  }
+
+  .ui-field:focus {
+    @apply border-primary ring-2 ring-primary/20;
+  }
+
+  .ui-field:disabled {
+    @apply bg-subtle text-muted;
+  }
+}

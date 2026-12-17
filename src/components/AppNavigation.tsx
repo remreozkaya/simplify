@@ -97,7 +97,7 @@ function ProfileControl() {
           id="profile-preview"
           role="region"
           aria-label={t("navigation.profilePreview")}
-          className="absolute -right-12 xl:right-0 max-h-[calc(100dvh-5rem)] overflow-y-auto top-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-2rem)] break-words rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xl dark:border-slate-700 dark:bg-slate-900"
+          className="absolute -right-12 xl:right-0 max-h-[calc(100dvh-5rem)] overflow-y-auto top-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-2rem)] break-words ui-panel p-4 text-left shadow-xl dark:border-slate-700 dark:bg-slate-900"
         >
           {complete ? (
             <>
@@ -162,7 +162,7 @@ export default function AppNavigation() {
 
   return (
     <nav
-      className="app-navigation sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95"
+      className="app-navigation sticky top-0 z-50 border-b border-divider bg-surface/95 backdrop-blur"
       aria-label={t("navigation.primary")}
     >
       <a

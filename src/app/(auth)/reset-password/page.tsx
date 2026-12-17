@@ -29,7 +29,7 @@ export default async function ResetPasswordPage({
           />
           <Link
             href="/login"
-            className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-black text-on-primary transition hover:bg-primary-hover"
+            className="ui-action h-12 w-full"
           >
             <LocalizedText translationKey="authentication.returnLogin" />
           </Link>
@@ -50,7 +50,7 @@ export default async function ResetPasswordPage({
           <AuthMessage message="This password reset link is invalid or has expired." />
           <Link
             href="/forgot-password"
-            className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-black text-on-primary transition hover:bg-primary-hover"
+            className="ui-action h-12 w-full"
           >
             <LocalizedText translationKey="authentication.requestAnother" />
           </Link>

@@ -60,7 +60,7 @@ import {
 } from "@/lib/profile/actionState";
 
 const inputClass =
-  "mt-2 h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-slate-950 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white";
+  "ui-field mt-2 h-12 text-base";
 
 function blankMain(): ProgramEnrollment {
   return {
@@ -629,7 +629,7 @@ export default function ProfilePage({
           </p>
         ) : null}
         <form onSubmit={submitProfile} className="space-y-5" noValidate>
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <section className="ui-panel p-5 sm:p-6">
             <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
               {t("profile.personalInformation")}
             </h2>
@@ -700,7 +700,7 @@ export default function ProfilePage({
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <section className="ui-panel p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
@@ -801,7 +801,7 @@ export default function ProfilePage({
             <button
               type="submit"
               disabled={isPending || !dirty}
-              className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+              className="ui-action"
             >
               {isPending ? t("common.saving") : t("common.save")}
             </button>
@@ -816,7 +816,7 @@ export default function ProfilePage({
           </div>
         </form>
 
-        <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <section className="mt-5 ui-panel p-5 sm:p-6">
           <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
             {t("profile.accountSecurity")}
           </h2>

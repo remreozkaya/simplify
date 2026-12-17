@@ -887,7 +887,7 @@ export default function CurriculumExplorer() {
         <a href="/profile" className="inline-block text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300">{t("curriculum.manageProfile")}</a>
       ) : null}
       {!enrolledPrograms.length ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+        <section className="ui-panel p-4 sm:p-6">
           <div className="mb-4">
             <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">
               {t("curriculum.chooseProgram")}
@@ -900,7 +900,7 @@ export default function CurriculumExplorer() {
                 value={faculty}
                 onChange={(event) => changeFaculty(event.target.value)}
                 disabled={!faculties.length}
-                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 font-normal text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="ui-field mt-2 font-normal"
               >
                 {faculties.map((option) => (
                   <option key={option} value={option}>
@@ -915,7 +915,7 @@ export default function CurriculumExplorer() {
                 value={major}
                 onChange={(event) => changeMajor(event.target.value)}
                 disabled={!majors.length}
-                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 font-normal text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="ui-field mt-2 font-normal"
               >
                 {majors.map((option) => (
                   <option key={option} value={option}>
@@ -930,7 +930,7 @@ export default function CurriculumExplorer() {
                 value={programCode}
                 onChange={(event) => changeProgram(event.target.value)}
                 disabled={!degreePrograms.length}
-                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 font-normal text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="ui-field mt-2 font-normal"
               >
                 {degreePrograms.map((program) => (
                   <option key={program.id} value={program.code}>
@@ -947,7 +947,7 @@ export default function CurriculumExplorer() {
                 value={planId ?? ""}
                 onChange={(event) => changePlan(Number(event.target.value))}
                 disabled={!plans.length}
-                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 font-normal text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                className="ui-field mt-2 font-normal"
               >
                 {!planId ? <option value="">{t("academicPrograms.selectPlan")}</option> : null}
                 {plans.map((plan) => (
@@ -968,7 +968,7 @@ export default function CurriculumExplorer() {
                 type="button"
                 onClick={saveCurriculum}
                 disabled={!curriculum || !progress}
-                className="min-w-36 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="ui-action min-w-36"
               >
                 {t(
                   saveConfirmed
@@ -1082,7 +1082,7 @@ export default function CurriculumExplorer() {
             </div>
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+          <section className="ui-panel p-3 sm:p-4">
             <div className="mb-5 flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-[.16em] text-slate-500">

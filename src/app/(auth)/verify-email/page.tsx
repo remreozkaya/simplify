@@ -32,7 +32,7 @@ export default async function VerifyEmailPage({
           />
           <Link
             href="/login"
-            className="flex h-12 w-full items-center justify-center rounded-xl bg-primary px-4 text-sm font-black text-on-primary transition hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+            className="ui-action h-12 w-full"
           >
             <LocalizedText translationKey="authentication.continueLogin" />
           </Link>

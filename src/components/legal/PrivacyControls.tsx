@@ -52,7 +52,7 @@ export default function PrivacyControls({ account = false, deletionAvailable = f
     } catch { setMessage('error'); }
     finally { setBusy(false); }
   }
-  return <section id="privacy-controls" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 sm:p-6">
+  return <section id="privacy-controls" className="space-y-4 ui-panel p-5 sm:p-6">
     <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{copy.title}</h2>
     <h3 className="font-semibold">{copy.local}</h3>
     <p className="max-w-3xl text-sm leading-6">{copy.localHelp}</p>

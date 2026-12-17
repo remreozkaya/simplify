@@ -348,7 +348,7 @@ export default function SmartSemesterPlanner() {
           </div>
         ) : null;
       })}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <section className="ui-panel p-4 sm:p-6">
         <div
           data-testid="planner-config-fields"
           className="grid grid-cols-1 gap-4 sm:grid-cols-3"
@@ -367,7 +367,7 @@ export default function SmartSemesterPlanner() {
                   setDesiredCreditsInput(formatCredits(credits));
                 }
               }}
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal dark:border-slate-700 dark:bg-slate-950"
+              className="ui-field mt-1 font-normal"
             />
           </label>
           <label className="text-sm font-bold text-slate-700 dark:text-slate-200">
@@ -381,7 +381,7 @@ export default function SmartSemesterPlanner() {
               step={1}
               value={maxCoursesInput}
               onChange={(event) => setMaxCoursesInput(event.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal dark:border-slate-700 dark:bg-slate-950"
+              className="ui-field mt-1 font-normal"
             />
             <span
               id="planner-max-hint"
@@ -397,7 +397,7 @@ export default function SmartSemesterPlanner() {
               onChange={(event) =>
                 setPriority(event.target.value as ProgramPriority)
               }
-              className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 font-normal dark:border-slate-700 dark:bg-slate-950"
+              className="ui-field mt-1 font-normal"
             >
               <option value="balanced">{t("semesterPlanner.balanced")}</option>
               {[
@@ -421,7 +421,7 @@ export default function SmartSemesterPlanner() {
             type="button"
             onClick={() => void generateRecommendations()}
             disabled={checkingOfferings}
-            className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
+            className="ui-action"
           >
             {t(
               checkingOfferings
@@ -480,7 +480,7 @@ export default function SmartSemesterPlanner() {
             />
           </section>
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+          <section className="ui-panel p-4 sm:p-6">
             <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
               {t("semesterPlanner.programContributions")}
             </h2>
@@ -581,7 +581,7 @@ export default function SmartSemesterPlanner() {
           )}
 
           {alternativePrograms.length ? (
-            <details className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <details className="ui-panel p-4">
               <summary className="cursor-pointer font-semibold">
                 {t("semesterPlanner.alternativePrograms", { count: alternativePrograms.length })}
               </summary>
@@ -602,7 +602,7 @@ export default function SmartSemesterPlanner() {
                         {program.recommendations.map((course) => <CourseCard key={course.code} course={course} />)}
                       </div>
                       {program.notices.filter((notice) => notice.kind === "target-shortfall" || notice.kind === "target-overage" || notice.kind === "program-restriction-unknown").map((notice) => <Notice key={notice.kind} notice={notice} />)}
-                      <button type="button" onClick={() => setSelectedProgramId(program.schedule.id)} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+                      <button type="button" onClick={() => setSelectedProgramId(program.schedule.id)} className="ui-action">
                         {t("semesterPlanner.selectProgram")}
                       </button>
                     </div>
@@ -690,7 +690,7 @@ function CourseCard({ course }: { course: SemesterCourseCandidate }) {
           ? t("semesterPlanner.reasonCompulsory")
           : t("semesterPlanner.reasonElective");
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <article className="ui-panel p-5">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">

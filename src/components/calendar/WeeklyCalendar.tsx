@@ -23,7 +23,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 
 import { useProfile } from "@/components/profile/ProfileProvider";
 import { resolveProgramMemberships } from "@/lib/program-restrictions/eligibility";
@@ -101,10 +101,31 @@ type WeeklyCalendarProps = {
   view?: "planner" | "generator";
 };
 
+function subscribeToDayChange(update: () => void) {
+  let timer: number;
+  function refresh() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    window.clearTimeout(timer);
+    timer = window.setTimeout(refresh, midnight.getTime() - now.getTime());
+    update();
+  }
+  refresh();
+  window.addEventListener("focus", refresh);
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("focus", refresh);
+  };
+}
+
+const localDay = () => days[(new Date().getDay() + 6) % 7];
+
 export default function WeeklyCalendar({
   view = "planner",
 }: WeeklyCalendarProps) {
   const { language, t } = useLanguage();
+  const today = useSyncExternalStore(subscribeToDayChange, localDay, () => null);
   const { profile } = useProfile();
   const programMemberships = useMemo(
     () => resolveProgramMemberships(profile.programEnrollments),
@@ -764,7 +785,7 @@ export default function WeeklyCalendar({
   return (
     <div className="w-full space-y-4">
       {(storageRecoveryRequired || storageWriteFailed) && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-error">
           {t(storageRecoveryRequired ? "weeklyPlanner.storageRecovery" : "weeklyPlanner.storageError")}
         </p>
       )}
@@ -778,7 +799,7 @@ export default function WeeklyCalendar({
         />
       )}
       {view === "planner" ? (
-        <div className="w-full rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+        <div className="ui-panel w-full p-4 sm:p-6">
           <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.8fr)_auto_auto_auto] lg:items-end">
             <div className="min-w-0">
               <label
@@ -836,7 +857,7 @@ export default function WeeklyCalendar({
               type="button"
               onClick={handleSaveProgramName}
               disabled={!hasLoadedPrograms || !hasUnsavedNameChanges}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-400"
+              className="ui-action disabled:bg-gray-100 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-400"
             >
               {t("weeklyPlanner.save")}
             </button>
@@ -853,7 +874,7 @@ export default function WeeklyCalendar({
 
           {bookmarklet.error && (
             <div
-              className="mb-3 text-sm text-red-700"
+              className="mb-3 text-sm text-error"
               role="alert"
               aria-live="polite"
             >
@@ -875,7 +896,7 @@ export default function WeeklyCalendar({
               type="button"
               onClick={handleAddSelectionRow}
               disabled={!selectedProgram}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors duration-200 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="ui-action"
             >
               {t("weeklyPlanner.addCourse")}
             </button>
@@ -1024,17 +1045,18 @@ export default function WeeklyCalendar({
       )}
 
       <div
-        className="w-full overflow-x-auto overflow-y-hidden rounded-xl border border-gray-200 bg-white"
+        className="ui-panel w-full overflow-x-auto overflow-y-hidden"
         tabIndex={0}
         role="region"
         aria-label={t("weeklyPlanner.weeklyProgram")}
       >
         <div className="min-w-[840px]">
-          <div className="ml-12 grid grid-cols-7 border-b border-gray-200">
+          <div className="ml-12 grid grid-cols-7 border-b border-divider">
             {days.map((day) => (
               <div
                 key={day}
-                className="border-r border-gray-200 bg-transparent p-3 text-center text-sm font-semibold text-gray-700 last:border-r-0"
+                aria-current={today === day ? "date" : undefined}
+                className={`border-r border-divider p-3 text-center text-sm font-semibold last:border-r-0 ${today === day ? "bg-copper/10 text-copper underline underline-offset-4" : "bg-subtle"}`}
               >
                 {localizedWeekday(language, day)}
               </div>
@@ -1042,7 +1064,7 @@ export default function WeeklyCalendar({
           </div>
 
           <div
-            className="relative ml-12"
+            className="relative ml-12 tabular-nums"
             style={{
               height: calendarHeight,
             }}
@@ -1050,7 +1072,7 @@ export default function WeeklyCalendar({
             {timeLabels.map((time) => (
               <div
                 key={time}
-                className="absolute left-0 w-full border-t border-gray-200"
+                className={`absolute left-0 w-full border-t ${time.endsWith(":00") ? "border-divider" : "border-dashed border-divider/70"}`}
                 style={{
                   top: getTimeTop(time, calendarRange.startMinutes),
                 }}
@@ -1073,7 +1095,7 @@ export default function WeeklyCalendar({
               {days.map((day) => (
                 <div
                   key={day}
-                  className="border-r border-gray-200 last:border-r-0"
+                  className="border-r border-divider last:border-r-0"
                 />
               ))}
             </div>

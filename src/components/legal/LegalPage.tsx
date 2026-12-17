@@ -41,7 +41,7 @@ export default function LegalPage({ document, sourceDates }: { document: LegalDo
       <nav aria-label={copy.settings} className="mb-6 flex flex-wrap gap-2">
         {LEGAL_DOCUMENTS.map(key => <Link key={key} href={`/legal/${key}`} aria-current={key === document ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-2 text-sm font-medium ${key === document ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'}`}>{copy.titles[key]}</Link>)}
       </nav>
-      <article className="legal-article min-w-0 space-y-8 rounded-2xl border border-slate-200 bg-white p-5 text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 sm:p-8">
+      <article className="legal-article min-w-0 space-y-8 ui-panel p-5 sm:p-8">
         <p className="border-b border-slate-200 pb-5 text-sm leading-6 text-slate-500 dark:border-slate-700 dark:text-slate-400">{copy.version}: {legalConfig.version} · {copy.effective}: {legalConfig.effectiveDate ?? copy.draft}</p>
         {incomplete && <p role="note" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-7 text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">{copy.incomplete}</p>}
         {sections.map(section => <section key={section.title} className="space-y-3"><h2 className="text-lg font-semibold leading-7 text-slate-950 dark:text-white">{section.title}</h2>{section.paragraphs.map(paragraph => <p key={paragraph} className="text-base leading-8">{paragraph}</p>)}</section>)}

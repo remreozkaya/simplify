@@ -10,8 +10,8 @@ import CurriculumWarnings from "./CurriculumWarnings";
 import ProgramTabs, { programPanelId, programTabId } from "./ProgramTabs";
 import { useProgramAudits, type ProgramAudit } from "./useProgramAudits";
 
-const panel = "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900";
-const field = "mt-1 block min-h-11 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 text-base text-white";
+const panel = "overflow-hidden ui-panel";
+const field = "ui-field mt-1 block text-base";
 
 function ProgramLabels({ indexes, labels }: { indexes: number[]; labels: string[] }) {
   if (labels.length < 2) return null;
@@ -19,7 +19,7 @@ function ProgramLabels({ indexes, labels }: { indexes: number[]; labels: string[
     <span className="inline-flex flex-wrap gap-1">
       {indexes.map(index => (
         <span key={index} className={`rounded-md px-2 py-0.5 text-xs font-medium ${index === 0
-          ? "bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-200"
+          ? "bg-selected text-primary"
           : "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200"}`}>
           {labels[index]}
         </span>
@@ -84,10 +84,10 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
 
   return (
     <div className="space-y-5 text-slate-950 dark:text-white">
-      <section className="flex flex-wrap items-center gap-5 rounded-2xl bg-slate-950 p-5 text-white dark:border dark:border-slate-800 sm:p-6">
+      <section className="flex flex-wrap items-center gap-5 rounded-2xl bg-selected p-5 text-foreground sm:p-6">
         <div className="mr-auto">
           <h2 className="text-xl font-semibold">{majors.map(source => source.program ? localizedAcademicName(source.program, language) : source.curriculum.title).join(" + ")}</h2>
-          <p aria-live="polite" className="mt-2 font-medium text-cyan-300">
+          <p aria-live="polite" className="mt-2 font-medium text-primary">
             {t("graduationPlan.remaining", { count: plan.count })}
             {valid && plan.terms.length > 0 && !plan.remaining.length && <> · {t("graduationPlan.finish")} {label(current + plan.terms.length - 1)}</>}
           </p>
@@ -120,7 +120,7 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
           <section className={`${panel} ${term % 2 ? "lg:col-start-1" : "lg:col-start-2"}`} key={term}>
             <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4 dark:border-slate-700">
               <h3 className="flex items-center gap-3 text-lg font-semibold">
-                <span aria-hidden className={`size-3 rounded-full ${term % 2 ? "bg-orange-400" : "bg-teal-500"}`} />
+                <span aria-hidden className={`size-3 rounded-full ${term % 2 ? "bg-copper" : "bg-primary"}`} />
                 {label(term)}
               </h3>
               {term === current && (

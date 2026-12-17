@@ -129,7 +129,7 @@ export function ProgramAuditSection({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <section className="ui-panel p-4 sm:p-6">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <div>
             <p className="text-xs font-bold uppercase text-slate-500">
@@ -224,7 +224,7 @@ export function ProgramAuditSection({
           <details
             key={semester.semester}
             open
-            className="group/semester overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            className="group/semester overflow-hidden ui-panel"
           >
             <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary sm:px-6">
               <span className="flex items-center gap-2 text-lg font-semibold text-slate-950 dark:text-white">
@@ -458,7 +458,7 @@ export default function GraduationCalculator() {
     return <ProfilePrompt tool="graduationCalculator" />;
 
   const transcriptForm = (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+    <section className="ui-panel p-4 sm:p-6">
       <label
         htmlFor="transcript-input"
         className="text-lg font-semibold text-slate-950 dark:text-white"
@@ -489,7 +489,7 @@ export default function GraduationCalculator() {
           type="button"
           onClick={importCourses}
           disabled={!input.trim()}
-          className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className="ui-action"
         >
           {t("graduationCalculator.importCourses")}
         </button>
@@ -567,7 +567,7 @@ export default function GraduationCalculator() {
     <div className="space-y-8">
       {!sharedTranscript.length ? transcriptForm : null}
       {sharedTranscript.length ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        <section className="ui-panel p-4 sm:p-6">
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
               <p className="text-xs font-bold uppercase text-slate-500">
@@ -637,7 +637,7 @@ export default function GraduationCalculator() {
       ) : null}
 
       {nonCalculated.length ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <section className="ui-panel p-5">
           <h2 className="text-xl font-semibold">
             {t("graduationCalculator.nonCalculated")}
           </h2>

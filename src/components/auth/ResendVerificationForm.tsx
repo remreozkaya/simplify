@@ -75,7 +75,7 @@ export default function ResendVerificationForm({
             maxLength={254}
             autoComplete="email"
             defaultValue={state.email ?? email}
-            className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-950 outline-none transition focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+            className="ui-field h-12 text-base transition"
           />
         </div>
       ) : (

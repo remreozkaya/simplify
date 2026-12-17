@@ -23,8 +23,8 @@ import { useLanguage } from "@/lib/i18n/client";
 import type { ItuCurriculum, ItuElectiveCourse } from "@/lib/itu/curriculum/types";
 import { normalizeCourseCode } from "@/lib/itu/courseCode.mjs";
 
-const panel = "rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900";
-const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-primary dark:border-slate-600 dark:bg-slate-950 dark:text-white";
+const panel = "ui-panel";
+const input = "ui-field";
 const cell = "px-4 py-3 text-left";
 
 function subscribe(callback: () => void) {
@@ -226,11 +226,11 @@ export default function MySemesters() {
             </table>
           </div> : <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">{t("semesters.emptyCurrent")}</p>}
           <div className="flex flex-wrap items-center gap-3">
-            <button ref={addButton} type="button" aria-expanded={pickerOpen} aria-controls="semester-course-picker" onClick={() => pickerOpen ? closePicker() : setPickerOpen(true)} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{t("semesters.addCourseButton")}</button>
+            <button ref={addButton} type="button" aria-expanded={pickerOpen} aria-controls="semester-course-picker" onClick={() => pickerOpen ? closePicker() : setPickerOpen(true)} className="ui-action">{t("semesters.addCourseButton")}</button>
             {weeklyPrograms.length > 1 ? <select className={`${input} sm:max-w-xs`} aria-label={t("semesters.weeklyPlan")} value={weeklyProgram?.id ?? ""} onChange={event => setWeeklyProgramId(event.target.value)}>
               {weeklyPrograms.map(program => <option key={program.id} value={program.id}>{program.name}</option>)}
             </select> : null}
-            <button type="button" disabled={!weeklyProgram || loading || !(weeklyProgram.courseBlocks.length || weeklyProgram.courseSelections.some(selection => selection.sectionId))} onClick={importWeeklyCourses} className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50">{t("semesters.importWeekly")}</button>
+            <button type="button" disabled={!weeklyProgram || loading || !(weeklyProgram.courseBlocks.length || weeklyProgram.courseSelections.some(selection => selection.sectionId))} onClick={importWeeklyCourses} className="ui-action">{t("semesters.importWeekly")}</button>
             {!weeklyPrograms.length ? <Link href="/weekly-planner" className="text-sm font-semibold text-blue-700 underline dark:text-blue-300">{t("navigation.weeklyPlanner")}</Link> : null}
           </div>
           {pickerOpen ? <section id="semester-course-picker" aria-label={t("semesters.addCourseButton")} className="mt-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700" onKeyDown={event => { if (event.key === "Escape") closePicker(); }}>

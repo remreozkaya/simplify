@@ -17,11 +17,11 @@ export default function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-on-primary shadow-sm shadow-primary/20 transition hover:bg-primary-hover active:translate-y-px disabled:cursor-not-allowed disabled:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+      className="ui-action h-12 w-full active:translate-y-px"
     >
       {pending ? (
         <span
-          className="size-4 animate-spin rounded-full border-2 border-white/35 border-t-white"
+          className="size-4 animate-spin rounded-full border-2 border-on-primary/35 border-t-on-primary"
           aria-hidden="true"
         />
       ) : null}

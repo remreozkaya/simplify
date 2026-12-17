@@ -65,7 +65,7 @@ type ScheduleGeneratorPanelProps = {
 };
 
 const desiredCourseRowGridClassName =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)_minmax(0,2.3fr)_5rem] items-end gap-3";
+  "grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)_minmax(0,2.3fr)_5rem] items-end gap-3";
 
 const TIME_OPTIONS = Array.from({ length: 25 }, (_value, index) =>
   minutesToTime(8 * 60 + index * 30),
@@ -97,7 +97,7 @@ function ScheduleStarRating({ rating }: { rating: number }) {
           ★★★★★
         </span>
       </span>
-      <span className="font-semibold text-gray-900">
+      <span className="font-semibold text-foreground">
         {formatNumber(language, rating, {
           minimumFractionDigits: 1,
           maximumFractionDigits: 1,
@@ -501,11 +501,11 @@ export default function ScheduleGeneratorPanel({
   return (
     <section
       id="schedule-generator"
-      className="w-full scroll-mt-24 rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+      className="ui-panel w-full scroll-mt-24 p-4 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">
+          <h2 className="ui-heading">
             {t("common.courses")}
           </h2>
         </div>
@@ -514,20 +514,20 @@ export default function ScheduleGeneratorPanel({
           type="button"
           onClick={handleAddCourse}
           disabled={isLoadingBranches}
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className="ui-action"
         >
           {t("courses.addCourse")}
         </button>
       </div>
 
       {rows.length === 0 ? (
-        <div className="mt-4 rounded-lg border border-dashed border-gray-300 px-4 py-5 text-center text-sm text-gray-500">
+        <div className="mt-4 rounded-lg border border-dashed border-gray-300 px-4 py-5 text-center text-sm text-muted">
           {t("courses.emptyDesired")}
         </div>
       ) : (
-        <div className="mt-4 overflow-x-auto">
-          <div className="min-w-[640px] space-y-2">
-            <div className={`${desiredCourseRowGridClassName} text-sm font-medium text-slate-700`}>
+        <div className="mt-4">
+          <div className="space-y-3">
+            <div className={`${desiredCourseRowGridClassName} hidden text-sm font-medium text-muted md:grid`}>
               <span>{t("courses.prefix")}</span>
               <span>{t("courses.desired")}</span>
               <span>{t("courses.pinnedCrn")}</span>
@@ -543,10 +543,10 @@ export default function ScheduleGeneratorPanel({
               return (
                 <div
                   key={row.id}
-                  className={`${desiredCourseRowGridClassName} border-b border-slate-200 py-2`}
+                  className={`${desiredCourseRowGridClassName} grid rounded-xl bg-background p-3 md:rounded-none md:border-b md:border-divider md:bg-transparent md:px-0`}
                 >
                   <label className="min-w-0">
-                    <span className="sr-only">
+                    <span className="mb-1 block text-sm font-medium md:sr-only">
                       {t("courses.prefix")}
                     </span>
                     <select
@@ -577,7 +577,7 @@ export default function ScheduleGeneratorPanel({
                   </label>
 
                   <label className="min-w-0">
-                    <span className="sr-only">
+                    <span className="mb-1 block text-sm font-medium md:sr-only">
                       {t("courses.desired")}
                     </span>
                     <select
@@ -606,7 +606,7 @@ export default function ScheduleGeneratorPanel({
                   </label>
 
                   <label className="min-w-0">
-                    <span className="sr-only">
+                    <span className="mb-1 block text-sm font-medium md:sr-only">
                       {t("courses.pinnedCrn")}
                     </span>
                     <select
@@ -648,13 +648,13 @@ export default function ScheduleGeneratorPanel({
         </div>
       )}
 
-      <fieldset className="mt-5 border-t border-gray-200 pt-4">
-        <legend className="px-1 text-sm font-semibold text-white">
+      <fieldset className="mt-5 border-t border-divider pt-4">
+        <legend className="px-2 text-sm font-semibold text-foreground">
           {t("courses.preferences")}
         </legend>
 
         <div className="mt-2 grid gap-4 md:grid-cols-2">
-          <label className="text-sm font-medium text-gray-700">
+          <label className="text-sm font-medium text-muted">
             {t("courses.earliest")}
             <select
               value={earliestStartTime}
@@ -673,7 +673,7 @@ export default function ScheduleGeneratorPanel({
             </select>
           </label>
 
-          <label className="text-sm font-medium text-gray-700">
+          <label className="text-sm font-medium text-muted">
             {t("courses.latest")}
             <select
               value={latestEndTime}
@@ -694,20 +694,20 @@ export default function ScheduleGeneratorPanel({
         </div>
 
         <div className="mt-4">
-          <span className="text-sm font-medium text-gray-700">
+          <span className="text-sm font-medium text-muted">
             {t("courses.keepDaysFree")}
           </span>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
             {days.map((day) => (
               <label
                 key={day}
-                className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-700"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted"
               >
                 <input
                   type="checkbox"
                   checked={excludedDays.includes(day)}
                   onChange={() => toggleExcludedDay(day)}
-                  className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  className="size-4 rounded accent-primary"
                 />
                 {localizedWeekday(language, day)}
               </label>
@@ -717,7 +717,7 @@ export default function ScheduleGeneratorPanel({
       </fieldset>
 
       {combinationCount >= LARGE_SEARCH_SPACE_THRESHOLD && (
-        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+        <div className="mt-4 rounded-lg border border-warning/35 bg-warning/5 px-3 py-2 text-sm text-warning">
           {t("courses.largeSearch", {
             count: formatNumber(language, combinationCount),
             limit: MAX_GENERATED_SCHEDULES,
@@ -732,7 +732,7 @@ export default function ScheduleGeneratorPanel({
           disabled={
             !isReady || status === "generating" || Boolean(catalogError)
           }
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className="ui-action"
         >
           {t(
             status === "generating"
@@ -744,10 +744,10 @@ export default function ScheduleGeneratorPanel({
         <div
           className={`text-sm ${
             catalogError || status === "error" || status === "no-results"
-              ? "text-red-700"
+              ? "text-error"
               : status === "success"
-                ? "font-medium text-green-700"
-                : "text-gray-500"
+                ? "font-medium text-success"
+                : "text-muted"
           }`}
           aria-live="polite"
           role={catalogError || status === "error" ? "alert" : "status"}
@@ -769,7 +769,7 @@ export default function ScheduleGeneratorPanel({
             disabled={isLoadingBranches || isLoadingSelectedCourses}
             title={t("weeklyPlanner.retry")}
             aria-label={t("weeklyPlanner.retry")}
-            className="rounded-md border border-red-700 px-3 py-2 text-sm font-semibold text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md border border-error px-3 py-2 text-sm font-semibold text-error disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("weeklyPlanner.retry")}
           </button>
@@ -777,7 +777,7 @@ export default function ScheduleGeneratorPanel({
       </div>
 
       {visibleStatus === "no-results" && plannerAlternatives.length > 0 ? (
-        <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="mt-4 rounded-xl border border-warning/35 bg-warning/5 p-4 text-sm text-warning">
           <p className="font-semibold">{t("courses.plannerReplacements")}</p>
           <p className="mt-2 font-semibold">
             {plannerAlternatives.join(" · ")}
@@ -793,7 +793,7 @@ export default function ScheduleGeneratorPanel({
 
       {currentSchedule && (
         <div
-          className="mt-5 rounded-xl border border-blue-200 bg-blue-50/40 p-4 outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+          className="mt-5 rounded-xl border border-primary/30 bg-selected p-4 outline-none focus-visible:ring-2 focus-visible:ring-primary"
           tabIndex={0}
           onKeyDown={handleResultKeyDown}
           aria-label={t("courses.resultsLabel")}
@@ -808,7 +808,7 @@ export default function ScheduleGeneratorPanel({
               ← {t("courses.previous")}
             </button>
 
-            <div className="text-sm font-semibold text-gray-800">
+            <div className="text-sm font-semibold text-foreground">
               {t("courses.schedule", {
                 current: currentIndex + 1,
                 total: schedules.length,
@@ -827,27 +827,27 @@ export default function ScheduleGeneratorPanel({
           </div>
 
           {Boolean(currentSchedule.unknownRestrictionCount) && (
-            <p className="mt-3 text-sm text-amber-900">
+            <p className="mt-3 text-sm text-warning">
               {t("courses.unknownProgramRestrictions", { count: currentSchedule.unknownRestrictionCount ?? 0 })}
             </p>
           )}
 
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
             <div>
-              <dt className="text-gray-500">{t("courses.rating")}</dt>
+              <dt className="text-muted">{t("courses.rating")}</dt>
               <dd className="mt-1">
                 <ScheduleStarRating rating={currentRating} />
               </dd>
             </div>
             <div>
-              <dt className="text-gray-500">{t("courses.campusDays")}</dt>
-              <dd className="font-semibold text-gray-900">
+              <dt className="text-muted">{t("courses.campusDays")}</dt>
+              <dd className="font-semibold text-foreground">
                 {currentSchedule.metrics.campusDays}
               </dd>
             </div>
             <div>
-              <dt className="text-gray-500">{t("courses.totalGaps")}</dt>
-              <dd className="font-semibold text-gray-900">
+              <dt className="text-muted">{t("courses.totalGaps")}</dt>
+              <dd className="font-semibold text-foreground">
                 {formatNumber(
                   language,
                   currentSchedule.metrics.totalGapMinutes,
@@ -856,14 +856,14 @@ export default function ScheduleGeneratorPanel({
               </dd>
             </div>
             <div>
-              <dt className="text-gray-500">{t("courses.earliestShort")}</dt>
-              <dd className="font-semibold text-gray-900">
+              <dt className="text-muted">{t("courses.earliestShort")}</dt>
+              <dd className="font-semibold text-foreground">
                 {minutesToTime(currentSchedule.metrics.earliestStartMinutes)}
               </dd>
             </div>
             <div>
-              <dt className="text-gray-500">{t("courses.latestShort")}</dt>
-              <dd className="font-semibold text-gray-900">
+              <dt className="text-muted">{t("courses.latestShort")}</dt>
+              <dd className="font-semibold text-foreground">
                 {minutesToTime(currentSchedule.metrics.latestEndMinutes)}
               </dd>
             </div>
@@ -887,7 +887,7 @@ export default function ScheduleGeneratorPanel({
             <button
               type="button"
               onClick={() => setSavedProgramId(onSave(currentSchedule))}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-hover"
+              className="ui-action"
             >
               {t("courses.saveWeekly")}
             </button>
