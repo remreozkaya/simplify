@@ -18,11 +18,13 @@ import type {
   ItuCurriculum,
   ItuUndergraduateProgram,
 } from "@/lib/itu/curriculum/types";
+import { loadSemesterReference } from "@/lib/curriculum/semesterReference";
 import { groupCurriculum } from "@/lib/curriculum/grouping";
 
 export type ProgramAudit = {
   enrollment: ProgramEnrollment;
   curriculum: ItuCurriculum;
+  reference?: ItuCurriculum;
   program: ItuUndergraduateProgram | null;
   progress: CurriculumProgress;
 };
@@ -76,19 +78,22 @@ export function useProgramAudits(view: "calculator" | "plan") {
 
     const controller = new AbortController();
     void Promise.all(
-      enrollments.map((enrollment) =>
-        fetch(
-          `/api/itu/curriculum/${enrollment.curriculumPlanId}?programCode=${encodeURIComponent(enrollment.programCode)}&planType=${enrollment.planType}${enrollment.primaryProgramCode ? `&primaryProgramCode=${encodeURIComponent(enrollment.primaryProgramCode)}` : ""}`,
-          { signal: controller.signal },
-        ).then((response) =>
-          responseJson<{ curriculum: ItuCurriculum }>(response),
-        ),
-      ),
+      enrollments.map(async (enrollment) => {
+        const { signal } = controller;
+        const [{ curriculum }, reference] = await Promise.all([
+          fetch(
+            `/api/itu/curriculum/${enrollment.curriculumPlanId}?programCode=${encodeURIComponent(enrollment.programCode)}&planType=${enrollment.planType}${enrollment.primaryProgramCode ? `&primaryProgramCode=${encodeURIComponent(enrollment.primaryProgramCode)}` : ""}`,
+            { signal },
+          ).then(response => responseJson<{ curriculum: ItuCurriculum }>(response)),
+          view === "plan" && enrollment.planType === "cap"
+            ? loadSemesterReference(enrollment.programCode, signal)
+            : undefined,
+        ]);
+        return { curriculum: view === "calculator" ? groupCurriculum(curriculum) : curriculum, reference };
+      }),
     )
-      .then((rawCurriculumResponses) => {
-        const curriculumResponses = rawCurriculumResponses.map(
-          ({ curriculum }) => ({ curriculum: view === "calculator" ? groupCurriculum(curriculum) : curriculum }),
-        );
+      .then((curriculumResponses) => {
+        if (controller.signal.aborted) return;
         const stored = curriculumResponses.map(({ curriculum }) =>
           parseCurriculumProgress(
             academicStorage.getItem(CURRICULUM_PROGRESS_STORAGE_KEY),
@@ -102,7 +107,7 @@ export function useProgramAudits(view: "calculator" | "plan") {
         const transcript = loadedTranscript.courses;
         if (view === "calculator" && loadedTranscript.migrated) persistSharedTranscript(transcript);
         const parsed = transcriptParseResult(transcript);
-        const nextAudits = curriculumResponses.map(({ curriculum }, index) => {
+        const nextAudits = curriculumResponses.map(({ curriculum, reference }, index) => {
           const evaluated = transcript.length
             ? applyTranscriptImport(curriculum, stored[index], parsed).progress
             : stored[index];
@@ -112,6 +117,7 @@ export function useProgramAudits(view: "calculator" | "plan") {
           return {
             enrollment,
             curriculum,
+            reference,
             progress,
             program: {
               id: `${enrollment.facultyId}:${enrollment.planType}:${enrollment.programCode}`,
