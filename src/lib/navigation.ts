@@ -23,4 +23,8 @@ export const planningTools = [
     href: "/semesters",
     label: "navigation.semesters",
   },
+  {
+    href: "/graduation-plan",
+    label: "navigation.graduationPlan",
+  },
 ] as const;
