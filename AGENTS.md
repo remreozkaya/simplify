@@ -1,3 +1,8 @@
+# Commits and pushes
+
+- After completing a feature or review, commit your changes with clear, descriptive messages and push the working branch to the remote.
+- Leave unrelated changes out of the commits. If a review produces no changes, report the findings without creating an empty commit.
+
 # Branch naming
 
 - Create feature branches as `feature/<name>`.
