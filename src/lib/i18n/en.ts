@@ -223,7 +223,6 @@ const en = {
     spring: "Spring",
     remaining: "Remaining requirements · {count}",
     finish: "Estimated finish",
-    start: "Start of automatic planning",
     limit: "Credits per semester",
     average: "Use average",
     done: "All course requirements in this curriculum are complete.",

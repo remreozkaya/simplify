@@ -54,9 +54,9 @@ function Requirements({ entries, labels }: { entries: PlanEntry[]; labels: strin
 }
 
 // Spring and fall are consecutive half-years, starting with spring.
-function upcomingTerm() {
+function currentTerm() {
   const now = new Date();
-  return now.getFullYear() * 2 + (now.getMonth() < 1 ? 0 : now.getMonth() < 8 ? 1 : 2);
+  return now.getFullYear() * 2 + (now.getMonth() < 1 ? -1 : now.getMonth() < 8 ? 0 : 1);
 }
 
 type References = Record<string, ItuCurriculum | null | undefined>;
@@ -104,26 +104,17 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
   const [references, setReferences] = useState<References>({});
   const loading = majors.some(source => source.curriculum.planType === "cap" && references[source.enrollment.id] === undefined);
   const [assignments, setAssignments] = useState<Partial<Record<string, Season>>>({});
-  const [first] = useState(upcomingTerm);
-  const current = first - 1;
-  const [start, setStart] = useState(first);
+  const [current] = useState(currentTerm);
   const average = averageLoad(curriculum);
   const [limit, setLimit] = useState(String(average));
   const valid = Number(limit) > 0 && Number.isFinite(Number(limit));
   const plan = useMemo(() => combinedGraduationPlan(majors.map(source => ({
     curriculum: source.curriculum, progress: source.progress, reference: references[source.enrollment.id] ?? undefined,
-  })), start % 2 ? "fall" : "spring", Number(limit) || 0, assignments),
-  [majors, start, limit, references, assignments]);
-  // Keep the current term outside the scheduler, even when planning starts later.
-  const timeline = [
-    { term: current, planTerm: null },
-    ...(!loading && valid ? plan.terms.map((planTerm, index) => ({ term: start + index, planTerm })) : []),
-  ];
-  const years = new Map<number, typeof timeline>();
-  for (const entry of timeline) {
-    const year = Math.floor((entry.term - 1) / 2);
-    years.set(year, [...(years.get(year) ?? []), entry]);
-  }
+  })), current % 2 ? "fall" : "spring", Number(limit) || 0, assignments),
+  [majors, current, limit, references, assignments]);
+  const timeline = !loading && valid && plan.terms.length
+    ? plan.terms.map((planTerm, index) => ({ term: current + index, planTerm }))
+    : [{ term: current, planTerm: null }];
   // The academic year is named for the fall that starts it.
   const label = (term: number) => {
     const year = Math.floor((term - 1) / 2);
@@ -137,16 +128,10 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
           <h2 className="text-xl font-semibold">{majors.map(source => source.program ? localizedAcademicName(source.program, language) : source.curriculum.title).join(" + ")}</h2>
           <p aria-live="polite" className="mt-2 font-medium text-cyan-300">
             {t("graduationPlan.remaining", { count: plan.count })}
-            {valid && !loading && !plan.unresolved.length && plan.terms.length > 0 && !plan.remaining.length && <> · {t("graduationPlan.finish")} {label(start + plan.terms.length - 1)}</>}
+            {valid && !loading && !plan.unresolved.length && plan.terms.length > 0 && !plan.remaining.length && <> · {t("graduationPlan.finish")} {label(current + plan.terms.length - 1)}</>}
           </p>
         </div>
         {plan.count > 0 && <>
-          <label className="text-sm font-medium">{t("graduationPlan.start")}
-            <select className={field} value={start} onChange={event => setStart(Number(event.target.value))}>
-              {Array.from({ length: 6 }, (_, index) => first + index).map(term =>
-                <option key={term} value={term}>{label(term)}</option>)}
-            </select>
-          </label>
           <label className="text-sm font-medium">{t("graduationPlan.limit")}
             <input className={field} type="number" min="0" step="any" required value={limit} aria-invalid={!valid}
               onChange={event => setLimit(event.target.value)} />
@@ -201,28 +186,27 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
             <Requirements labels={labels} entries={plan.remaining} />
           </section>}
         </>}
-      {Array.from(years, ([year, terms]) => (
-        <div key={year} className="grid items-start gap-5 lg:grid-cols-2">
-          {terms.map(({ term, planTerm }) => (
-            <section className={`${panel} ${term % 2 ? "lg:col-start-1" : "lg:col-start-2"}`} key={term}>
-              <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4 dark:border-slate-700">
-                <h3 className="flex items-center gap-3 text-lg font-semibold">
-                  <span aria-hidden className={`size-3 rounded-full ${term % 2 ? "bg-orange-400" : "bg-teal-500"}`} />
-                  {label(term)}
-                </h3>
-                {planTerm ? (
-                  <span className="text-sm font-semibold tabular-nums">{formatCredits(planTerm.credits)} / {formatCredits(Number(limit))} {t("common.credit")}</span>
-                ) : (
-                  <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200">{t("semesters.current")}</span>
-                )}
-              </header>
-              {planTerm ? (
-                planTerm.entries.length ? <Requirements labels={labels} entries={planTerm.entries} /> : <p className="p-5 text-sm">{t("graduationPlan.empty")}</p>
-              ) : <div aria-hidden="true" className="h-14" />}
-            </section>
-          ))}
-        </div>
-      ))}
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        {timeline.map(({ term, planTerm }) => (
+          <section className={`${panel} ${term % 2 ? "lg:col-start-1" : "lg:col-start-2"}`} key={term}>
+            <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4 dark:border-slate-700">
+              <h3 className="flex items-center gap-3 text-lg font-semibold">
+                <span aria-hidden className={`size-3 rounded-full ${term % 2 ? "bg-orange-400" : "bg-teal-500"}`} />
+                {label(term)}
+              </h3>
+              {term === current && (
+                <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200">{t("semesters.current")}</span>
+              )}
+              {planTerm && (
+                <span className="text-sm font-semibold tabular-nums">{formatCredits(planTerm.credits)} / {formatCredits(Number(limit))} {t("common.credit")}</span>
+              )}
+            </header>
+            {planTerm ? (
+              planTerm.entries.length ? <Requirements labels={labels} entries={planTerm.entries} /> : <p className="p-5 text-sm">{t("graduationPlan.empty")}</p>
+            ) : <div aria-hidden="true" className="h-14" />}
+          </section>
+        ))}
+      </div>
       <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{t("graduationPlan.assumptions")}{" "}
         <Link className="font-semibold text-blue-700 underline dark:text-blue-300" href="/graduation-calculator">{t("navigation.graduationCalculator")}</Link>
       </p>

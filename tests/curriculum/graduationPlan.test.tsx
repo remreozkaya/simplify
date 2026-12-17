@@ -95,7 +95,7 @@ it.each(["en", "tr"] as const)("renders the remaining plan in %s", language => {
   expect(html).not.toContain("graduationPlan.");
 });
 
-it.each([[5, ["2", "1", "2"]], [11, ["1", "2", "1", "2"]]] as const)(
+it.each([[5, ["2", "1", "2"]], [11, ["1", "2"]]] as const)(
   "keeps fall left and spring right for a plan opened in month index %i",
   (month, columns) => {
     vi.useFakeTimers();
@@ -115,16 +115,19 @@ it.each([[5, ["2", "1", "2"]], [11, ["1", "2", "1", "2"]]] as const)(
       const headings = Array.from(html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g), match => match[1].replace(/<[^>]+>/g, ""));
       expect(headings).toEqual(month === 5
         ? ["2025-2026 Spring", "2026-2027 Fall", "2026-2027 Spring"]
-        : ["2026-2027 Fall", "2026-2027 Spring", "2027-2028 Fall", "2027-2028 Spring"]);
+        : ["2026-2027 Fall", "2026-2027 Spring"]);
       const currentCard = html.split("<h3")[1].split("</section>")[0];
       expect(currentCard).toContain("Current semester");
-      expect(currentCard).not.toContain("ABC 101");
-      expect(currentCard).not.toContain(" / ");
+      if (month === 11) {
+        expect(currentCard).toContain("ABC 101");
+        expect(currentCard).toContain("3.00 / 3.00");
+      } else {
+        expect(currentCard).not.toContain("ABC 101");
+        expect(currentCard).toContain("0.00 / 3.00");
+      }
       expect(html).toContain("ABC 101");
       expect(read).not.toHaveBeenCalled();
-      const options = Array.from(html.matchAll(/<option[^>]*>([^<]*)<\/option>/g), match => match[1]);
-      expect(options[0]).toBe(headings[1]);
-      expect(options).not.toContain(headings[0]);
+      expect(html).not.toContain("<select");
       expect(html).not.toContain("academic year");
       expect(Array.from(html.matchAll(/lg:col-start-(\d)/g), match => match[1])).toEqual(columns);
     } finally {
