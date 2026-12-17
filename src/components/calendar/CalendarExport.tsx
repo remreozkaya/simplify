@@ -13,7 +13,7 @@ import { CalendarExportError, downloadWeeklyCalendar } from "@/lib/calendar/expo
 import { useLanguage } from "@/lib/i18n/client";
 import type { WeeklyProgram } from "@/types/calendar";
 
-const buttonClass = "rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50";
+const buttonClass = "rounded-lg border border-primary/35 bg-selected px-4 py-2 text-sm font-semibold text-primary shadow-sm hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-50";
 
 type Lookup<T> =
   | { kind: "loading" }
@@ -166,7 +166,7 @@ function CalendarExportDialog({ plan, onClose }: { plan: WeeklyProgram; onClose:
         )}
 
         <a href={ready?.source ?? ITU_ACADEMIC_CALENDAR_URL} target="_blank" rel="noreferrer"
-          className="inline-block font-medium text-blue-700 underline">
+          className="inline-block font-medium text-primary underline">
           {t("weeklyPlanner.calendarExport.source")}
         </a>
         {downloadStatus && <p role={downloadStatus.error ? "alert" : "status"}>{downloadStatus.message}</p>}

@@ -282,7 +282,7 @@ export default function CurriculumGraph({
                         </span>
                       )}
                       {takeableNodeIds?.has(node.id) && (
-                        <span className="absolute -right-1 -top-2 rounded-full bg-blue-700 px-2 py-1 text-xs font-semibold text-white shadow-sm">
+                        <span className="absolute -right-1 -top-2 rounded-full bg-primary px-2 py-1 text-xs font-semibold text-on-primary shadow-sm">
                           {t("curriculum.available")}
                         </span>
                       )}

@@ -66,7 +66,7 @@ export default function PrivacyControls({ account = false, deletionAvailable = f
         <label className="block text-sm font-semibold" htmlFor="privacy-password">{copy.password}</label>
         <input id="privacy-password" type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required maxLength={1024} className="w-full rounded-xl border border-slate-300 bg-transparent p-3 dark:border-slate-600" />
         <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} required className="mt-1 size-4" />{copy.confirmation}</label>
-        <button type="submit" disabled={busy || !password || !confirmed} className={`${button} border-red-300 text-red-700 dark:text-red-300`}>{busy ? copy.busy : copy.delete}</button>
+        <button type="submit" disabled={busy || !password || !confirmed} className={`${button} border-red-300 text-error`}>{busy ? copy.busy : copy.delete}</button>
       </form> : <p className="text-sm">{copy.unavailable}</p>}
     </>}
     {message && <p role="status" aria-live="polite" className="text-sm font-semibold">{copy[message]}</p>}

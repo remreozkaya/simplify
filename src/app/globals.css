@@ -1,57 +1,79 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@import "./palette.css";
 
-:root {
-  color-scheme: light;
-  --background: #ffffff;
-  --foreground: #202020;
-}
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-divider: var(--divider);
+  --color-control: var(--control);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-selected: var(--selected);
+  --color-on-primary: var(--on-primary);
+  --color-copper: var(--copper);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+  --color-info: var(--info);
+  --color-course-sea: var(--course-sea);
+  --color-course-sage: var(--course-sage);
+  --color-course-wheat: var(--course-wheat);
+  --color-course-lilac: var(--course-lilac);
+  --color-course-rose: var(--course-rose);
+  --color-course-turquoise: var(--course-turquoise);
+  --color-course-peach: var(--course-peach);
+  --color-course-indigo: var(--course-indigo);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-/* Shared neutral surfaces keep every planner and form in the same visual system. */
+/* Compatibility ramp for existing Tailwind utilities during the component migration. */
 @theme {
-  --color-slate-50: #f7f7f5;
-  --color-slate-100: #f1f1ef;
-  --color-slate-200: #e7e7e4;
-  --color-slate-300: #d4d4d1;
-  --color-slate-400: #9b9b97;
-  --color-slate-500: #696965;
-  --color-slate-600: #575754;
-  --color-slate-700: #373735;
-  --color-slate-800: #2c2c2b;
-  --color-slate-900: #202020;
-  --color-slate-950: #191919;
-  --color-gray-50: #f7f7f5;
-  --color-gray-100: #f1f1ef;
-  --color-gray-200: #e7e7e4;
-  --color-gray-300: #d4d4d1;
-  --color-gray-400: #9b9b97;
-  --color-gray-500: #696965;
-  --color-gray-600: #575754;
-  --color-gray-700: #373735;
-  --color-gray-800: #2c2c2b;
-  --color-gray-900: #202020;
-  --color-gray-950: #191919;
-  --color-blue-600: #0069cc;
-  --color-blue-700: #005bb5;
+  --color-white: #FFFFFB;
+  --color-slate-50: #F7F6F0;
+  --color-slate-100: #EFEEE7;
+  --color-slate-200: #E0E2DA;
+  --color-slate-300: #C3D1CE;
+  --color-slate-400: #AEC3C1;
+  --color-slate-500: #536665;
+  --color-slate-600: #455D60;
+  --color-slate-700: #304448;
+  --color-slate-800: #203237;
+  --color-slate-900: #19292D;
+  --color-slate-950: #101C20;
+  --color-gray-50: var(--color-slate-50);
+  --color-gray-100: var(--color-slate-100);
+  --color-gray-200: var(--color-slate-200);
+  --color-gray-300: var(--color-slate-300);
+  --color-gray-400: var(--color-slate-400);
+  --color-gray-500: var(--color-slate-500);
+  --color-gray-600: var(--color-slate-600);
+  --color-gray-700: var(--color-slate-700);
+  --color-gray-800: var(--color-slate-800);
+  --color-gray-900: var(--color-slate-900);
+  --color-gray-950: var(--color-slate-950);
+  --color-blue-50: #E2F0EB;
+  --color-blue-100: #CCE9E1;
+  --color-blue-200: #A3E9DB;
+  --color-blue-300: #75DFCE;
+  --color-blue-400: #47CBB8;
+  --color-blue-500: #18877D;
+  --color-blue-600: #006960;
+  --color-blue-700: #006960;
+  --color-blue-800: #00564F;
+  --color-blue-900: #19504C;
+  --color-blue-950: #203F40;
   --radius-lg: 0.375rem;
   --radius-xl: 0.5rem;
   --radius-2xl: 0.625rem;
   --radius-3xl: 0.75rem;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.03);
-}
-
-.dark {
-  color-scheme: dark;
-  --background: #191919;
-  --foreground: #eeeeec;
 }
 
 body {
@@ -68,35 +90,35 @@ html:has(.app-navigation) {
 /* Legacy fallbacks apply only when a component has no explicit dark variant. */
 .dark .bg-white:not([class*="dark:bg-"]),
 .dark .bg-white\/95:not([class*="dark:bg-"]) {
-  background-color: #202020;
+  background-color: var(--surface);
 }
 
 .dark .bg-gray-100:not([class*="dark:bg-"]),
 .dark .bg-slate-100:not([class*="dark:bg-"]) {
-  background-color: #191919;
+  background-color: var(--background);
 }
 
 .dark .bg-gray-50:not([class*="dark:bg-"]),
 .dark .bg-slate-50:not([class*="dark:bg-"]) {
-  background-color: #2c2c2b;
+  background-color: var(--subtle);
 }
 
 .dark .text-gray-900:not([class*="dark:text-"]),
 .dark .text-slate-900:not([class*="dark:text-"]),
 .dark .text-slate-950:not([class*="dark:text-"]) {
-  color: #eeeeec;
+  color: var(--foreground);
 }
 
 .dark .text-gray-700:not([class*="dark:text-"]),
 .dark .text-slate-700:not([class*="dark:text-"]),
 .dark .text-gray-600:not([class*="dark:text-"]),
 .dark .text-slate-600:not([class*="dark:text-"]) {
-  color: #d4d4d1;
+  color: var(--muted);
 }
 
 .dark .text-gray-500:not([class*="dark:text-"]),
 .dark .text-slate-500:not([class*="dark:text-"]) {
-  color: #9b9b97;
+  color: var(--muted);
 }
 
 .dark .border-gray-200:not([class*="dark:border-"]),
@@ -104,32 +126,28 @@ html:has(.app-navigation) {
 .dark .border-slate-100:not([class*="dark:border-"]),
 .dark .border-slate-200:not([class*="dark:border-"]),
 .dark .border-slate-300:not([class*="dark:border-"]) {
-  border-color: #373735;
+  border-color: var(--divider);
 }
 
 .dark input:not([class*="dark:bg-"]),
 .dark select:not([class*="dark:bg-"]),
 .dark textarea:not([class*="dark:bg-"]) {
-  background-color: #202020;
-  color: #eeeeec;
+  background-color: var(--surface);
+  color: var(--foreground);
 }
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
 
-.dark
-  :where(
-    a,
-    button,
-    input,
-    select,
-    textarea,
-    summary,
-    [tabindex]
-  ):focus-visible {
-  outline-color: #93c5fd;
+input::placeholder, textarea::placeholder {
+  color: var(--muted);
+}
+
+/* Preserve explicit validation and focus borders. */
+:is(input, select, textarea):is(.border-gray-300, .border-slate-300):not(:focus) {
+  border-color: var(--control);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -864,7 +864,7 @@ export default function CurriculumExplorer() {
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-700 dark:text-blue-300">
+              <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">
                 {t("curriculum.yourPrograms")}
               </p>
             </div>
@@ -889,7 +889,7 @@ export default function CurriculumExplorer() {
       {!enrolledPrograms.length ? (
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="mb-4">
-            <p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-700 dark:text-blue-300">
+            <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">
               {t("curriculum.chooseProgram")}
             </p>
           </div>
@@ -968,7 +968,7 @@ export default function CurriculumExplorer() {
                 type="button"
                 onClick={saveCurriculum}
                 disabled={!curriculum || !progress}
-                className="min-w-36 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-w-36 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t(
                   saveConfirmed
@@ -1067,7 +1067,7 @@ export default function CurriculumExplorer() {
               ) : null}
               {auditTotals ? <MinimumEnglishCredit credit={auditTotals.requiredEnglishCredit} /> : null}
               {auditTotals && [auditTotals.earnedCredit, auditTotals.requiredCredit, auditTotals.earnedEnglishCredit, auditTotals.requiredEnglishCredit].some((credit) => credit === null) ? (
-                <p role="status" className="mt-2 text-sm text-amber-700 dark:text-amber-300">{t("curriculum.creditUncertainty")}</p>
+                <p role="status" className="mt-2 text-sm text-warning">{t("curriculum.creditUncertainty")}</p>
               ) : null}
             </div>
             <div className="grid grid-cols-3 gap-2 self-center text-center">
@@ -1111,7 +1111,7 @@ export default function CurriculumExplorer() {
                         />
                         <span
                           aria-hidden="true"
-                          className="flex size-5 shrink-0 items-center justify-center rounded border-2 border-slate-400 bg-white text-white transition-colors peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:[&>svg]:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:border-slate-400 dark:bg-slate-800 dark:peer-checked:border-blue-600 dark:peer-checked:bg-blue-600 dark:peer-focus-visible:ring-offset-slate-900"
+                          className="flex size-5 shrink-0 items-center justify-center rounded border-2 border-slate-400 bg-white text-on-primary transition-colors peer-checked:border-blue-600 peer-checked:bg-primary peer-checked:[&>svg]:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:border-slate-400 dark:bg-slate-800 dark:peer-checked:border-blue-600 dark:peer-checked:bg-primary dark:peer-focus-visible:ring-offset-slate-900"
                         >
                           <svg viewBox="0 0 16 16" className="size-4 opacity-0" fill="none">
                             <path d="m3 8 3 3 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -1124,7 +1124,7 @@ export default function CurriculumExplorer() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <label className="flex cursor-pointer items-center gap-2 py-2 text-sm font-semibold text-blue-700 dark:text-blue-300">
+                <label className="flex cursor-pointer items-center gap-2 py-2 text-sm font-semibold text-primary">
                   <input
                     type="checkbox"
                     checked={showTakeableCourses}
@@ -1175,7 +1175,7 @@ export default function CurriculumExplorer() {
                   <a
                     href="#curriculum-course-details"
                     onClick={() => document.getElementById("curriculum-course-details")?.focus()}
-                    className="inline-flex rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 underline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-blue-300"
+                    className="inline-flex rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 underline focus-visible:outline-2 focus-visible:outline-primary dark:text-blue-300"
                   >
                     {t("curriculum.courseDetails")}
                   </a>
@@ -1203,7 +1203,7 @@ export default function CurriculumExplorer() {
                 <aside
                   id="curriculum-course-details"
                   tabIndex={-1}
-                  className="h-fit border-t border-slate-200 pt-5 focus-visible:outline-2 focus-visible:outline-blue-600"
+                  className="h-fit border-t border-slate-200 pt-5 focus-visible:outline-2 focus-visible:outline-primary"
                   aria-label={t("curriculum.courseDetails")}
                 >
                   {selectedItem?.kind === "elective-slot" ? (
@@ -1622,7 +1622,7 @@ export function ElectiveDetails({
                     {localizedCourseTitle(course, language)}
                   </p>
                   {languageEquivalent && (
-                    <p className="mt-1 text-[10px] font-semibold text-blue-700">
+                    <p className="mt-1 text-[10px] font-semibold text-primary">
                       {t("curriculum.languageEquivalent", {
                         code: actualCode ?? "",
                       })}

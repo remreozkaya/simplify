@@ -421,7 +421,7 @@ export default function SmartSemesterPlanner() {
             type="button"
             onClick={() => void generateRecommendations()}
             disabled={checkingOfferings}
-            className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
+            className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
           >
             {t(
               checkingOfferings
@@ -432,14 +432,14 @@ export default function SmartSemesterPlanner() {
           {validationError ? (
             <p
               role="alert"
-              className="text-sm font-semibold text-red-700 dark:text-red-300"
+              className="text-sm font-semibold text-error"
             >
               {localizeRuntimeMessage(language, validationError)}
             </p>
           ) : null}
         </div>
         {offeringsError ? (
-          <p className="mt-3 text-sm text-amber-700 dark:text-amber-300">
+          <p className="mt-3 text-sm text-warning">
             {t("semesterPlanner.offeringsWarning", {
               error: localizeRuntimeMessage(language, offeringsError, { fallback: true }) ?? "",
             })}
@@ -490,7 +490,7 @@ export default function SmartSemesterPlanner() {
                   key={summary.enrollmentId}
                   className="rounded-xl bg-slate-50 p-4 dark:bg-slate-950"
                 >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-primary">
                     {t(
                       summary.enrollmentType === "main"
                         ? "academicPrograms.main"
@@ -602,7 +602,7 @@ export default function SmartSemesterPlanner() {
                         {program.recommendations.map((course) => <CourseCard key={course.code} course={course} />)}
                       </div>
                       {program.notices.filter((notice) => notice.kind === "target-shortfall" || notice.kind === "target-overage" || notice.kind === "program-restriction-unknown").map((notice) => <Notice key={notice.kind} notice={notice} />)}
-                      <button type="button" onClick={() => setSelectedProgramId(program.schedule.id)} className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800">
+                      <button type="button" onClick={() => setSelectedProgramId(program.schedule.id)} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover">
                         {t("semesterPlanner.selectProgram")}
                       </button>
                     </div>
@@ -693,7 +693,7 @@ function CourseCard({ course }: { course: SemesterCourseCandidate }) {
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[.16em] text-blue-700 dark:text-blue-300">
+          <p className="text-xs font-semibold uppercase tracking-[.16em] text-primary">
             {course.code}
           </p>
           <h3 className="mt-1 text-lg font-semibold text-slate-950 dark:text-white">
@@ -734,22 +734,22 @@ function CourseCard({ course }: { course: SemesterCourseCandidate }) {
         ))}
       </div>
       {course.programEligibility === "unknown" ? (
-        <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">
+        <p className="mt-2 text-sm text-warning">
           {t("semesterPlanner.notice_program_restriction_unknown")}
         </p>
       ) : null}
       {course.eligibility !== "confirmed" ? (
-        <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">
+        <p className="mt-2 text-sm text-warning">
           {t(`semesterPlanner.eligibility_${course.eligibility}`)}
         </p>
       ) : null}
       {course.availability !== "available" ? (
-        <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">
+        <p className="mt-2 text-sm text-warning">
           {t(`semesterPlanner.availability_${course.availability}`)}
         </p>
       ) : null}
       {missing.length ? (
-        <p className="mt-2 text-sm text-amber-700 dark:text-amber-300">
+        <p className="mt-2 text-sm text-warning">
           {t(
             course.eligibility === "conditional"
               ? "semesterPlanner.conditionalOn"

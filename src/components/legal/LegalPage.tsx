@@ -30,7 +30,7 @@ export default function LegalPage({ document, sourceDates }: { document: LegalDo
   storageRows.push([`localStorage: ${RECOVERY_ACK_PREFIX}<user-id>:<writer-id>`, copy.firstParty, tr ? 'Kurtarılan kopyaların tamamlanma özetleri; önceki kopyalar cihazda kalabilir' : 'Completion digests for recovered copies; earlier snapshots may remain on the device', copy.noExpiry]);
   const rows = [...cookieRows.map(row => [`Cookie: ${row[0]}`, ...row.slice(1)]), ...storageRows];
   return <>
-    <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-blue-700 focus:p-3 focus:text-white">{tr ? "İçeriğe geç" : "Skip to content"}</a>
+    <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-primary focus:p-3 focus:text-on-primary">{tr ? "İçeriğe geç" : "Skip to content"}</a>
     <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
       <Link href="/" prefetch={false} className="flex items-center gap-3 font-semibold text-slate-950 dark:text-white"><BrandMark /> <span>Simplify<span className="max-sm:sr-only"> · {copy.home}</span></span></Link>

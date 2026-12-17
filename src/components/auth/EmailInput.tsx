@@ -40,7 +40,7 @@ export default function EmailInput({
         placeholder="you@example.com"
       />
       {error ? (
-        <p id="email-error" className="mt-1.5 text-sm text-red-600 dark:text-red-300">
+        <p id="email-error" className="mt-1.5 text-sm text-error">
           {localizeRuntimeMessage(language, error)}
         </p>
       ) : null}

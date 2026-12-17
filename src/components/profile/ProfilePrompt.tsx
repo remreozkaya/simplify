@@ -13,7 +13,7 @@ export default function ProfilePrompt({
       <p className="mt-2 text-sm leading-6">{t(`${tool}.completeProfileDescription`)}</p>
       <Link
         href="/profile"
-        className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+        className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover"
       >
         {t("graduationCalculator.openProfile")}
       </Link>

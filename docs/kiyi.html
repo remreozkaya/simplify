@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kıyı · Simplify</title>
+<link rel="stylesheet" href="../src/app/palette.css">
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); font: 15px/1.45 "Geist", system-ui, sans-serif }
+  section { min-height: 100vh; padding: clamp(20px,4vw,72px); background: var(--background); color: var(--foreground) }
+  article { max-width: 620px; margin: auto }
+  header, footer, .line { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap }
+  header { color: var(--primary); font-size: 18px; font-weight: 700; letter-spacing: -.04em }
+  header span { font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: normal }
+  h1 { margin: 28px 0 16px; font-size: 32px; letter-spacing: -.045em }
+  .summary { background: var(--surface); border: 1px solid var(--divider); padding: 20px; border-radius: 16px }
+  small { color: var(--copper); font-weight: 600 }
+  p { color: var(--muted); font-size: 14px; margin: 6px 0 14px }
+  .track { height: 7px; background: var(--subtle); border-radius: 5px; overflow: hidden }
+  .track::before { content: ""; display: block; width: 75%; height: 100%; background: var(--primary) }
+  footer { margin-top: 20px; font-size: 13px; font-weight: 600 }
+  a { color: var(--on-primary); background: var(--primary); text-decoration: none; padding: 11px 16px; border-radius: 9px }
+  a:hover { background: var(--primary-hover) }
+  a:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px }
+  .courses, .tokens { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin-top: 18px }
+  .courses div { border-radius: 8px; padding: 12px 8px; font-weight: 600; font-size: 13px; text-align: center }
+  code { display: block; margin-top: 4px; font: 11px ui-monospace,monospace }
+  .tokens { border-top: 1px solid var(--divider); padding-top: 18px; row-gap: 15px; font-size: 12px }
+  .tokens i { display: block; height: 32px; border-radius: 6px; border: 1px solid var(--divider); margin-bottom: 6px }
+  .tokens code { color: var(--muted) }
+  @media(max-width: 940px) { body { grid-template-columns: 1fr } section { min-height: auto } }
+  @media(max-width: 490px) { .courses, .tokens { grid-template-columns: repeat(2,minmax(0,1fr)) } }
+</style>
+<body>
+<template>
+  <section>
+    <article>
+      <header>Simplify / Kıyı <span></span></header>
+      <h1>Dönem özeti</h1>
+      <div class="summary">
+        <div class="line"><strong>Bilgisayar Mühendisliği</strong><small>Güncel dönem</small></div>
+        <p>Mezuniyet için gereken 160 kredinin 120’si tamamlandı.</p>
+        <div class="track"></div>
+        <footer><span style="color:var(--success)">✓ Ön koşullar sağlandı</span><a>Ders renklerini incele ↓</a></footer>
+      </div>
+      <div class="courses"></div>
+      <div class="tokens"></div>
+    </article>
+  </section>
+</template>
+<script>
+  const courses = ["sea","sage","wheat","lilac","rose","turquoise","peach","indigo"];
+  const labels = ["Deniz","Adaçayı","Buğday","Lavanta","Gül","Turkuaz","Şeftali","İndigo"];
+  const roles = {
+    primary:"Petrol", "primary-hover":"Buton (hover)", "on-primary":"Buton yazısı", copper:"Bakır",
+    background:"Zemin", surface:"Kart", subtle:"İkincil yüzey", selected:"Seçim",
+    foreground:"Metin", muted:"İkincil metin", divider:"Ayırıcı", control:"Form kenarı",
+    success:"Başarı", warning:"Uyarı", error:"Hata", info:"Bilgi"
+  };
+  for (const mode of ["light","dark"]) {
+    const panel = document.querySelector("template").content.firstElementChild.cloneNode(true);
+    panel.className = mode;
+    document.body.append(panel);
+    panel.querySelector("header span").textContent = mode === "dark" ? "Koyu mod" : "Açık mod";
+    panel.querySelector(".courses").id = mode;
+    panel.querySelector("a").href = "#" + mode;
+    const value = key => getComputedStyle(panel).getPropertyValue("--" + key).trim();
+    courses.forEach((course, i) => {
+      const hex = value("course-" + course);
+      panel.querySelector(".courses").insertAdjacentHTML("beforeend",
+        `<div style="background:${hex}">${labels[i]}<code>${hex}</code></div>`);
+    });
+    for (const [role, label] of Object.entries(roles)) {
+      const hex = value(role);
+      panel.querySelector(".tokens").insertAdjacentHTML("beforeend",
+        `<div><i style="background:${hex}"></i>${label}<code>${hex}</code></div>`);
+    }
+  }
+</script>
+</body>
+</html>

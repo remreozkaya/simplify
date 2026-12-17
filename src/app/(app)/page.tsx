@@ -36,7 +36,7 @@ export default function Home() {
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base leading-6 text-slate-600 dark:text-slate-300">{t("home.description")}</p>
         <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
-          <Link href={complete ? "/semester-planner" : "/profile"} className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">{t("home.startPlanning")} <span aria-hidden="true">→</span></Link>
+          <Link href={complete ? "/semester-planner" : "/profile"} className="rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-on-primary hover:bg-primary-hover">{t("home.startPlanning")} <span aria-hidden="true">→</span></Link>
           <Link href="/curriculum" className="rounded-lg bg-slate-100 px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-200 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700">{t("home.exploreCurriculum")}</Link>
         </div>
       </header>
@@ -47,14 +47,14 @@ export default function Home() {
             <h2 id="workspace-programs" className="font-semibold text-slate-950 dark:text-white">{t("home.yourPrograms")}</h2>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-300">{t(complete ? "home.programsDescription" : "navigation.profileIncompleteDescription")}</p>
           </div>
-          <Link href="/profile" className={`rounded-lg px-4 py-2 text-sm font-semibold ${complete ? "border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" : "bg-blue-600 text-white hover:bg-blue-700"}`}>{t(complete ? "navigation.viewProfile" : "profile.complete")}</Link>
+          <Link href="/profile" className={`rounded-lg px-4 py-2 text-sm font-semibold ${complete ? "border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" : "bg-primary text-on-primary hover:bg-primary-hover"}`}>{t(complete ? "navigation.viewProfile" : "profile.complete")}</Link>
         </div>
         {enrollments.length ? <ul className="mt-4 grid gap-3 lg:grid-cols-3">
           {enrollments.map(enrollment => <li key={enrollment.id} className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
-            <p className="text-xs font-semibold text-blue-700 dark:text-blue-300">{t(enrollment.type === "main" ? "academicPrograms.main" : enrollment.type === "double-major" ? "academicPrograms.doubleMajor" : "academicPrograms.minor")}</p>
+            <p className="text-xs font-semibold text-primary">{t(enrollment.type === "main" ? "academicPrograms.main" : enrollment.type === "double-major" ? "academicPrograms.doubleMajor" : "academicPrograms.minor")}</p>
             <p className="mt-1 break-words text-sm font-semibold text-slate-950 dark:text-white">{localizedAcademicName({name:enrollment.programName, nameTr:enrollment.programNameTr, nameEn:enrollment.programNameEn}, language)}</p>
             <p className="mt-1 break-words text-xs leading-5 text-slate-500 dark:text-slate-400">{localizedAcademicName({name:enrollment.curriculumPlanName, nameTr:enrollment.curriculumPlanNameTr, nameEn:enrollment.curriculumPlanNameEn}, language)}</p>
-            {enrollment.selectionRequiresReview ? <p className="mt-2 text-xs font-medium text-amber-800 dark:text-amber-300">{t("academicPrograms.selectionReview")}</p> : null}
+            {enrollment.selectionRequiresReview ? <p className="mt-2 text-xs font-medium text-warning">{t("academicPrograms.selectionReview")}</p> : null}
           </li>)}
         </ul> : null}
       </section>
@@ -67,7 +67,7 @@ export default function Home() {
           {planningTools.map((tool, index) => <Link key={tool.href} href={tool.href} className="group flex items-center gap-4 border-t border-slate-200 px-2 py-4 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:hover:bg-slate-900">
             <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-200"><ToolIcon index={index} /></span>
             <div className="min-w-0 flex-1"><h3 className="text-lg font-semibold text-slate-950 dark:text-white">{t(tool.label)}</h3></div>
-            <span aria-hidden="true" className="text-lg text-blue-700 dark:text-blue-300">→</span>
+            <span aria-hidden="true" className="text-lg text-primary">→</span>
           </Link>)}
         </div>
       </section>

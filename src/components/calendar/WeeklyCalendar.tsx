@@ -836,7 +836,7 @@ export default function WeeklyCalendar({
               type="button"
               onClick={handleSaveProgramName}
               disabled={!hasLoadedPrograms || !hasUnsavedNameChanges}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-400"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors duration-200 hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-400"
             >
               {t("weeklyPlanner.save")}
             </button>
@@ -864,7 +864,7 @@ export default function WeeklyCalendar({
           {hasUnsavedNameChanges ? (
             <p
               role="status"
-              className="mb-4 text-sm text-amber-700 dark:text-amber-300"
+              className="mb-4 text-sm text-warning"
             >
               {t("weeklyPlanner.unsavedName")}
             </p>
@@ -875,7 +875,7 @@ export default function WeeklyCalendar({
               type="button"
               onClick={handleAddSelectionRow}
               disabled={!selectedProgram}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors duration-200 hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("weeklyPlanner.addCourse")}
             </button>
@@ -893,7 +893,7 @@ export default function WeeklyCalendar({
               className={`mt-3 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
                 courseCatalogError
                   ? "border-red-200 bg-red-50 text-red-700"
-                  : "border-blue-200 bg-blue-50 text-blue-700"
+                  : "border-primary/35 bg-selected text-primary"
               }`}
               role={courseCatalogError ? "alert" : "status"}
             >
@@ -1111,7 +1111,7 @@ export default function WeeklyCalendar({
                     type="button"
                     onClick={() => setDetailsCourseId(course.id)}
                     aria-haspopup="dialog"
-                    className={`h-full w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-blue-500 rounded-lg border p-2 text-xs shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-out hover:scale-[1.02] hover:shadow-md ${colorStyle.block}`}
+                    className={`h-full w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-primary rounded-lg border p-2 text-xs shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-out hover:scale-[1.02] hover:shadow-md ${colorStyle.block}`}
                   >
                     <span className={`block font-semibold ${colorStyle.heading}`}>
                       {course.code}
@@ -1147,7 +1147,7 @@ export default function WeeklyCalendar({
         <div className="flex flex-wrap items-center justify-end gap-3">
           {jpegExportStatus && (
             <span
-              className={`min-w-0 break-words text-sm ${jpegExportStatus.isError ? "text-red-700" : "text-green-700"}`}
+              className={`min-w-0 break-words text-sm ${jpegExportStatus.isError ? "text-error" : "text-success"}`}
               role={jpegExportStatus.isError ? "alert" : "status"}
               aria-live="polite"
             >
@@ -1158,7 +1158,7 @@ export default function WeeklyCalendar({
             type="button"
             onClick={handleExportJpeg}
             disabled={!selectedProgram}
-            className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm transition-colors duration-200 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg border border-primary/35 bg-selected px-4 py-2 text-sm font-semibold text-primary shadow-sm transition-colors duration-200 hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("weeklyPlanner.exportJpeg")}
           </button>

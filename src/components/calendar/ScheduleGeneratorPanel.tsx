@@ -514,7 +514,7 @@ export default function ScheduleGeneratorPanel({
           type="button"
           onClick={handleAddCourse}
           disabled={isLoadingBranches}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {t("courses.addCourse")}
         </button>
@@ -732,7 +732,7 @@ export default function ScheduleGeneratorPanel({
           disabled={
             !isReady || status === "generating" || Boolean(catalogError)
           }
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {t(
             status === "generating"
@@ -803,7 +803,7 @@ export default function ScheduleGeneratorPanel({
               type="button"
               onClick={() => setCurrentIndex((index) => index - 1)}
               disabled={currentIndex === 0}
-              className="rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-primary/35 bg-white px-3 py-2 text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-40"
             >
               ← {t("courses.previous")}
             </button>
@@ -820,7 +820,7 @@ export default function ScheduleGeneratorPanel({
               type="button"
               onClick={() => setCurrentIndex((index) => index + 1)}
               disabled={currentIndex === schedules.length - 1}
-              className="rounded-lg border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-lg border border-primary/35 bg-white px-3 py-2 text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-40"
             >
               {t("courses.next")} →
             </button>
@@ -872,7 +872,7 @@ export default function ScheduleGeneratorPanel({
           {savedProgramId ? (
             <p
               role="status"
-              className="mt-4 text-sm text-emerald-700 dark:text-emerald-300"
+              className="mt-4 text-sm text-success"
             >
               {t("courses.savedWeekly")}{" "}
               <Link
@@ -887,7 +887,7 @@ export default function ScheduleGeneratorPanel({
             <button
               type="button"
               onClick={() => setSavedProgramId(onSave(currentSchedule))}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary shadow-sm transition-colors hover:bg-primary-hover"
             >
               {t("courses.saveWeekly")}
             </button>

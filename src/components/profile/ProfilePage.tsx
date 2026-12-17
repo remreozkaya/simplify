@@ -135,7 +135,7 @@ export function ProgramFields({
         </div>
       ) : null}
       {enrollment.selectionRequiresReview ? (
-        <p className="mt-3 text-xs font-semibold text-amber-700 dark:text-amber-300">
+        <p className="mt-3 text-xs font-semibold text-warning">
           {t("academicPrograms.selectionReview")}
         </p>
       ) : null}
@@ -624,7 +624,7 @@ export default function ProfilePage({
     <PageShell title={t("profile.title")}>
       <div className="mx-auto max-w-5xl">
         {missing ? (
-          <p className="mb-5 text-sm text-amber-700 dark:text-amber-300">
+          <p className="mb-5 text-sm text-warning">
             {t("profile.stillNeeded", { fields: missing })}
           </p>
         ) : null}
@@ -687,7 +687,7 @@ export default function ProfilePage({
                   {feedback.fieldErrors?.[field] ? (
                     <span
                       id={`${field}-error`}
-                      className="mt-1.5 block text-sm font-normal text-red-600 dark:text-red-300"
+                      className="mt-1.5 block text-sm font-normal text-error"
                     >
                       {localizeRuntimeMessage(
                         language,
@@ -730,7 +730,7 @@ export default function ProfilePage({
                     ],
                   }))
                 }
-                className="rounded-xl border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300"
+                className="rounded-xl border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-blue-300"
               >
                 {t("profile.addSecondary")}
               </button>
@@ -771,7 +771,7 @@ export default function ProfilePage({
             {programError ? (
               <p
                 role="alert"
-                className="mt-3 text-sm text-red-700 dark:text-red-300"
+                className="mt-3 text-sm text-error"
               >
                 {localizeRuntimeMessage(language, programError, { fallback: true })}
               </p>
@@ -779,7 +779,7 @@ export default function ProfilePage({
             {feedback.fieldErrors?.programEnrollments ? (
               <p
                 role="alert"
-                className="mt-3 text-sm text-red-700 dark:text-red-300"
+                className="mt-3 text-sm text-error"
               >
                 {localizeRuntimeMessage(
                   language,
@@ -801,14 +801,14 @@ export default function ProfilePage({
             <button
               type="submit"
               disabled={isPending || !dirty}
-              className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+              className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary shadow-sm hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
             >
               {isPending ? t("common.saving") : t("common.save")}
             </button>
             {feedback.message ? (
               <p
                 role={feedback.status === "error" ? "alert" : "status"}
-                className={`text-sm font-bold ${feedback.status === "error" ? "text-red-700 dark:text-red-300" : "text-emerald-700 dark:text-emerald-300"}`}
+                className={`text-sm font-bold ${feedback.status === "error" ? "text-error" : "text-success"}`}
               >
                 {localizeRuntimeMessage(language, feedback.message)}
               </p>

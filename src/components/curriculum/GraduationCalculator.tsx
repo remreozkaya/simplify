@@ -173,7 +173,7 @@ export function ProgramAuditSection({
         </div>
         <CurriculumWarnings warnings={curriculum.warnings} hidePrerequisiteWarnings />
         {[totals.earnedCredit, totals.requiredCredit, totals.earnedEnglishCredit, totals.requiredEnglishCredit].some(credit => credit === null) ? (
-          <p role="status" className="mt-4 text-sm text-amber-800 dark:text-amber-200">
+          <p role="status" className="mt-4 text-sm text-warning">
             {t("curriculum.creditUncertainty")}
           </p>
         ) : null}
@@ -226,7 +226,7 @@ export function ProgramAuditSection({
             open
             className="group/semester overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
           >
-            <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-blue-600 sm:px-6">
+            <summary className="flex cursor-pointer items-center justify-between gap-3 px-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary sm:px-6">
               <span className="flex items-center gap-2 text-lg font-semibold text-slate-950 dark:text-white">
                 <svg
                   aria-hidden="true"
@@ -252,7 +252,7 @@ export function ProgramAuditSection({
               role="region"
               tabIndex={0}
               aria-label={`${localizedCurriculumSection(language, curriculum.planType, semester.semester)}: ${t("curriculum.courseDetails")}`}
-              className="overflow-x-auto border-t border-slate-200 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700"
+              className="overflow-x-auto border-t border-slate-200 focus-visible:outline-2 focus-visible:outline-primary dark:border-slate-700"
             >
               <table className="w-full min-w-[1080px] border-collapse text-sm">
                 <thead>
@@ -489,7 +489,7 @@ export default function GraduationCalculator() {
           type="button"
           onClick={importCourses}
           disabled={!input.trim()}
-          className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-on-primary hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {t("graduationCalculator.importCourses")}
         </button>
@@ -602,7 +602,7 @@ export default function GraduationCalculator() {
       {audits.length > 1 ? (
         <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950 sm:p-5">
           <div className="mb-4">
-            <p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-700 dark:text-blue-300">
+            <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">
               {t("curriculum.yourPrograms")}
             </p>
           </div>

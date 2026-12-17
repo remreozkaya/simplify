@@ -76,7 +76,7 @@ export default function PasswordInput({
         </button>
       </div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-red-600 dark:text-red-300">
+        <p id={`${id}-error`} className="mt-1.5 text-sm text-error">
           {localizeRuntimeMessage(language, error)}
         </p>
       ) : hint ? (

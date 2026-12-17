@@ -11,15 +11,16 @@ const DAY_HEADER_HEIGHT = 62;
 const HALF_HOUR_HEIGHT = 42;
 const LEGEND_ITEM_HEIGHT = 52;
 
+// Keep exports on light paper regardless of the active display theme.
 const JPEG_COLORS = [
-  { background: "#e0f2fe", border: "#7dd3fc", text: "#0c4a6e" },
-  { background: "#d1fae5", border: "#6ee7b7", text: "#064e3b" },
-  { background: "#fef3c7", border: "#fcd34d", text: "#78350f" },
-  { background: "#ede9fe", border: "#c4b5fd", text: "#4c1d95" },
-  { background: "#ffe4e6", border: "#fda4af", text: "#881337" },
-  { background: "#cffafe", border: "#67e8f9", text: "#164e63" },
-  { background: "#ffedd5", border: "#fdba74", text: "#7c2d12" },
-  { background: "#e0e7ff", border: "#a5b4fc", text: "#312e81" },
+  { background: "#DCEAF8", border: "#97B4D2", text: "#192E30" },
+  { background: "#DCEEDF", border: "#92BC9C", text: "#192E30" },
+  { background: "#F6EAC8", border: "#CCB575", text: "#192E30" },
+  { background: "#E9E1F7", border: "#B5A4D6", text: "#192E30" },
+  { background: "#F7DFE8", border: "#D59FB7", text: "#192E30" },
+  { background: "#D4EFF0", border: "#84BEBD", text: "#192E30" },
+  { background: "#F9E3D3", border: "#D9A687", text: "#192E30" },
+  { background: "#E1E5FA", border: "#9DA9D9", text: "#192E30" },
 ] as const;
 
 type ExportRange = {
@@ -224,10 +225,10 @@ export function exportWeeklyProgramAsJpeg(
 
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#111827";
+  context.fillStyle = "#192E30";
   context.font = "700 46px system-ui, sans-serif";
   context.fillText(truncateText(context, program.name, EXPORT_WIDTH - LEFT_GUTTER - RIGHT_GUTTER), LEFT_GUTTER, 72);
-  context.fillStyle = "#6b7280";
+  context.fillStyle = "#536665";
   context.font = "24px system-ui, sans-serif";
   context.fillText(`${translate(language, "weeklyPlanner.weeklyProgram")} · Simplify`, LEFT_GUTTER, 112);
   context.fillText(
@@ -240,14 +241,14 @@ export function exportWeeklyProgramAsJpeg(
   const calendarWidth = EXPORT_WIDTH - LEFT_GUTTER - RIGHT_GUTTER;
   const dayWidth = calendarWidth / days.length;
 
-  context.fillStyle = "#f8fafc";
+  context.fillStyle = "#F7F6F0";
   context.fillRect(
     LEFT_GUTTER,
     TOP_HEADER,
     calendarWidth,
     DAY_HEADER_HEIGHT,
   );
-  context.strokeStyle = "#d1d5db";
+  context.strokeStyle = "#C3D1CE";
   context.lineWidth = 2;
   context.strokeRect(
     LEFT_GUTTER,
@@ -255,7 +256,7 @@ export function exportWeeklyProgramAsJpeg(
     calendarWidth,
     DAY_HEADER_HEIGHT + calendarHeight,
   );
-  context.fillStyle = "#374151";
+  context.fillStyle = "#192E30";
   context.font = "700 22px system-ui, sans-serif";
   context.textAlign = "center";
   days.forEach((day, index) => {
@@ -272,7 +273,7 @@ export function exportWeeklyProgramAsJpeg(
   for (let index = 0; index <= halfHourRows; index += 1) {
     const minutes = range.startMinutes + index * 30;
     const y = gridTop + index * HALF_HOUR_HEIGHT;
-    context.strokeStyle = minutes % 60 === 0 ? "#d1d5db" : "#e5e7eb";
+    context.strokeStyle = minutes % 60 === 0 ? "#C3D1CE" : "#E0E2DA";
     context.lineWidth = minutes % 60 === 0 ? 2 : 1;
     context.beginPath();
     context.moveTo(LEFT_GUTTER, y);
@@ -280,7 +281,7 @@ export function exportWeeklyProgramAsJpeg(
     context.stroke();
 
     if (index < halfHourRows) {
-      context.fillStyle = minutes % 60 === 0 ? "#4b5563" : "#9ca3af";
+      context.fillStyle = minutes % 60 === 0 ? "#536665" : "#536665";
       context.fillText(minutesToTime(minutes), LEFT_GUTTER - 14, y + 6);
     }
   }
@@ -355,7 +356,7 @@ export function exportWeeklyProgramAsJpeg(
 
   const legendTop = gridTop + calendarHeight + 48;
   context.textAlign = "left";
-  context.fillStyle = "#111827";
+  context.fillStyle = "#192E30";
   context.font = "700 26px system-ui, sans-serif";
   context.fillText(translate(language, "weeklyPlanner.courseDetails"), LEFT_GUTTER, legendTop);
 
@@ -370,14 +371,14 @@ export function exportWeeklyProgramAsJpeg(
     roundedRectangle(context, LEFT_GUTTER, y, 28, 28, 6);
     context.fill();
     context.stroke();
-    context.fillStyle = "#111827";
+    context.fillStyle = "#192E30";
     context.font = "700 19px system-ui, sans-serif";
     context.fillText(
       `${block.code}${block.crn ? ` · ${block.crn}` : ""}`,
       LEFT_GUTTER + 44,
       y + 20,
     );
-    context.fillStyle = "#4b5563";
+    context.fillStyle = "#536665";
     context.font = "17px system-ui, sans-serif";
     context.fillText(
       truncateText(
