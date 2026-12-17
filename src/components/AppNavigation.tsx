@@ -187,7 +187,7 @@ export default function AppNavigation() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`shrink-0 inline-flex min-h-11 items-center rounded-lg px-3 py-2 transition ${active ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200" : "hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-slate-800 dark:hover:text-white"}`}
+                className={`shrink-0 inline-flex min-h-11 items-center rounded-lg px-2 py-2 transition ${active ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200" : "hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-slate-800 dark:hover:text-white"}`}
               >
                 {t(link.label)}
               </Link>
