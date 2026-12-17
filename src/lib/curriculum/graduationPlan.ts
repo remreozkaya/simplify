@@ -8,17 +8,12 @@ export type Season = "fall" | "spring";
 const bothTerms = new Set(["MAT 103", "MAT 104", "FIZ 101", "FIZ 102", "KIM 101", "KIM 111"]);
 
 function flexible(item: ItuCurriculumItem) {
-  return item.kind === "course" && courseLanguageVariants(item.code).some(code => bothTerms.has(code));
+  return item.kind === "elective-slot" || courseLanguageVariants(item.code).some(code => bothTerms.has(code));
 }
 
 export function offeredIn(item: ItuCurriculumItem, season: Season, semester = item.semester) {
   return flexible(item) || (semester > 0 && semester <= 8 && semester % 2 === (season === "fall" ? 1 : 0));
 }
-
-export type SemesterReference = {
-  curriculum?: ItuCurriculum;
-  assignments?: Partial<Record<string, Season>>;
-};
 
 function referenceSemesters(reference?: ItuCurriculum) {
   const semesters = new Map<string, number | null>();
@@ -60,8 +55,8 @@ export type PlanEntry = {
 
 type Term = { season: Season; entries: PlanEntry[]; credits: number };
 
-export function graduationPlan(curriculum: ItuCurriculum, progress: CurriculumProgress, start: Season, limit: number, reference: SemesterReference = {}) {
-  return combinedGraduationPlan([{ curriculum, progress, reference: reference.curriculum }], start, limit, reference.assignments);
+export function graduationPlan(curriculum: ItuCurriculum, progress: CurriculumProgress, start: Season, limit: number, reference?: ItuCurriculum) {
+  return combinedGraduationPlan([{ curriculum, progress, reference }], start, limit);
 }
 
 type Program = {
@@ -115,10 +110,9 @@ function groupRequirements(programs: Program[]) {
 }
 
 export function combinedGraduationPlan(
-  programs: Program[], start: Season, limit: number, assignments: SemesterReference["assignments"] = {},
+  programs: Program[], start: Season, limit: number,
 ) {
   const { groups, projected } = groupRequirements(programs);
-  const manual: PlanEntry[] = [];
   let earned = 0;
   let remaining: PlanEntry[] = [];
   for (const group of groups) {
@@ -144,15 +138,14 @@ export function combinedGraduationPlan(
       key, item, credit, semester, rules, failed: Boolean(failed), failedCode: failed?.code,
       programIndexes: group.map(source => source.programIndex),
     };
-    if (semester === null && !flexible(item)) {
-      manual.push(entry);
-      if (!assignments[key]) continue;
-    }
     remaining.push(entry);
   }
-  remaining.sort((a, b) => Number(b.failed) - Number(a.failed) || (a.semester ?? 99) - (b.semester ?? 99));
-  const unresolved = manual.filter(entry => !assignments[entry.key]);
-  const count = remaining.length + unresolved.length;
+  // Fill spare capacity with electives after courses with known offering seasons.
+  remaining.sort((a, b) =>
+    Number(b.failed) - Number(a.failed) ||
+    Number(a.item.kind === "elective-slot") - Number(b.item.kind === "elective-slot") ||
+    (a.semester ?? 99) - (b.semester ?? 99));
+  const count = remaining.length;
   const terms: Term[] = [];
   let season = start;
   // Two consecutive empty terms exhaust both offering seasons with identical progress.
@@ -161,9 +154,8 @@ export function combinedGraduationPlan(
     remaining = remaining.filter(entry => {
       const { item, credit } = entry;
       if (credit === null || term.credits + credit > limit) return true;
-      if (entry.semester === null) {
-        if (!flexible(item) && assignments[entry.key] !== season) return true;
-      } else if (!offeredIn(item, season, entry.semester)) return true;
+      // An unknown or conflicting semester is a flexible estimate.
+      if (entry.semester !== null && !offeredIn(item, season, entry.semester)) return true;
       for (const rule of entry.rules) {
         if (rule.minimumCredits !== undefined && earned < rule.minimumCredits) return true;
         if (rule.expression && evaluatePrerequisiteExpression(rule.expression, projected) !== "satisfied") return true;
@@ -185,5 +177,5 @@ export function combinedGraduationPlan(
     earned += term.credits;
     season = season === "fall" ? "spring" : "fall";
   }
-  return { terms, remaining, manual, unresolved, count };
+  return { terms, remaining, count };
 }

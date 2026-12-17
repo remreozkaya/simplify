@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
-import { defaultReferenceId } from "@/components/curriculum/useSemesterReference";
+import { defaultReferenceId, loadSemesterReference } from "@/lib/curriculum/semesterReference";
 import { getCurriculumPlans } from "@/lib/itu/curriculum/services/getCurriculumPlans";
 import { parseNumericOptions } from "@/lib/itu/curriculum/parsers/numbers";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
+import { academicStorage } from "@/lib/academic/storage";
 import { emptyProgress } from "@/lib/curriculum/progress";
 import { averageLoad, combinedGraduationPlan, graduationPlan, offeredIn } from "@/lib/curriculum/graduationPlan";
 import type { ItuCurriculum, ItuCurriculumItem } from "@/lib/itu/curriculum/types";
@@ -94,10 +95,13 @@ it.each(["en", "tr"] as const)("renders the remaining plan in %s", language => {
   expect(html).not.toContain("graduationPlan.");
 });
 
-it.each([[5, ["1", "2"]], [11, ["2", "1", "2"]]] as const)(
+it.each([[5, ["2", "1", "2"]], [11, ["1", "2"]]] as const)(
   "keeps fall left and spring right for a plan opened in month index %i",
   (month, columns) => {
     vi.useFakeTimers();
+    const read = vi.spyOn(academicStorage, "getItem").mockReturnValue(JSON.stringify({
+      version: 1, courses: [{ courseCode: "ABC 101", courseName: "Stored course", grade: null, credit: 3 }],
+    }));
     try {
       vi.setSystemTime(new Date(2026, month, 15));
       state.language = "en";
@@ -110,15 +114,54 @@ it.each([[5, ["1", "2"]], [11, ["2", "1", "2"]]] as const)(
       }}));
       const headings = Array.from(html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g), match => match[1].replace(/<[^>]+>/g, ""));
       expect(headings).toEqual(month === 5
-        ? ["2026-2027 Fall", "2026-2027 Spring"]
-        : ["2026-2027 Spring", "2027-2028 Fall", "2027-2028 Spring"]);
+        ? ["2025-2026 Spring", "2026-2027 Fall", "2026-2027 Spring"]
+        : ["2026-2027 Fall", "2026-2027 Spring"]);
+      const currentCard = html.split("<h3")[1].split("</section>")[0];
+      expect(currentCard).toContain("Current semester");
+      if (month === 11) {
+        expect(currentCard).toContain("ABC 101");
+        expect(currentCard).toContain("3.00 / 3.00");
+      } else {
+        expect(currentCard).not.toContain("ABC 101");
+        expect(currentCard).toContain("0.00 / 3.00");
+      }
+      expect(html).toContain("ABC 101");
+      expect(read).not.toHaveBeenCalled();
+      expect(html).not.toContain("<select");
       expect(html).not.toContain("academic year");
       expect(Array.from(html.matchAll(/lg:col-start-(\d)/g), match => match[1])).toEqual(columns);
     } finally {
+      read.mockRestore();
       vi.useRealTimers();
     }
   },
 );
+
+it.each([true, false])("shows the current fall even when all courses are completed (%s)", completed => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date(2026, 11, 17));
+    state.language = "tr";
+    const progress = emptyProgress(1);
+    if (completed) progress.courses["ABC 102"] = { state: "passed" };
+    const html = renderToStaticMarkup(createElement(PlanView, { audit: {
+      curriculum: curriculum(course("ABC 102", 2)), progress, program: null,
+      enrollment: { id: "main", type: "main", facultyId: "science", facultyName: "Science", educationLevel: "undergraduate", planType: "undergraduate", programCode: "TEST", programName: "Test", curriculumPlanId: 1, curriculumPlanName: "Test" },
+    }}));
+    const cards = html.split("<h3").slice(1);
+    expect(cards[0]).toContain("2026-2027 Güz");
+    expect(cards[0]).toContain("Mevcut dönem");
+    expect(cards[0]).not.toContain("ABC 102");
+    if (completed) expect(cards).toHaveLength(1);
+    else {
+      expect(cards[1]).toContain("2026-2027 Bahar");
+      expect(cards[1]).toContain("ABC 102");
+    }
+  } finally {
+    state.language = "en";
+    vi.useRealTimers();
+  }
+});
 
 it("defaults to the current Economics undergraduate plan regardless of list order", async () => {
   const plans = await getCurriculumPlans("ECNE_LS", "undergraduate");
@@ -167,12 +210,14 @@ it.each([2254, 2255, 2256, 2644])("maps the named requirements of Economics doub
   data.planId = id;
   data.programCode = source.programCode;
   data.planType = source.planType;
-  const plan = graduationPlan(data, emptyProgress(id), "fall", 100, { curriculum: reference });
-  expect(plan.unresolved).toHaveLength(3);
-  expect(plan.unresolved.every(entry => entry.item.kind === "elective-slot")).toBe(true);
-  expect(plan.terms.flatMap(term => term.entries)).toHaveLength(source.courses.length - 3);
+  const plan = graduationPlan(data, emptyProgress(id), "fall", 100, reference);
+  const entries = plan.terms.flatMap(term => term.entries);
+  expect(entries.filter(entry => entry.item.kind === "elective-slot")).toHaveLength(3);
+  expect(entries).toHaveLength(source.courses.length);
+  expect(plan.remaining).toEqual([]);
   for (const term of plan.terms) {
     for (const entry of term.entries) {
+      if (entry.item.kind === "elective-slot") continue;
       const semester = economicsSemesters.findIndex(codes => codes.includes(entry.item.id)) + 1;
       expect(entry.semester).toBe(semester);
       if (entry.item.id !== "MAT 104E") expect(term.season).toBe(semester % 2 ? "fall" : "spring");
@@ -188,34 +233,31 @@ it("uses the selected version for priority, language variants and season, retain
   const older = curriculum(course("ECN 301E", 5), course("ECN201", 4), course("ECN 202E", 4));
   const progress = emptyProgress(1);
   progress.courses["ECN 202"] = { state: "passed" };
-  const before = graduationPlan(data, progress, "fall", 4, { curriculum: current });
+  const before = graduationPlan(data, progress, "fall", 4, current);
   expect(before.terms.map(term => term.credits)).toEqual([4, 0, 3]);
   progress.courses["ECN 201E"] = { state: "failed" };
-  const after = graduationPlan(data, progress, "fall", 4, { curriculum: older });
+  const after = graduationPlan(data, progress, "fall", 4, older);
   expect(after.terms.map(term => term.credits)).toEqual([3, 4]);
   expect(after.terms[1].entries[0].failed).toBe(true);
   expect(after.count).toBe(2);
 });
 
-it("keeps missing or ambiguous matches manual, honors prerequisites and allows clearing a season", () => {
+it("automatically schedules missing and ambiguous matches while honoring prerequisites", () => {
   const data = curriculum(course("ECN 201E", 1), course("ECN 202E", 1), course("KIM 111E", 1),
     { kind: "elective-slot", semester: 1, id: "slot", title: "Elective", courses: [], creditOptions: [3], ectsOptions: [] });
   data.planType = "cap";
   data.prerequisites["ECN 202E"] = { courseCode: "ECN 202E", expression: { kind: "course", courseCode: "ECN 201E" } };
   const progress = emptyProgress(1);
   const missing = graduationPlan(data, progress, "spring", 18);
-  expect(missing.terms[0].entries.map(entry => entry.item.id)).toEqual(["KIM 111E"]);
-  expect(missing.unresolved).toHaveLength(3);
+  expect(missing.terms.map(term => term.credits)).toEqual([9, 3]);
+  expect(missing.remaining).toEqual([]);
   const reference = curriculum(course("ECN 201E", 1), course("ECN 201E", 2), course("ECN 202E", 4));
-  const assigned = graduationPlan(data, progress, "spring", 18, {
-    curriculum: reference, assignments: { "ECN 201E": "spring", slot: "fall" },
-  });
-  expect(assigned.terms.map(term => term.credits)).toEqual([6, 3, 3]);
-  expect(assigned.unresolved).toEqual([]);
-  expect(assigned.count).toBe(4);
-  const cleared = graduationPlan(data, progress, "spring", 18, { curriculum: reference });
-  expect(cleared.unresolved).toHaveLength(2);
-  expect(cleared.remaining.map(entry => entry.item.id)).toEqual(["ECN 202E"]);
+  const plan = graduationPlan(data, progress, "spring", 6, reference);
+  expect(plan.terms.map(term => term.credits)).toEqual([6, 3, 3]);
+  expect(plan.terms[1].entries[0].item.id).toBe("slot");
+  expect(plan.terms[2].entries[0].item.id).toBe("ECN 202E");
+  expect(plan.count).toBe(4);
+  expect(plan.remaining).toEqual([]);
 });
 
 it("shares capacity across programs and counts a common language variant only once", () => {
@@ -255,7 +297,7 @@ it("enforces prerequisites from either program and credits a shared completion o
   expect(combinedGraduationPlan(programs, "fall", 20).terms.map(term => term.credits)).toEqual([3]);
 });
 
-it("handles conflicting seasons manually and keeps same-ID electives independent", () => {
+it("handles conflicting seasons automatically and keeps same-ID electives independent", () => {
   const slot: ItuCurriculumItem = { kind: "elective-slot", id: "slot", semester: 2, title: "Choice", creditOptions: [2], ectsOptions: [], courses: [] };
   const main = curriculum(course("ABC 101", 1), slot);
   const cap = curriculum(course("ABC 101", 1), slot);
@@ -264,8 +306,43 @@ it("handles conflicting seasons manually and keeps same-ID electives independent
     { curriculum: cap, progress: emptyProgress(2), reference: curriculum(course("ABC 101", 2)) }];
   const plan = combinedGraduationPlan(programs, "fall", 8);
   expect(plan.count).toBe(3);
-  expect(plan.unresolved.map(entry => entry.key)).toEqual(["0:ABC 101", "1:slot"]);
-  const assigned = combinedGraduationPlan(programs, "fall", 8, { "0:ABC 101": "fall", "1:slot": "fall" });
-  expect(assigned.unresolved).toEqual([]);
-  expect(assigned.terms.map(term => term.credits)).toEqual([5, 2]);
+  expect(plan.remaining).toEqual([]);
+  expect(plan.terms.map(term => term.credits)).toEqual([7]);
+  expect(new Set(plan.terms[0].entries.map(entry => entry.key)).size).toBe(3);
+  const limited = combinedGraduationPlan(programs, "fall", 4);
+  expect(limited.terms.map(term => term.credits)).toEqual([3, 4]);
+});
+
+it("loads the current reference automatically and tolerates unavailable reference data", async () => {
+  const request = vi.fn()
+    .mockResolvedValueOnce(Response.json({ plans: [{ id: 1494, isCurrent: true }, { id: 768, isCurrent: false }] }))
+    .mockResolvedValueOnce(Response.json({ curriculum: {
+      ...curriculum(course("ECN 201E", 3)), programCode: "ECNE_LS", planType: "undergraduate", planId: 1494,
+    } }))
+    .mockRejectedValueOnce(new Error("Unavailable"));
+  vi.stubGlobal("fetch", request);
+  try {
+    const signal = new AbortController().signal;
+    expect((await loadSemesterReference("ECNE_LS", signal))?.planId).toBe(1494);
+    expect(request.mock.calls[1][0]).toBe("/api/itu/curriculum/1494?programCode=ECNE_LS&planType=undergraduate");
+    expect(await loadSemesterReference("ECNE_LS", signal)).toBeUndefined();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it.each(["tr", "en"] as const)("renders the double-major plan without manual controls or prerequisite alerts in %s", language => {
+  state.language = language;
+  const data = curriculum({ kind: "elective-slot", id: "slot", semester: 1, title: "Economics Electives",
+    creditOptions: [3], ectsOptions: [], courses: [] });
+  data.planType = "cap";
+  data.warnings = ["Some prerequisites for BLG could not be verified."];
+  const html = renderToStaticMarkup(createElement(PlanView, { audit: {
+    curriculum: data, progress: emptyProgress(1), program: null,
+    enrollment: { id: "cap", type: "double-major", facultyId: "10", facultyName: "Management", educationLevel: "undergraduate", planType: "cap", programCode: "ECNE_LS", programName: "Economics", curriculumPlanId: 1, curriculumPlanName: "Test" },
+  }}));
+  expect(html).not.toContain("<select");
+  expect(html).not.toContain("BLG");
+  expect(html).not.toContain('role="status"');
+  expect(html).toContain("3.00 / 3.00");
 });
