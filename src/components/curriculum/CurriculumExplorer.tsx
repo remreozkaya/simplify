@@ -889,7 +889,7 @@ export default function CurriculumExplorer() {
       {!enrolledPrograms.length ? (
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="mb-4">
-            <p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-700">
+            <p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-700 dark:text-blue-300">
               {t("curriculum.chooseProgram")}
             </p>
           </div>
@@ -991,7 +991,7 @@ export default function CurriculumExplorer() {
         <div
           role={error ? "alert" : "status"}
           aria-live="polite"
-          className={`rounded-xl border px-4 py-3 text-sm ${error ? "border-red-200 bg-red-50 text-red-800" : "border-blue-200 bg-blue-50 text-blue-800"}`}
+          className={`rounded-xl border px-4 py-3 text-sm ${error ? "border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200" : "border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200"}`}
         >
           {error ? localizeRuntimeMessage(language, error, { fallback: true }) : loadingStage}
         </div>
@@ -1490,7 +1490,7 @@ export default function CurriculumExplorer() {
               href="https://obs.itu.edu.tr/public/DersPlan/"
               target="_blank"
               rel="noreferrer"
-              className="font-bold text-blue-700 underline"
+              className="font-bold text-blue-700 underline dark:text-blue-300"
             >
               İTÜ OBS
             </a>{" "}

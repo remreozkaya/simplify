@@ -654,7 +654,7 @@ export default function ProfilePage({
                 >
                   {label}
                   {!required ? (
-                    <span className="font-normal text-slate-400">
+                    <span className="font-normal text-slate-500 dark:text-slate-400">
                       {" "}
                       · {t("common.optional")}
                     </span>

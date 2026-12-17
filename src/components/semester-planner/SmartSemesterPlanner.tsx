@@ -11,7 +11,7 @@ import { responseJson } from "@/lib/http/responseJson";
 import { recordPlanningMilestone } from "@/lib/planning/checklist";
 
 import OptionalHelp from "@/components/OptionalHelp";
-import Link from "next/link";
+import ProfilePrompt from "@/components/profile/ProfilePrompt";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -335,22 +335,7 @@ export default function SmartSemesterPlanner() {
       </div>
     );
   if (!enrollments.length || !programs.length)
-    return (
-      <section className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-950">
-        <h2 className="text-xl font-semibold">
-          {t("semesterPlanner.completeProfile")}
-        </h2>
-        <p className="mt-2 text-sm">
-          {t("semesterPlanner.completeProfileDescription")}
-        </p>
-        <Link
-          href="/profile"
-          className="mt-4 inline-flex rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white"
-        >
-          {t("graduationCalculator.openProfile")}
-        </Link>
-      </section>
-    );
+    return <ProfilePrompt tool="semesterPlanner" />;
 
   return (
     <div className="space-y-6">

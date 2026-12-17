@@ -13,7 +13,10 @@ await mkdir(screenshots, { recursive: true });
 const server = await createServer({
   configFile: false, root,
   resolve: { alias: { "@": resolve(root, "src"), "next/link": resolve(root, "tests/calendar/browser/nextLink.tsx") } },
-  optimizeDeps: { entries: ["tests/calendar/browser/index.html"] },
+  optimizeDeps: {
+    entries: ["tests/calendar/browser/index.html"],
+    include: ["@dnd-kit/core", "@dnd-kit/sortable", "@dnd-kit/utilities"],
+  },
   oxc: { jsx: { runtime: "automatic" } },
   server: { host: "127.0.0.1", port: 3108, strictPort: true },
 });

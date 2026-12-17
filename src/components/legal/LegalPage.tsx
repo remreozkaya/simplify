@@ -6,7 +6,7 @@ import LanguageToggle from '@/components/LanguageToggle';
 import ThemeToggle from '@/components/ThemeToggle';
 import PrivacyControls from './PrivacyControls';
 import { useLanguage } from '@/lib/i18n/client';
-import { legalConfig, type LegalDocument } from '@/lib/legal/config';
+import { LEGAL_DOCUMENTS, legalConfig, type LegalDocument } from '@/lib/legal/config';
 import { legalCopy, legalSections } from '@/lib/legal/copy';
 import { RECOVERY_PREFIX, RECOVERY_ACK_PREFIX, SELECTED_WEEKLY_PROGRAM_KEY } from '@/lib/academic/keys';
 import { PLANNER_STORAGE_KEYS } from '@/lib/legal/browserStorage';
@@ -33,13 +33,13 @@ export default function LegalPage({ document, sourceDates }: { document: LegalDo
     <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-blue-700 focus:p-3 focus:text-white">{tr ? "İçeriğe geç" : "Skip to content"}</a>
     <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-      <Link href="/" prefetch={false} className="flex items-center gap-3 font-semibold text-slate-950 dark:text-white"><BrandMark /> Simplify · {copy.home}</Link>
+      <Link href="/" prefetch={false} className="flex items-center gap-3 font-semibold text-slate-950 dark:text-white"><BrandMark /> <span>Simplify<span className="max-sm:sr-only"> · {copy.home}</span></span></Link>
       <div className="flex gap-2"><ThemeToggle /><LanguageToggle /></div>
       </div>
     </header>
     <PageShell title={copy.titles[document]} reading>
       <nav aria-label={copy.settings} className="mb-6 flex flex-wrap gap-2">
-        {(['privacy', 'storage', 'terms', 'requests'] as const).map(key => <Link key={key} href={`/legal/${key}`} aria-current={key === document ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-2 text-sm font-medium ${key === document ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'}`}>{copy.titles[key]}</Link>)}
+        {LEGAL_DOCUMENTS.map(key => <Link key={key} href={`/legal/${key}`} aria-current={key === document ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-2 text-sm font-medium ${key === document ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'}`}>{copy.titles[key]}</Link>)}
       </nav>
       <article className="legal-article min-w-0 space-y-8 rounded-2xl border border-slate-200 bg-white p-5 text-slate-700 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 sm:p-8">
         <p className="border-b border-slate-200 pb-5 text-sm leading-6 text-slate-500 dark:border-slate-700 dark:text-slate-400">{copy.version}: {legalConfig.version} · {copy.effective}: {legalConfig.effectiveDate ?? copy.draft}</p>
