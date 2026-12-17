@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
+import { academicStorage } from "@/lib/academic/storage";
 import { emptyProgress } from "@/lib/curriculum/progress";
 import { averageLoad, combinedGraduationPlan, graduationPlan, offeredIn } from "@/lib/curriculum/graduationPlan";
 import type { ItuCurriculum, ItuCurriculumItem } from "@/lib/itu/curriculum/types";
@@ -94,10 +95,13 @@ it.each(["en", "tr"] as const)("renders the remaining plan in %s", language => {
   expect(html).not.toContain("graduationPlan.");
 });
 
-it.each([[5, ["1", "2"]], [11, ["2", "1", "2"]]] as const)(
+it.each([[5, ["2", "1", "2"]], [11, ["1", "2", "1", "2"]]] as const)(
   "keeps fall left and spring right for a plan opened in month index %i",
   (month, columns) => {
     vi.useFakeTimers();
+    const read = vi.spyOn(academicStorage, "getItem").mockReturnValue(JSON.stringify({
+      version: 1, courses: [{ courseCode: "ABC 101", courseName: "Stored course", grade: null, credit: 3 }],
+    }));
     try {
       vi.setSystemTime(new Date(2026, month, 15));
       state.language = "en";
@@ -110,15 +114,51 @@ it.each([[5, ["1", "2"]], [11, ["2", "1", "2"]]] as const)(
       }}));
       const headings = Array.from(html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g), match => match[1].replace(/<[^>]+>/g, ""));
       expect(headings).toEqual(month === 5
-        ? ["2026-2027 Fall", "2026-2027 Spring"]
-        : ["2026-2027 Spring", "2027-2028 Fall", "2027-2028 Spring"]);
+        ? ["2025-2026 Spring", "2026-2027 Fall", "2026-2027 Spring"]
+        : ["2026-2027 Fall", "2026-2027 Spring", "2027-2028 Fall", "2027-2028 Spring"]);
+      const currentCard = html.split("<h3")[1].split("</section>")[0];
+      expect(currentCard).toContain("Current semester");
+      expect(currentCard).not.toContain("ABC 101");
+      expect(currentCard).not.toContain(" / ");
+      expect(html).toContain("ABC 101");
+      expect(read).not.toHaveBeenCalled();
+      const options = Array.from(html.matchAll(/<option[^>]*>([^<]*)<\/option>/g), match => match[1]);
+      expect(options[0]).toBe(headings[1]);
+      expect(options).not.toContain(headings[0]);
       expect(html).not.toContain("academic year");
       expect(Array.from(html.matchAll(/lg:col-start-(\d)/g), match => match[1])).toEqual(columns);
     } finally {
+      read.mockRestore();
       vi.useRealTimers();
     }
   },
 );
+
+it.each([true, false])("shows the current fall even when all courses are completed (%s)", completed => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date(2026, 11, 17));
+    state.language = "tr";
+    const progress = emptyProgress(1);
+    if (completed) progress.courses["ABC 102"] = { state: "passed" };
+    const html = renderToStaticMarkup(createElement(PlanView, { audit: {
+      curriculum: curriculum(course("ABC 102", 2)), progress, program: null,
+      enrollment: { id: "main", type: "main", facultyId: "science", facultyName: "Science", educationLevel: "undergraduate", planType: "undergraduate", programCode: "TEST", programName: "Test", curriculumPlanId: 1, curriculumPlanName: "Test" },
+    }}));
+    const cards = html.split("<h3").slice(1);
+    expect(cards[0]).toContain("2026-2027 Güz");
+    expect(cards[0]).toContain("Mevcut dönem");
+    expect(cards[0]).not.toContain("ABC 102");
+    if (completed) expect(cards).toHaveLength(1);
+    else {
+      expect(cards[1]).toContain("2026-2027 Bahar");
+      expect(cards[1]).toContain("ABC 102");
+    }
+  } finally {
+    state.language = "en";
+    vi.useRealTimers();
+  }
+});
 
 it("defaults to the current Economics undergraduate plan regardless of list order", async () => {
   const plans = await getCurriculumPlans("ECNE_LS", "undergraduate");

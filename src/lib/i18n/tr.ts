@@ -220,7 +220,7 @@ const tr = {
     spring: "Bahar",
     remaining: "Kalan ders sayısı · {count}",
     finish: "Tahmini bitiş",
-    start: "Başlangıç dönemi",
+    start: "Otomatik planlama başlangıcı",
     limit: "Dönemlik kredi sınırı",
     average: "Ortalamayı kullan",
     done: "Bu plandaki tüm dersleri tamamladınız.",
