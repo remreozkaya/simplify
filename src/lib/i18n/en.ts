@@ -218,7 +218,7 @@ const en = {
     limit: "Credits per semester",
     average: "Use average",
     done: "All course requirements in this curriculum are complete.",
-    invalid: "Enter a credit limit greater than zero.",
+    invalid: "Enter a positive whole number for the credit limit.",
     review: "Unscheduled requirements",
     reviewHelp: "Check prerequisites, missing semester or credit information, and whether the credit limit is high enough.",
     empty: "No remaining courses fit this semester.",
