@@ -37,12 +37,17 @@ export default function LegalPage({ document, sourceDates }: { document: LegalDo
       <div className="flex gap-2"><ThemeToggle /><LanguageToggle /></div>
       </div>
     </header>
-    <PageShell title={copy.titles[document]} reading>
-      <nav aria-label={copy.settings} className="mb-6 flex flex-wrap gap-2">
-        {LEGAL_DOCUMENTS.map(key => <Link key={key} href={`/legal/${key}`} aria-current={key === document ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-2 text-sm font-medium ${key === document ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-950 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white'}`}>{copy.titles[key]}</Link>)}
+    <PageShell title={copy.titles[document]} reading header={
+      <header className="mb-5 rounded-2xl bg-selected p-5 sm:p-7">
+        <h1 className="ui-title">{copy.titles[document]}</h1>
+        <p className="mt-2 text-sm text-muted">{copy.version}: {legalConfig.version} · {copy.effective}: {legalConfig.effectiveDate ?? copy.draft}</p>
+      </header>
+    }>
+      <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <nav aria-label={copy.settings} className="flex flex-wrap gap-2 lg:sticky lg:top-5 lg:flex-col">
+        {LEGAL_DOCUMENTS.map(key => <Link key={key} href={`/legal/${key}`} aria-current={key === document ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-lg border px-3 py-2 text-sm font-medium ${key === document ? 'border-primary/30 bg-selected font-semibold text-primary' : 'border-divider bg-surface text-muted hover:border-primary hover:text-primary'}`}>{copy.titles[key]}</Link>)}
       </nav>
       <article className="legal-article min-w-0 space-y-8 ui-panel p-5 sm:p-8">
-        <p className="border-b border-slate-200 pb-5 text-sm leading-6 text-slate-500 dark:border-slate-700 dark:text-slate-400">{copy.version}: {legalConfig.version} · {copy.effective}: {legalConfig.effectiveDate ?? copy.draft}</p>
         {incomplete && <p role="note" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-7 text-amber-950 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">{copy.incomplete}</p>}
         {sections.map(section => <section key={section.title} className="space-y-3"><h2 className="text-lg font-semibold leading-7 text-slate-950 dark:text-white">{section.title}</h2>{section.paragraphs.map(paragraph => <p key={paragraph} className="text-base leading-8">{paragraph}</p>)}</section>)}
         {(document === 'privacy' || document === 'requests') && <section className="space-y-3">
@@ -71,6 +76,7 @@ export default function LegalPage({ document, sourceDates }: { document: LegalDo
         {document === 'terms' && <p className="text-sm leading-7">{tr ? 'Program seçici görüntüsü' : 'Program selector snapshot'}: {sourceDates.catalog} · {tr ? 'Denklik görüntüsü' : 'Equivalence snapshot'}: {sourceDates.equivalences}. <a href="https://obs.itu.edu.tr/public/DersPlan/" rel="noreferrer" className="text-blue-700 underline dark:text-blue-300">İTÜ OBS</a></p>}
         <nav className="flex flex-wrap gap-4 border-t border-slate-200 pt-4 text-sm dark:border-slate-700" aria-label={copy.settings}>{(['privacy', 'storage', 'terms', 'requests'] as const).filter(key => key !== document).map(key => <Link key={key} href={`/legal/${key}`} className="inline-flex min-h-11 items-center text-blue-700 underline decoration-blue-300 underline-offset-4 hover:decoration-current dark:text-blue-300">{copy.titles[key]}</Link>)}</nav>
       </article>
+      </div>
     </PageShell>
   </>;
 }

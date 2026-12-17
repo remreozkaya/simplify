@@ -99,6 +99,7 @@ const en = {
     facultyReview: "Faculty requires review",
   },
   profile: {
+    overview: "Manage your personal details and academic programs.",
     title: "Profile",
     complete: "Complete your profile",
     stillNeeded: "Still needed: {fields}.",
@@ -180,6 +181,16 @@ const en = {
     workspace: "Workspace",
     privacy: "Privacy and terms",
     independent: "Independent academic planning tool.",
+  },
+  workspace: {
+    intro: "From course selection to graduation",
+    goals: "Semester goals",
+    goalsHint: "Set a credit target, a course limit, or both.",
+    included: "Programs in your plan",
+    emptyHint: "Generate recommendations to see courses, credit totals and schedule compatibility here.",
+    weekly: "Weekly schedule",
+    courses: "Course selection",
+    overview: "Program overview",
   },
   home: {
     greeting: "Hello, {name}",

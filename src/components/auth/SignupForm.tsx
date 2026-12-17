@@ -49,7 +49,7 @@ export default function SignupForm() {
         {t("authentication.haveAccount")}{" "}
         <Link
           href="/login"
-          className="font-semibold text-blue-700 hover:underline dark:text-blue-300"
+          className="font-semibold text-primary hover:underline"
         >
           {t("authentication.login")}
         </Link>

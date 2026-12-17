@@ -3,7 +3,7 @@
 import { academicStorage } from "@/lib/academic/storage";
 
 import PrivacyControls from "@/components/legal/PrivacyControls";
-import PageShell from "@/components/PageShell";
+import WorkspaceShell from "@/components/planning/WorkspaceShell";
 import { responseJson } from "@/lib/http/responseJson";
 
 import {
@@ -126,10 +126,10 @@ export function ProgramFields({
         : "academicPrograms.minor",
   );
   return (
-    <div className="border-t border-slate-200 pt-5 dark:border-slate-700">
+    <div className="rounded-2xl bg-background p-4">
       {enrollment.type === "main" ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+          <span className="rounded-lg bg-course-indigo px-3 py-1 text-sm font-semibold text-foreground">
             {enrollmentLabel}
           </span>
         </div>
@@ -141,7 +141,7 @@ export function ProgramFields({
       ) : null}
       {enrollmentTypeSelected &&
         (disabled && enrollment.type !== "main" ? (
-          <p className="mt-3 text-xs font-semibold text-amber-700">
+          <p className="mt-3 text-xs font-semibold text-warning">
             {t("academicPrograms.completeMainFirst")}
           </p>
         ) : enrollment.facultyId && !programsLoaded ? (
@@ -149,7 +149,7 @@ export function ProgramFields({
             {t("academicPrograms.loadingPrograms", { type: enrollmentLabel })}
           </p>
         ) : enrollment.facultyId && !programs.length ? (
-          <p className="mt-3 text-xs font-semibold text-amber-700">
+          <p className="mt-3 text-xs font-semibold text-warning">
             {t(
               enrollment.type === "double-major"
                 ? "academicPrograms.noDoubleMajor"
@@ -163,13 +163,13 @@ export function ProgramFields({
             {t("academicPrograms.loadingPlans")}
           </p>
         ) : enrollment.programCode && plansLoaded && !plans.length ? (
-          <p className="mt-3 text-xs font-semibold text-amber-700">
+          <p className="mt-3 text-xs font-semibold text-warning">
             {t("academicPrograms.noEligiblePlan")}
           </p>
         ) : null)}
       {enrollment.type !== "main" ? (
         <div className="mt-3">
-          <label className="text-sm font-bold text-slate-700 dark:text-slate-200">
+          <label className="min-w-0 text-sm font-semibold text-foreground">
             {t("academicPrograms.enrollmentType")}
             <select
               value={enrollmentTypeSelected ? enrollment.type : ""}
@@ -202,7 +202,7 @@ export function ProgramFields({
       ) : null}
       {enrollmentTypeSelected ? (
         <div className="mt-3 grid gap-4 md:grid-cols-2">
-          <label className="text-sm font-bold text-slate-700 dark:text-slate-200">
+          <label className="min-w-0 text-sm font-semibold text-foreground">
             {t("common.faculty")}
             <select
               value={enrollment.facultyId}
@@ -224,7 +224,7 @@ export function ProgramFields({
             </select>
           </label>
 
-          <label className="text-sm font-bold text-slate-700 dark:text-slate-200">
+          <label className="min-w-0 text-sm font-semibold text-foreground">
             {t("common.program")}
             <select
               value={enrollment.programCode}
@@ -258,7 +258,7 @@ export function ProgramFields({
               ))}
             </select>
           </label>
-          <label className="text-sm font-bold text-slate-700 dark:text-slate-200">
+          <label className="min-w-0 text-sm font-semibold text-foreground">
             {t("common.curriculumPlan")}
             <select
               value={enrollment.curriculumPlanId || ""}
@@ -621,19 +621,19 @@ export default function ProfilePage({
     .join(", ");
 
   return (
-    <PageShell title={t("profile.title")}>
-      <div className="mx-auto max-w-5xl">
+    <WorkspaceShell route="/profile" title={t("profile.title")}>
+      <div className="min-w-0">
         {missing ? (
           <p className="mb-5 text-sm text-warning">
             {t("profile.stillNeeded", { fields: missing })}
           </p>
         ) : null}
-        <form onSubmit={submitProfile} className="space-y-5" noValidate>
-          <section className="ui-panel p-5 sm:p-6">
+        <form onSubmit={submitProfile} className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" noValidate>
+          <section className="ui-panel min-w-0 p-5 sm:p-6">
             <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
               {t("profile.personalInformation")}
             </h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
               {(
                 [
                   ["name", t("profile.name"), "text", true, 80],
@@ -650,7 +650,7 @@ export default function ProfilePage({
               ).map(([field, label, type, required, maxLength]) => (
                 <label
                   key={field}
-                  className="text-sm font-bold text-slate-700 dark:text-slate-200"
+                  className="min-w-0 text-sm font-semibold text-foreground"
                 >
                   {label}
                   {!required ? (
@@ -700,7 +700,7 @@ export default function ProfilePage({
             </div>
           </section>
 
-          <section className="ui-panel p-5 sm:p-6">
+          <section className="ui-panel min-w-0 p-5 sm:p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
@@ -730,7 +730,7 @@ export default function ProfilePage({
                     ],
                   }))
                 }
-                className="rounded-xl border border-blue-300 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-blue-300"
+                className="ui-secondary"
               >
                 {t("profile.addSecondary")}
               </button>
@@ -797,7 +797,7 @@ export default function ProfilePage({
             ) : null}
           </section>
 
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="col-span-full flex flex-wrap items-center gap-4 rounded-2xl bg-selected p-4">
             <button
               type="submit"
               disabled={isPending || !dirty}
@@ -816,21 +816,21 @@ export default function ProfilePage({
           </div>
         </form>
 
-        <section className="mt-5 ui-panel p-5 sm:p-6">
-          <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
-            {t("profile.accountSecurity")}
-          </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {t("profile.signedInAs", { email })}
-          </p>
-          <div className="mt-5">
-            <PasswordSection canChangePassword={canChangePassword} />
-          </div>
-        </section>
-        <div className="mt-5">
+        <div className="mt-6 grid items-start gap-5 lg:grid-cols-2">
+          <section className="ui-panel min-w-0 p-5 sm:p-6 [overflow-wrap:anywhere]">
+            <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
+              {t("profile.accountSecurity")}
+            </h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {t("profile.signedInAs", { email })}
+            </p>
+            <div className="mt-5">
+              <PasswordSection canChangePassword={canChangePassword} />
+            </div>
+          </section>
           <PrivacyControls account deletionAvailable={deletionAvailable} />
         </div>
       </div>
-    </PageShell>
+    </WorkspaceShell>
   );
 }

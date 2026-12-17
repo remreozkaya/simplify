@@ -1,14 +1,14 @@
 "use client";
 
-import PageShell from "@/components/PageShell";
+import WorkspaceShell from "@/components/planning/WorkspaceShell";
 import MySemesters from "@/components/semesters/MySemesters";
 import { useLanguage } from "@/lib/i18n/client";
 
 export default function SemestersPage() {
   const { t } = useLanguage();
   return (
-    <PageShell title={t("navigation.semesters")}>
+    <WorkspaceShell route="/semesters" title={t("navigation.semesters")}>
       <MySemesters />
-    </PageShell>
+    </WorkspaceShell>
   );
 }

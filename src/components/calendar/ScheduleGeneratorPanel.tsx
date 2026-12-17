@@ -65,7 +65,7 @@ type ScheduleGeneratorPanelProps = {
 };
 
 const desiredCourseRowGridClassName =
-  "grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)_minmax(0,2.3fr)_5rem] items-end gap-3";
+  "grid-cols-1 md:grid-cols-[minmax(6rem,1fr)_minmax(0,2.3fr)_minmax(0,2.3fr)_5rem] items-end gap-2";
 
 const TIME_OPTIONS = Array.from({ length: 25 }, (_value, index) =>
   minutesToTime(8 * 60 + index * 30),
@@ -501,290 +501,292 @@ export default function ScheduleGeneratorPanel({
   return (
     <section
       id="schedule-generator"
-      className="ui-panel w-full scroll-mt-24 p-4 sm:p-6"
+      className="grid w-full scroll-mt-24 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="ui-heading">
-            {t("common.courses")}
-          </h2>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleAddCourse}
-          disabled={isLoadingBranches}
-          className="ui-action"
-        >
-          {t("courses.addCourse")}
-        </button>
-      </div>
-
-      {rows.length === 0 ? (
-        <div className="mt-4 rounded-lg border border-dashed border-gray-300 px-4 py-5 text-center text-sm text-muted">
-          {t("courses.emptyDesired")}
-        </div>
-      ) : (
-        <div className="mt-4">
-          <div className="space-y-3">
-            <div className={`${desiredCourseRowGridClassName} hidden text-sm font-medium text-muted md:grid`}>
-              <span>{t("courses.prefix")}</span>
-              <span>{t("courses.desired")}</span>
-              <span>{t("courses.pinnedCrn")}</span>
-              <span aria-hidden="true" />
-            </div>
-            {rows.map((row) => {
-              const branchIsLoading = isBranchLoading(row.branchCode);
-              const courses = getCoursesByFaculty(courseCatalog, row.branchCode);
-              const selectedCourse = courses.find(
-                (course) => course.id === row.courseId,
-              );
-
-              return (
-                <div
-                  key={row.id}
-                  className={`${desiredCourseRowGridClassName} grid rounded-xl bg-background p-3 md:rounded-none md:border-b md:border-divider md:bg-transparent md:px-0`}
-                >
-                  <label className="min-w-0">
-                    <span className="mb-1 block text-sm font-medium md:sr-only">
-                      {t("courses.prefix")}
-                    </span>
-                    <select
-                      aria-label={t("courses.prefix")}
-                      value={row.branchCode}
-                      onChange={(event) =>
-                        handleBranchChange(row.id, event.target.value)
-                      }
-                      disabled={isLoadingBranches}
-                      className={selectClassName}
-                    >
-                      <option value="">
-                        {t(
-                          isLoadingBranches
-                            ? "courses.loadingPrefixes"
-                            : "courses.prefix",
-                        )}
-                      </option>
-                      {courseCatalog.map((branch) => (
-                        <option
-                          key={branch.facultyCode}
-                          value={branch.facultyCode}
-                        >
-                          {branch.facultyCode}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="min-w-0">
-                    <span className="mb-1 block text-sm font-medium md:sr-only">
-                      {t("courses.desired")}
-                    </span>
-                    <select
-                      aria-label={t("courses.desired")}
-                      value={row.courseId}
-                      onChange={(event) =>
-                        handleCourseChange(row.id, event.target.value)
-                      }
-                      disabled={!row.branchCode || branchIsLoading}
-                      className={selectClassName}
-                    >
-                      <option value="">
-                        {t(
-                          branchIsLoading
-                            ? "courses.loadingCourses"
-                            : "courses.codeAndName",
-                        )}
-                      </option>
-                      {courses.map((course) => (
-                        <option key={course.id} value={course.id}>
-                          {course.code} - {course.title} ({course.sections.length}{" "}
-                          CRN)
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <label className="min-w-0">
-                    <span className="mb-1 block text-sm font-medium md:sr-only">
-                      {t("courses.pinnedCrn")}
-                    </span>
-                    <select
-                      aria-label={t("courses.pinnedCrn")}
-                      value={row.pinnedSectionId}
-                      onChange={(event) =>
-                        handlePinnedSectionChange(row.id, event.target.value)
-                      }
-                      disabled={!selectedCourse || branchIsLoading}
-                      className={selectClassName}
-                    >
-                      <option value="">{t("courses.anyCrn")}</option>
-                      {selectedCourse?.sections.map((section) => (
-                        <option key={section.id} value={section.id}>
-                          {t("courses.pin")} {section.crn} ·{" "}
-                          {section.meetings
-                            .map(
-                              (meeting) =>
-                                `${localizedWeekday(language, meeting.day, "short")} ${meeting.startTime}–${meeting.endTime}`,
-                            )
-                            .join(", ")}
-                          {section.instructor ? ` · ${section.instructor}` : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveCourse(row.id)}
-                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200 dark:hover:bg-red-900 transition-colors hover:bg-red-100"
-                  >
-                    {t("common.remove")}
-                  </button>
-                </div>
-              );
-            })}
+      <div className="ui-panel min-w-0 self-stretch p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="ui-heading">
+              {t("common.courses")}
+            </h2>
           </div>
-        </div>
-      )}
 
-      <fieldset className="mt-5 border-t border-divider pt-4">
-        <legend className="px-2 text-sm font-semibold text-foreground">
-          {t("courses.preferences")}
-        </legend>
-
-        <div className="mt-2 grid gap-4 md:grid-cols-2">
-          <label className="text-sm font-medium text-muted">
-            {t("courses.earliest")}
-            <select
-              value={earliestStartTime}
-              onChange={(event) => {
-                setEarliestStartTime(event.target.value);
-                invalidateResults(isReady ? "ready" : "idle");
-              }}
-              className={`mt-1 ${inputClassName}`}
-            >
-              <option value="">{t("courses.noEarliest")}</option>
-              {TIME_OPTIONS.map((time) => (
-                <option key={time} value={time}>
-                  {time}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="text-sm font-medium text-muted">
-            {t("courses.latest")}
-            <select
-              value={latestEndTime}
-              onChange={(event) => {
-                setLatestEndTime(event.target.value);
-                invalidateResults(isReady ? "ready" : "idle");
-              }}
-              className={`mt-1 ${inputClassName}`}
-            >
-              <option value="">{t("courses.noLatest")}</option>
-              {TIME_OPTIONS.map((time) => (
-                <option key={time} value={time}>
-                  {time}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <div className="mt-4">
-          <span className="text-sm font-medium text-muted">
-            {t("courses.keepDaysFree")}
-          </span>
-          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-            {days.map((day) => (
-              <label
-                key={day}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted"
-              >
-                <input
-                  type="checkbox"
-                  checked={excludedDays.includes(day)}
-                  onChange={() => toggleExcludedDay(day)}
-                  className="size-4 rounded accent-primary"
-                />
-                {localizedWeekday(language, day)}
-              </label>
-            ))}
-          </div>
-        </div>
-      </fieldset>
-
-      {combinationCount >= LARGE_SEARCH_SPACE_THRESHOLD && (
-        <div className="mt-4 rounded-lg border border-warning/35 bg-warning/5 px-3 py-2 text-sm text-warning">
-          {t("courses.largeSearch", {
-            count: formatNumber(language, combinationCount),
-            limit: MAX_GENERATED_SCHEDULES,
-          })}
-        </div>
-      )}
-
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={handleGenerate}
-          disabled={
-            !isReady || status === "generating" || Boolean(catalogError)
-          }
-          className="ui-action"
-        >
-          {t(
-            status === "generating"
-              ? "courses.generating"
-              : "courses.generateSchedules",
-          )}
-        </button>
-
-        <div
-          className={`text-sm ${
-            catalogError || status === "error" || status === "no-results"
-              ? "text-error"
-              : status === "success"
-                ? "font-medium text-success"
-                : "text-muted"
-          }`}
-          aria-live="polite"
-          role={catalogError || status === "error" ? "alert" : "status"}
-        >
-          {isLoadingBranches
-            ? t("courses.loadingCourses")
-            : isLoadingSelectedCourses
-              ? t("courses.loadingSelected")
-              : catalogError
-                ? localizeRuntimeMessage(language, catalogError, { fallback: true })
-                : contextChanged
-                  ? ""
-                  : localizeRuntimeMessage(language, message)}
-        </div>
-        {catalogError && (
           <button
             type="button"
-            onClick={onRetryCatalog}
-            disabled={isLoadingBranches || isLoadingSelectedCourses}
-            title={t("weeklyPlanner.retry")}
-            aria-label={t("weeklyPlanner.retry")}
-            className="rounded-md border border-error px-3 py-2 text-sm font-semibold text-error disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={handleAddCourse}
+            disabled={isLoadingBranches}
+            className="ui-action"
           >
-            {t("weeklyPlanner.retry")}
+            {t("courses.addCourse")}
           </button>
+        </div>
+
+        {rows.length === 0 ? (
+          <div className="mt-5 grid min-h-36 place-items-center rounded-2xl bg-background px-5 py-8 text-center text-sm text-muted xl:min-h-60">
+            {t("courses.emptyDesired")}
+          </div>
+        ) : (
+          <div className="mt-4">
+            <div className="space-y-3">
+              <div className={`${desiredCourseRowGridClassName} hidden text-sm font-medium text-muted md:grid`}>
+                <span>{t("courses.prefix")}</span>
+                <span>{t("courses.desired")}</span>
+                <span>{t("courses.pinnedCrn")}</span>
+                <span aria-hidden="true" />
+              </div>
+              {rows.map((row) => {
+                const branchIsLoading = isBranchLoading(row.branchCode);
+                const courses = getCoursesByFaculty(courseCatalog, row.branchCode);
+                const selectedCourse = courses.find(
+                  (course) => course.id === row.courseId,
+                );
+
+                return (
+                  <div
+                    key={row.id}
+                    className={`${desiredCourseRowGridClassName} grid rounded-xl bg-background p-3 md:rounded-none md:border-b md:border-divider md:bg-transparent md:px-0`}
+                  >
+                    <label className="min-w-0">
+                      <span className="mb-1 block text-sm font-medium md:sr-only">
+                        {t("courses.prefix")}
+                      </span>
+                      <select
+                        aria-label={t("courses.prefix")}
+                        value={row.branchCode}
+                        onChange={(event) =>
+                          handleBranchChange(row.id, event.target.value)
+                        }
+                        disabled={isLoadingBranches}
+                        className={selectClassName}
+                      >
+                        <option value="">
+                          {t(
+                            isLoadingBranches
+                              ? "courses.loadingPrefixes"
+                              : "courses.prefix",
+                          )}
+                        </option>
+                        {courseCatalog.map((branch) => (
+                          <option
+                            key={branch.facultyCode}
+                            value={branch.facultyCode}
+                          >
+                            {branch.facultyCode}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="min-w-0">
+                      <span className="mb-1 block text-sm font-medium md:sr-only">
+                        {t("courses.desired")}
+                      </span>
+                      <select
+                        aria-label={t("courses.desired")}
+                        value={row.courseId}
+                        onChange={(event) =>
+                          handleCourseChange(row.id, event.target.value)
+                        }
+                        disabled={!row.branchCode || branchIsLoading}
+                        className={selectClassName}
+                      >
+                        <option value="">
+                          {t(
+                            branchIsLoading
+                              ? "courses.loadingCourses"
+                              : "courses.codeAndName",
+                          )}
+                        </option>
+                        {courses.map((course) => (
+                          <option key={course.id} value={course.id}>
+                            {course.code} - {course.title} ({course.sections.length}{" "}
+                            CRN)
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label className="min-w-0">
+                      <span className="mb-1 block text-sm font-medium md:sr-only">
+                        {t("courses.pinnedCrn")}
+                      </span>
+                      <select
+                        aria-label={t("courses.pinnedCrn")}
+                        value={row.pinnedSectionId}
+                        onChange={(event) =>
+                          handlePinnedSectionChange(row.id, event.target.value)
+                        }
+                        disabled={!selectedCourse || branchIsLoading}
+                        className={selectClassName}
+                      >
+                        <option value="">{t("courses.anyCrn")}</option>
+                        {selectedCourse?.sections.map((section) => (
+                          <option key={section.id} value={section.id}>
+                            {t("courses.pin")} {section.crn} ·{" "}
+                            {section.meetings
+                              .map(
+                                (meeting) =>
+                                  `${localizedWeekday(language, meeting.day, "short")} ${meeting.startTime}–${meeting.endTime}`,
+                              )
+                              .join(", ")}
+                            {section.instructor ? ` · ${section.instructor}` : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveCourse(row.id)}
+                      className="min-h-11 rounded-xl border border-error/30 px-3 py-2 text-sm font-semibold text-error hover:bg-error/5"
+                    >
+                      {t("common.remove")}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         )}
       </div>
+      <div className="ui-panel min-w-0 p-4 sm:p-6">
+        <fieldset className="min-w-0 w-full">
+          <legend className="ui-heading">
+            {t("courses.preferences")}
+          </legend>
 
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <label className="text-sm font-medium text-muted">
+              {t("courses.earliest")}
+              <select
+                value={earliestStartTime}
+                onChange={(event) => {
+                  setEarliestStartTime(event.target.value);
+                  invalidateResults(isReady ? "ready" : "idle");
+                }}
+                className={`mt-1 ${inputClassName}`}
+              >
+                <option value="">{t("courses.noEarliest")}</option>
+                {TIME_OPTIONS.map((time) => (
+                  <option key={time} value={time}>
+                    {time}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="text-sm font-medium text-muted">
+              {t("courses.latest")}
+              <select
+                value={latestEndTime}
+                onChange={(event) => {
+                  setLatestEndTime(event.target.value);
+                  invalidateResults(isReady ? "ready" : "idle");
+                }}
+                className={`mt-1 ${inputClassName}`}
+              >
+                <option value="">{t("courses.noLatest")}</option>
+                {TIME_OPTIONS.map((time) => (
+                  <option key={time} value={time}>
+                    {time}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="mt-4">
+            <span className="text-sm font-medium text-muted">
+              {t("courses.keepDaysFree")}
+            </span>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-2">
+              {days.map((day) => (
+                <label
+                  key={day}
+                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-divider px-2 text-sm text-muted has-checked:border-primary has-checked:bg-selected has-checked:text-primary"
+                >
+                  <input
+                    type="checkbox"
+                    checked={excludedDays.includes(day)}
+                    onChange={() => toggleExcludedDay(day)}
+                    className="size-4 rounded accent-primary"
+                  />
+                  {localizedWeekday(language, day)}
+                </label>
+              ))}
+            </div>
+          </div>
+        </fieldset>
+
+        {combinationCount >= LARGE_SEARCH_SPACE_THRESHOLD && (
+          <div className="mt-4 rounded-lg border border-warning/35 bg-warning/5 px-3 py-2 text-sm text-warning">
+            {t("courses.largeSearch", {
+              count: formatNumber(language, combinationCount),
+              limit: MAX_GENERATED_SCHEDULES,
+            })}
+          </div>
+        )}
+
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleGenerate}
+            disabled={
+              !isReady || status === "generating" || Boolean(catalogError)
+            }
+            className="ui-action"
+          >
+            {t(
+              status === "generating"
+                ? "courses.generating"
+                : "courses.generateSchedules",
+            )}
+          </button>
+
+          <div
+            className={`text-sm ${
+              catalogError || status === "error" || status === "no-results"
+                ? "text-error"
+                : status === "success"
+                  ? "font-medium text-success"
+                  : "text-muted"
+            }`}
+            aria-live="polite"
+            role={catalogError || status === "error" ? "alert" : "status"}
+          >
+            {isLoadingBranches
+              ? t("courses.loadingCourses")
+              : isLoadingSelectedCourses
+                ? t("courses.loadingSelected")
+                : catalogError
+                  ? localizeRuntimeMessage(language, catalogError, { fallback: true })
+                  : contextChanged
+                    ? ""
+                    : localizeRuntimeMessage(language, message)}
+          </div>
+          {catalogError && (
+            <button
+              type="button"
+              onClick={onRetryCatalog}
+              disabled={isLoadingBranches || isLoadingSelectedCourses}
+              title={t("weeklyPlanner.retry")}
+              aria-label={t("weeklyPlanner.retry")}
+              className="rounded-md border border-error px-3 py-2 text-sm font-semibold text-error disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {t("weeklyPlanner.retry")}
+            </button>
+          )}
+        </div>
+      </div>
       {visibleStatus === "no-results" && plannerAlternatives.length > 0 ? (
-        <div className="mt-4 rounded-xl border border-warning/35 bg-warning/5 p-4 text-sm text-warning">
+        <div className="col-span-full rounded-xl border border-warning/35 bg-warning/5 p-4 text-sm text-warning">
           <p className="font-semibold">{t("courses.plannerReplacements")}</p>
           <p className="mt-2 font-semibold">
             {plannerAlternatives.join(" · ")}
           </p>
           <Link
             href="/semester-planner"
-            className="mt-3 inline-flex rounded-lg bg-amber-700 px-3 py-2 font-semibold text-white"
+            className="ui-secondary mt-3"
           >
             {t("courses.returnToPlanner")}
           </Link>
@@ -793,7 +795,7 @@ export default function ScheduleGeneratorPanel({
 
       {currentSchedule && (
         <div
-          className="mt-5 rounded-xl border border-primary/30 bg-selected p-4 outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="col-span-full rounded-2xl border border-primary/30 bg-selected p-4 sm:p-6 outline-none focus-visible:ring-2 focus-visible:ring-primary"
           tabIndex={0}
           onKeyDown={handleResultKeyDown}
           aria-label={t("courses.resultsLabel")}
@@ -803,7 +805,7 @@ export default function ScheduleGeneratorPanel({
               type="button"
               onClick={() => setCurrentIndex((index) => index - 1)}
               disabled={currentIndex === 0}
-              className="rounded-lg border border-primary/35 bg-white px-3 py-2 text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-40"
+              className="ui-secondary"
             >
               ← {t("courses.previous")}
             </button>
@@ -820,7 +822,7 @@ export default function ScheduleGeneratorPanel({
               type="button"
               onClick={() => setCurrentIndex((index) => index + 1)}
               disabled={currentIndex === schedules.length - 1}
-              className="rounded-lg border border-primary/35 bg-white px-3 py-2 text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-40"
+              className="ui-secondary"
             >
               {t("courses.next")} →
             </button>
@@ -832,7 +834,7 @@ export default function ScheduleGeneratorPanel({
             </p>
           )}
 
-          <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
+          <dl className="mt-4 grid gap-2 text-sm tabular-nums sm:grid-cols-3 lg:grid-cols-5 [&>div]:rounded-xl [&>div]:bg-surface [&>div]:p-3">
             <div>
               <dt className="text-muted">{t("courses.rating")}</dt>
               <dd className="mt-1">

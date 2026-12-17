@@ -13,7 +13,7 @@ import { CalendarExportError, downloadWeeklyCalendar } from "@/lib/calendar/expo
 import { useLanguage } from "@/lib/i18n/client";
 import type { WeeklyProgram } from "@/types/calendar";
 
-const buttonClass = "rounded-lg border border-primary/35 bg-selected px-4 py-2 text-sm font-semibold text-primary shadow-sm hover:bg-primary/15 disabled:cursor-not-allowed disabled:opacity-50";
+const buttonClass = "ui-secondary";
 
 type Lookup<T> =
   | { kind: "loading" }
@@ -102,7 +102,7 @@ function CalendarExportDialog({ plan, onClose }: { plan: WeeklyProgram; onClose:
       ref={dialog}
       aria-labelledby="calendar-export-title"
       onCancel={onClose}
-      className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-auto rounded-xl border border-gray-200 bg-white p-5 text-gray-700 shadow-xl backdrop:bg-black/30"
+      className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-auto ui-panel p-5 shadow-xl backdrop:bg-black/40"
     >
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 id="calendar-export-title" className="text-lg font-semibold">
@@ -122,7 +122,7 @@ function CalendarExportDialog({ plan, onClose }: { plan: WeeklyProgram; onClose:
           <label className="block space-y-1">
             <span className="font-semibold">{t("weeklyPlanner.calendarExport.semester")}</span>
             <select
-              className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2"
+              className="ui-field block"
               value={confirmedTerm}
               onChange={event => {
                 setDownloadStatus(null);
@@ -148,7 +148,7 @@ function CalendarExportDialog({ plan, onClose }: { plan: WeeklyProgram; onClose:
         )}
 
         {ready && (
-          <dl className="space-y-2 rounded-lg border border-gray-200 p-3">
+          <dl className="space-y-2 rounded-xl bg-subtle p-4">
             <div>
               <dt className="font-semibold">{t("weeklyPlanner.calendarExport.semester")}</dt>
               <dd>{termLabel(ready.calendar.term)}</dd>

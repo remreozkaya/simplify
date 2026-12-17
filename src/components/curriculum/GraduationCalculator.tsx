@@ -59,7 +59,7 @@ function StatusIcon({ complete }: { complete: boolean }) {
   return (
     <span
       aria-label={t(complete ? "common.completed" : "common.incomplete")}
-      className={`inline-grid size-6 place-items-center rounded-full text-sm font-semibold ${complete ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-600"}`}
+      className={`inline-grid size-6 place-items-center rounded-full text-sm font-semibold ${complete ? "bg-success/10 text-success" : "bg-error/10 text-error"}`}
     >
       {complete ? "✓" : "×"}
     </span>
@@ -91,9 +91,9 @@ export function ProgramAuditSection({
 
   return (
     <article className="space-y-4" aria-labelledby={`audit-${enrollment.id}`}>
-      <section className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-950 p-5 text-white shadow-sm md:grid-cols-[1fr_auto]">
+      <section className="grid items-center gap-5 rounded-2xl bg-selected p-5 text-foreground md:grid-cols-[minmax(0,1fr)_minmax(15rem,30%)]">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[.18em] text-cyan-300">
+          <p className="text-sm font-semibold text-primary">
             {t(
               enrollment.type === "main"
                 ? "academicPrograms.main"
@@ -110,7 +110,7 @@ export function ProgramAuditSection({
               ? localizedAcademicName(program, language)
               : localizedAcademicName({ name: enrollment.programName || curriculum.title }, language)}
           </h2>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-muted">
             {localizedAcademicName({ name: enrollment.facultyName }, language)} · {planLabel}
             {periodLabel && !planLabel.includes(periodLabel) ? ` · ${periodLabel}` : ""}
           </p>
@@ -120,9 +120,9 @@ export function ProgramAuditSection({
             <span>{t("graduationCalculator.completion")}</span>
             <span>{formatNumber(language, completion)}%</span>
           </div>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-700">
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-surface">
             <div
-              className="h-full rounded-full bg-cyan-400"
+              className="h-full rounded-full bg-primary"
               style={{ width: `${completion}%` }}
             />
           </div>
@@ -130,37 +130,37 @@ export function ProgramAuditSection({
       </section>
 
       <section className="ui-panel p-4 sm:p-6">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 tabular-nums sm:grid-cols-2 xl:grid-cols-4 [&>div]:rounded-xl [&>div]:bg-background [&>div]:p-4">
           <div>
-            <p className="text-xs font-bold uppercase text-slate-500">
+            <p className="text-sm font-medium text-muted">
               {t("graduationCalculator.requirements")}
             </p>
-            <p className="mt-1 text-2xl font-semibold text-slate-950 dark:text-white">
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-primary">
               {totals.earnedCourses} / {totals.requiredCourses}
             </p>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase text-slate-500">
+            <p className="text-sm font-medium text-muted">
               {t("graduationCalculator.countedCredits")}
             </p>
-            <p className="mt-1 text-2xl font-semibold text-slate-950 dark:text-white">
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-primary">
               {value(totals.earnedCredit)} / {value(totals.requiredCredit)}
             </p>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase text-slate-500">
+            <p className="text-sm font-medium text-muted">
               {t("graduationCalculator.englishCredits")}
             </p>
-            <p className="mt-1 text-2xl font-semibold text-slate-950 dark:text-white">
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-primary">
               {value(totals.earnedEnglishCredit)} /{" "}
               {value(totals.requiredEnglishCredit)}
             </p>
           </div>
-          <div className="xl:text-right">
-            <p className="text-xs font-bold uppercase text-slate-500">
+          <div className="text-left">
+            <p className="text-sm font-medium text-muted">
               {t("graduationCalculator.programGpa")}
             </p>
-            <p className="mt-1 text-2xl font-semibold text-slate-950 dark:text-white">
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-primary">
               {programGpa === null
                 ? "—"
                 : formatNumber("en", programGpa, {
@@ -178,7 +178,7 @@ export function ProgramAuditSection({
           </p>
         ) : null}
         {report && (report.unmatched.length || report.ambiguous.length) ? (
-          <details className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <details className="mt-4 rounded-xl bg-warning/5 px-3 py-2 text-sm text-warning">
             <summary className="cursor-pointer font-bold">
               {t("curriculum.coursesNeedReview", {
                 count: report.unmatched.length + report.ambiguous.length,
@@ -298,7 +298,7 @@ export function ProgramAuditSection({
                     return (
                       <tr
                         key={item.id}
-                        className={`border-t border-slate-200 dark:border-slate-700 ${isPassed ? "bg-emerald-50 dark:bg-emerald-950/30" : "bg-red-50 dark:bg-red-950/30"}`}
+                        className={`border-t border-divider ${isPassed ? "bg-success/5" : "bg-surface"}`}
                       >
                         <td className="p-3">
                           {completed?.courses
@@ -458,62 +458,66 @@ export default function GraduationCalculator() {
     return <ProfilePrompt tool="graduationCalculator" />;
 
   const transcriptForm = (
-    <section className="ui-panel p-4 sm:p-6">
-      <label
-        htmlFor="transcript-input"
-        className="text-lg font-semibold text-slate-950 dark:text-white"
-      >
-        {t("graduationCalculator.sharedTranscript")}
-      </label>
-      <p
-        id="transcript-help"
-        className="mt-2 text-sm text-slate-600 dark:text-slate-300"
-      >
-        {t("graduationCalculator.sharedDescription")}
-      </p>
-      <OptionalHelp summary={t("graduationCalculator.importHelp")}>
-        <p>{t("graduationCalculator.importFormat")}</p>
-        <p>{t("graduationCalculator.auditHelp")}</p>
-      </OptionalHelp>
-      <textarea
-        id="transcript-input"
-        value={input}
-        onChange={(event) => setInput(event.target.value)}
-        rows={6}
-        aria-describedby="transcript-help"
-        placeholder={t("graduationCalculator.transcriptPlaceholder")}
-        className="mt-4 w-full rounded-xl border border-slate-300 bg-white p-4 font-mono text-sm text-slate-800 shadow-inner focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
-      />
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={importCourses}
-          disabled={!input.trim()}
-          className="ui-action"
+    <section className="ui-panel grid items-start gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <div>
+        <label
+          htmlFor="transcript-input"
+          className="text-lg font-semibold text-slate-950 dark:text-white"
         >
-          {t("graduationCalculator.importCourses")}
-        </button>
-        <button
-          type="button"
-          onClick={() => setInput("")}
-          className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+          {t("graduationCalculator.sharedTranscript")}
+        </label>
+        <p
+          id="transcript-help"
+          className="mt-2 text-sm text-slate-600 dark:text-slate-300"
         >
-          {t("graduationCalculator.clearInput")}
-        </button>
-        <button
-          type="button"
-          onClick={resetImported}
-          disabled={!sharedTranscript.length}
-          className="rounded-xl border border-red-300 bg-red-50 px-5 py-3 text-sm font-semibold text-red-800 disabled:opacity-50"
-        >
-          {t("graduationCalculator.resetImported")}
-        </button>
+          {t("graduationCalculator.sharedDescription")}
+        </p>
+        <OptionalHelp summary={t("graduationCalculator.importHelp")}>
+          <p>{t("graduationCalculator.importFormat")}</p>
+          <p>{t("graduationCalculator.auditHelp")}</p>
+        </OptionalHelp>
+      </div>
+      <div className="min-w-0">
+        <textarea
+          id="transcript-input"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          rows={6}
+          aria-describedby="transcript-help"
+          placeholder={t("graduationCalculator.transcriptPlaceholder")}
+          className="ui-field block bg-background p-4 font-mono leading-6"
+        />
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={importCourses}
+            disabled={!input.trim()}
+            className="ui-action"
+          >
+            {t("graduationCalculator.importCourses")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setInput("")}
+            className="ui-secondary"
+          >
+            {t("graduationCalculator.clearInput")}
+          </button>
+          <button
+            type="button"
+            onClick={resetImported}
+            disabled={!sharedTranscript.length}
+            className="min-h-11 rounded-xl px-3 text-sm font-medium text-error hover:bg-error/5 disabled:opacity-50 sm:ml-auto"
+          >
+            {t("graduationCalculator.resetImported")}
+          </button>
+        </div>
       </div>
       {lastReport ? (
-        <div className="mt-5" aria-live="polite">
+        <div className="col-span-full" aria-live="polite">
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
-              <p className="text-xs font-bold uppercase text-slate-500">
+            <div className="rounded-xl bg-background p-4 tabular-nums">
+              <p className="text-sm font-medium text-muted">
                 {t("graduationCalculator.parsedCourses")}
               </p>
               <p className="text-2xl font-semibold">
@@ -521,14 +525,14 @@ export default function GraduationCalculator() {
                   lastReport.parsed.nonCalculatedCourses.length}
               </p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
-              <p className="text-xs font-bold uppercase text-slate-500">
+            <div className="rounded-xl bg-background p-4 tabular-nums">
+              <p className="text-sm font-medium text-muted">
                 {t("graduationCalculator.programsEvaluated")}
               </p>
               <p className="text-2xl font-semibold">{audits.length}</p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
-              <p className="text-xs font-bold uppercase text-slate-500">
+            <div className="rounded-xl bg-background p-4 tabular-nums">
+              <p className="text-sm font-medium text-muted">
                 {t("graduationCalculator.rowsAttention")}
               </p>
               <p className="text-2xl font-semibold">
@@ -539,7 +543,7 @@ export default function GraduationCalculator() {
           </div>
           {lastReport.parsed.invalidRows.length ||
           lastReport.parsed.duplicateRows.length ? (
-            <details className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+            <details className="mt-3 rounded-xl bg-warning/5 px-3 py-2 text-sm text-warning">
               <summary className="cursor-pointer font-bold">
                 {t("graduationCalculator.reviewRows")}
               </summary>
@@ -564,25 +568,25 @@ export default function GraduationCalculator() {
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {!sharedTranscript.length ? transcriptForm : null}
       {sharedTranscript.length ? (
-        <section className="ui-panel p-4 sm:p-6">
+        <section aria-label={t("workspace.overview")}>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
-              <p className="text-xs font-bold uppercase text-slate-500">
+            <div className="rounded-2xl bg-course-sea p-5 tabular-nums">
+              <p className="text-sm font-medium text-muted">
                 {t("graduationCalculator.transcriptCourses")}
               </p>
               <p className="text-2xl font-semibold">{sharedTranscript.length}</p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
-              <p className="text-xs font-bold uppercase text-slate-500">
+            <div className="rounded-2xl bg-course-sage p-5 tabular-nums">
+              <p className="text-sm font-medium text-muted">
                 {t("graduationCalculator.transcriptCredits")}
               </p>
               <p className="text-2xl font-semibold">{value(earnedCredit)}</p>
             </div>
-            <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
-              <p className="text-xs font-bold uppercase text-slate-500">
+            <div className="rounded-2xl bg-course-peach p-5 tabular-nums">
+              <p className="text-sm font-medium text-muted">
                 {t("graduationCalculator.gpaOnce")}
               </p>
               <p className="text-2xl font-semibold">
@@ -600,7 +604,7 @@ export default function GraduationCalculator() {
       ) : null}
 
       {audits.length > 1 ? (
-        <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm dark:border-slate-800 dark:bg-slate-950 sm:p-5">
+        <section className="ui-panel p-5">
           <div className="mb-4">
             <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">
               {t("curriculum.yourPrograms")}

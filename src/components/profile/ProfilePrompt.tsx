@@ -8,9 +8,9 @@ export default function ProfilePrompt({
 }) {
   const { t } = useLanguage();
   return (
-    <section className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950 sm:p-6 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
-      <h2 className="text-xl font-semibold">{t(`${tool}.completeProfile`)}</h2>
-      <p className="mt-2 text-sm leading-6">{t(`${tool}.completeProfileDescription`)}</p>
+    <section className="ui-panel mx-auto max-w-2xl p-6 text-center sm:my-10 sm:p-10">
+      <h2 className="text-xl font-semibold tracking-tight">{t(`${tool}.completeProfile`)}</h2>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">{t(`${tool}.completeProfileDescription`)}</p>
       <Link
         href="/profile"
         className="ui-action mt-4"

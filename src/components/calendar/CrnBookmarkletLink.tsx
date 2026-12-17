@@ -34,7 +34,7 @@ export default function CrnBookmarkletLink({ url, label, tooltip }: Props) {
         event.dataTransfer.setData("text/plain", url);
         event.dataTransfer.setData("text/html", event.currentTarget.outerHTML);
       }}
-      className={`relative rounded-lg border border-primary/35 bg-selected px-4 py-2 text-center text-sm font-semibold text-primary shadow-sm transition-colors duration-200 after:content-[attr(data-label)] focus-visible:outline-2 focus-visible:outline-blue-500 ${url ? "cursor-grab hover:bg-primary/15 active:cursor-grabbing" : "cursor-not-allowed opacity-50"}`}
+      className={`ui-secondary relative after:content-[attr(data-label)] focus-visible:outline-2 focus-visible:outline-blue-500 ${url ? "cursor-grab hover:bg-primary/15 active:cursor-grabbing" : "cursor-not-allowed opacity-50"}`}
     >
       {/* Native link drags use textContent for the saved title. */}
       <span className="sr-only" aria-hidden="true">{label}</span>

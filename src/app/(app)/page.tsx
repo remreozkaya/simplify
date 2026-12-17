@@ -1,5 +1,6 @@
 "use client";
 
+import ToolIcon, { toolStyles } from "@/components/planning/ToolIcon";
 import Bosphorus from "@/components/planning/Bosphorus";
 import Link from "next/link";
 import PlanningChecklist from "@/components/planning/PlanningChecklist";
@@ -10,29 +11,6 @@ import { localizedAcademicName } from "@/lib/i18n";
 import { planningTools } from "@/lib/navigation";
 import { isProfileComplete } from "@/lib/profile/types";
 import { orderedEnrollments } from "@/lib/profile/validation";
-
-const toolStyles = {
-  "/semester-planner": ["bg-course-sea", "home.semesterHint"],
-  "/weekly-planner": ["bg-course-sage", "home.weeklyHint"],
-  "/generator": ["bg-course-lilac", "home.generatorHint"],
-  "/curriculum": ["bg-course-wheat", "home.curriculumHint"],
-  "/graduation-calculator": ["bg-course-peach", "home.calculatorHint"],
-  "/semesters": ["bg-course-rose", "home.semestersHint"],
-  "/graduation-plan": ["bg-course-turquoise", "home.graduationHint"],
-} as const;
-
-function ToolIcon({ index }: { index: number }) {
-  const paths = [
-    "M4 5h16v15H4zM8 3v4M16 3v4M4 10h16M8 14h3M8 17h6",
-    "M4 5h16v15H4zM4 10h16M9 10v10M14 10v10M4 15h16",
-    "M4 6h16M4 12h16M4 18h16M8 3v6M16 9v6M10 15v6",
-    "M12 3v6M5 15v6M19 15v6M5 15V9h14v6M9 3h6M2 21h6M16 21h6",
-    "M6 3h12v18H6zM9 7h6M9 11h1M14 11h1M9 15h1M14 15h1",
-    "M4 4h16v16H4zM4 9h16M8 2v4M16 2v4M8 13h3M8 17h7",
-    "M3 7l9-4 9 4-9 4zM6 9v5q6 5 12 0V9M21 7v9",
-  ];
-  return <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[index]} /></svg>;
-}
 
 export default function Home() {
   const { language, t } = useLanguage();
@@ -68,12 +46,12 @@ export default function Home() {
         <section aria-labelledby="planning-tools" className="min-w-0">
           <h2 id="planning-tools" className="ui-heading mb-4 text-xl">{t("home.tools")}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {planningTools.map((tool, index) => {
-              const [color, hint] = toolStyles[tool.href];
+            {planningTools.map((tool) => {
+              const { color, hint } = toolStyles[tool.href];
               return (
                 <Link key={tool.href} href={tool.href} className="ui-panel group flex items-start gap-3 p-4 transition-colors hover:border-primary/60 hover:bg-selected/50 sm:last:odd:col-span-2 xl:p-5">
                   <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${color}`}>
-                    <ToolIcon index={index} />
+                    <ToolIcon route={tool.href} />
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="font-semibold leading-5 tracking-tight">{t(tool.label)}</h3>

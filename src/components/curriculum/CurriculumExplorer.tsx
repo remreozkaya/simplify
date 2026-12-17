@@ -12,7 +12,7 @@ import { responseJson } from "@/lib/http/responseJson";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import CurriculumGraph from "@/components/curriculum/CurriculumGraph";
+import CurriculumGraph, { courseStatusStyle } from "@/components/curriculum/CurriculumGraph";
 import ProgramTabs, {
   programPanelId,
   programTabId,
@@ -95,11 +95,7 @@ import {
   offeringDisplayName,
 } from "@/lib/i18n";
 
-const STATUS_CLASS: Record<CourseDerivedStatus, string> = {
-  "not-taken": "border-slate-500 bg-slate-200 text-black",
-  passed: "border-emerald-600 bg-emerald-200 text-emerald-950",
-  failed: "border-red-600 bg-red-200 text-red-950",
-};
+
 function optionsText(values: number[], suffix: string) {
   return values.length ? `${values.map(formatCredits).join(" / ")} ${suffix}` : "—";
 }
@@ -893,8 +889,8 @@ export default function CurriculumExplorer() {
               {t("curriculum.chooseProgram")}
             </p>
           </div>
-          <div className="grid gap-4 lg:grid-cols-3">
-            <label className="text-sm font-semibold text-slate-700">
+          <div className="grid items-end gap-4 lg:grid-cols-3">
+            <label className="min-w-0 text-sm font-semibold text-foreground">
               {t("common.faculty")}
               <select
                 value={faculty}
@@ -909,7 +905,7 @@ export default function CurriculumExplorer() {
                 ))}
               </select>
             </label>
-            <label className="text-sm font-semibold text-slate-700">
+            <label className="min-w-0 text-sm font-semibold text-foreground">
               {t("curriculum.major")}
               <select
                 value={major}
@@ -924,7 +920,7 @@ export default function CurriculumExplorer() {
                 ))}
               </select>
             </label>
-            <label className="text-sm font-semibold text-slate-700">
+            <label className="min-w-0 text-sm font-semibold text-foreground">
               {t("curriculum.degreeProgram")}
               <select
                 value={programCode}
@@ -941,7 +937,7 @@ export default function CurriculumExplorer() {
             </label>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-            <label className="text-sm font-semibold text-slate-700">
+            <label className="min-w-0 text-sm font-semibold text-foreground">
               {t("curriculum.curriculumVersion")}
               <select
                 value={planId ?? ""}
@@ -1009,7 +1005,7 @@ export default function CurriculumExplorer() {
             : {})}
         >
           <CurriculumWarnings warnings={curriculum.warnings} hidePrerequisiteWarnings />
-          <section className="grid gap-4 border-b border-slate-200 pb-5 text-slate-900 lg:grid-cols-[1fr_auto]">
+          <section className="ui-panel grid items-center gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div>
               <p className="text-sm font-medium text-slate-500">
                 {currentEnrollment
@@ -1022,7 +1018,7 @@ export default function CurriculumExplorer() {
                     )
                   : curriculum.programCode}
               </p>
-              <h2 className="mt-2 text-2xl font-semibold">
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight">
                 {localizedAcademicName({ name: curriculum.title, nameTr: currentEnrollment?.programNameTr, nameEn: currentEnrollment?.programNameEn }, language)}
               </h2>
               <p className="mt-1 max-w-3xl text-sm text-slate-600">
@@ -1065,6 +1061,11 @@ export default function CurriculumExplorer() {
                   })}
                 </p>
               ) : null}
+              {auditTotals && (
+                <div className="mt-3 h-2 max-w-xl overflow-hidden rounded-full bg-subtle" aria-hidden="true">
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${completionPercentage}%` }} />
+                </div>
+              )}
               {auditTotals ? <MinimumEnglishCredit credit={auditTotals.requiredEnglishCredit} /> : null}
               {auditTotals && [auditTotals.earnedCredit, auditTotals.requiredCredit, auditTotals.earnedEnglishCredit, auditTotals.requiredEnglishCredit].some((credit) => credit === null) ? (
                 <p role="status" className="mt-2 text-sm text-warning">{t("curriculum.creditUncertainty")}</p>
@@ -1072,9 +1073,9 @@ export default function CurriculumExplorer() {
             </div>
             <div className="grid grid-cols-3 gap-2 self-center text-center">
               {(Object.keys(summary) as CourseDerivedStatus[]).map((status) => (
-                <div key={status} className="px-3 py-2">
-                  <div className="text-xl font-semibold">{summary[status]}</div>
-                  <div className="text-xs font-medium text-slate-500">
+                <div key={status} className={`rounded-xl border px-1 py-4 [overflow-wrap:anywhere] ${courseStatusStyle[status]}`}>
+                  <div className="text-2xl font-semibold tabular-nums">{summary[status]}</div>
+                  <div className="text-xs font-medium text-foreground">
                     {statusLabel(status)}
                   </div>
                 </div>
@@ -1096,7 +1097,7 @@ export default function CurriculumExplorer() {
                     (filter) => (
                       <label
                         key={filter}
-                        className="flex cursor-pointer items-center gap-2 py-2 pr-3 text-sm font-semibold text-slate-700"
+                        className="flex cursor-pointer items-center gap-2 py-2 pr-3 min-w-0 text-sm font-semibold text-foreground"
                       >
                         <input
                           type="checkbox"
@@ -1166,9 +1167,9 @@ export default function CurriculumExplorer() {
               </div>
             )}
 
-            <div className="space-y-4">
+            <div className={selectedNodeId ? "grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]" : "min-w-0"}>
               {selectedNodeId && (
-                <div>
+                <div className="col-span-full">
                   <span role="status" className="sr-only">
                     {t("curriculum.courseDetails")}: {selectedCode ?? selectedItem?.title}
                   </span>
@@ -1203,7 +1204,7 @@ export default function CurriculumExplorer() {
                 <aside
                   id="curriculum-course-details"
                   tabIndex={-1}
-                  className="h-fit border-t border-slate-200 pt-5 focus-visible:outline-2 focus-visible:outline-primary"
+                  className="min-w-0 rounded-2xl bg-background p-4 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-primary"
                   aria-label={t("curriculum.courseDetails")}
                 >
                   {selectedItem?.kind === "elective-slot" ? (
@@ -1236,7 +1237,7 @@ export default function CurriculumExplorer() {
                         </div>
                         {selectedStatus && (
                           <span
-                            className={`rounded-full border px-2 py-1 text-xs font-bold ${STATUS_CLASS[selectedStatus]}`}
+                            className={`rounded-full border px-2 py-1 text-xs font-bold ${courseStatusStyle[selectedStatus]}`}
                           >
                             {statusLabel(selectedStatus)}
                           </span>
@@ -1337,7 +1338,7 @@ export default function CurriculumExplorer() {
                               setCourseProgress(selectedCode, "none")
                             }
                             aria-pressed={!progress.courses[selectedCode]}
-                            className={`rounded-lg border-2 border-slate-500 bg-slate-200 px-2 py-2 text-xs font-semibold text-black hover:bg-slate-300 ${!progress.courses[selectedCode] ? "ring-2 ring-slate-700 ring-offset-2" : "opacity-65"}`}
+                            className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-semibold ${courseStatusStyle["not-taken"]} ${!progress.courses[selectedCode] ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:shadow-sm"}`}
                           >
                             {t("curriculum.notTaken")}
                           </button>
@@ -1353,7 +1354,7 @@ export default function CurriculumExplorer() {
                             aria-pressed={
                               progress.courses[selectedCode]?.state === "passed"
                             }
-                            className={`rounded-lg border-2 border-emerald-600 bg-emerald-200 px-2 py-2 text-xs font-semibold text-emerald-950 hover:bg-emerald-300 ${progress.courses[selectedCode]?.state === "passed" ? "ring-2 ring-emerald-700 ring-offset-2" : "opacity-65"}`}
+                            className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-semibold ${courseStatusStyle["passed"]} ${progress.courses[selectedCode]?.state === "passed" ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:shadow-sm"}`}
                           >
                             {t("curriculum.passed")}
                           </button>
@@ -1365,7 +1366,7 @@ export default function CurriculumExplorer() {
                             aria-pressed={
                               progress.courses[selectedCode]?.state === "failed"
                             }
-                            className={`rounded-lg border-2 border-red-600 bg-red-200 px-2 py-2 text-xs font-semibold text-red-950 hover:bg-red-300 ${progress.courses[selectedCode]?.state === "failed" ? "ring-2 ring-red-700 ring-offset-2" : "opacity-65"}`}
+                            className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-semibold ${courseStatusStyle["failed"]} ${progress.courses[selectedCode]?.state === "failed" ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:shadow-sm"}`}
                           >
                             {t("curriculum.failed")}
                           </button>
@@ -1472,13 +1473,13 @@ export default function CurriculumExplorer() {
               className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-4 text-xs text-slate-600"
               aria-label={t("curriculum.legend")}
             >
-              <span className="rounded-full border border-violet-500 bg-violet-100 px-2 py-1 font-bold text-violet-950">
+              <span className="rounded-full border border-dashed border-control bg-course-lilac px-2 py-1 font-semibold text-foreground">
                 {t("curriculum.electiveRequirement")}
               </span>
-              <span className="rounded-full border border-amber-500 bg-amber-50 px-2 py-1 font-bold text-amber-900">
+              <span className="rounded-full border border-warning bg-surface px-2 py-1 font-semibold text-warning">
                 {t("curriculum.selectedPrerequisite")}
               </span>
-              <span className="rounded-full border border-sky-500 bg-sky-50 px-2 py-1 font-bold text-sky-900">
+              <span className="rounded-full border border-info bg-surface px-2 py-1 font-semibold text-info">
                 {t("curriculum.usesCourse")}
               </span>
             </div>

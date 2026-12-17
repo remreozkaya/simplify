@@ -37,18 +37,18 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
           error={state.fieldErrors?.password}
         />
 
-        <div className="flex items-center justify-between gap-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
           <label className="flex cursor-pointer items-center gap-2.5 font-medium text-slate-700 dark:text-slate-300">
             <input
               name="remember"
               type="checkbox"
-              className="size-4 rounded border-slate-300 accent-blue-600"
+              className="size-4 rounded border-slate-300 accent-primary"
             />
             {t("authentication.remember")}
           </label>
           <Link
             href="/forgot-password"
-            className="font-bold text-blue-700 hover:text-blue-800 hover:underline dark:text-blue-300"
+            className="font-semibold text-primary hover:underline"
           >
             {t("authentication.forgot")}
           </Link>
@@ -70,7 +70,7 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
         {t("authentication.noAccount")}{" "}
         <Link
           href="/signup"
-          className="font-semibold text-blue-700 hover:underline dark:text-blue-300"
+          className="font-semibold text-primary hover:underline"
         >
           {t("authentication.signup")}
         </Link>

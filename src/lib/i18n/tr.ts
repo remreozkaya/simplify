@@ -94,6 +94,7 @@ const tr = {
     facultyReview: "Fakülte incelenmeli",
   },
   profile: {
+    overview: "Kişisel bilgilerinizi ve akademik programlarınızı yönetin.",
     title: "Profil",
     complete: "Profilinizi tamamlayın",
     stillNeeded: "Eksik bilgiler: {fields}.",
@@ -177,6 +178,16 @@ const tr = {
     workspace: "Çalışma alanı",
     privacy: "Gizlilik ve koşullar",
     independent: "Bağımsız akademik planlama aracı.",
+  },
+  workspace: {
+    intro: "Ders seçiminden mezuniyete",
+    goals: "Dönem hedefleri",
+    goalsHint: "Kredi hedefi veya ders sayısı girin. İsterseniz ikisini birlikte belirleyin.",
+    included: "Planınıza dahil programlar",
+    emptyHint: "Önerileri oluşturduğunuzda dersler, kredi toplamları ve program uygunluğu burada görünecek.",
+    weekly: "Haftalık program",
+    courses: "Ders seçimi",
+    overview: "Program özeti",
   },
   home: {
     greeting: "Merhaba, {name}",

@@ -1,6 +1,6 @@
-export default function Bosphorus() {
+export default function Bosphorus({ compact = false }: { compact?: boolean }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 600 240" className="pointer-events-none ml-auto w-full max-w-[540px] text-primary md:absolute md:right-0 md:bottom-0 md:w-[49%] md:max-w-none">
+    <svg aria-hidden="true" viewBox="0 0 600 240" className={compact ? "pointer-events-none mt-auto w-full text-primary" : "pointer-events-none ml-auto w-full max-w-[540px] text-primary md:absolute md:right-0 md:bottom-0 md:w-[49%] md:max-w-none"}>
       <defs>
         <linearGradient id="shore">
           <stop stopColor="var(--selected)" />

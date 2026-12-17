@@ -47,10 +47,10 @@ export default function CourseDetails({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-xl border border-gray-200 bg-white p-0 text-gray-700 shadow-xl backdrop:bg-black/30"
+      className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-x-hidden overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ui-panel p-0 shadow-xl backdrop:bg-black/40"
     >
       <div className="p-5">
-        <div className="mb-3 flex items-start justify-between gap-4">
+        <div className="mb-4 flex items-center justify-between gap-4 border-b border-divider pb-3">
           <h2 id="course-details-title" className="text-lg font-semibold">
             {t("weeklyPlanner.courseDetails")} · <CourseInformationLink code={course.code} />
           </h2>
@@ -67,8 +67,8 @@ export default function CourseDetails({
         <dl className="space-y-2 text-sm">
           {fields.map(({ label, value }) => (
             <div key={label} className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-baseline gap-x-4">
-              <dt className="font-semibold text-gray-700">{label}</dt>
-              <dd className="min-w-0 break-words text-gray-700">
+              <dt className="font-medium text-muted">{label}</dt>
+              <dd className="min-w-0 break-words font-medium text-foreground">
                 {value ?? t("weeklyPlanner.unspecified")}
               </dd>
             </div>
@@ -76,7 +76,7 @@ export default function CourseDetails({
         </dl>
         <div className="mt-4 space-y-3">
           {meetings.map((meeting) => (
-            <dl key={meeting.id} className="space-y-2 border-t border-gray-200 pt-3 text-sm">
+            <dl key={meeting.id} className="space-y-2 rounded-xl bg-selected p-4 text-sm">
               {[
                 { label: t("weeklyPlanner.building"), value: meeting.building },
                 { label: t("weeklyPlanner.day"), value: localizedWeekday(language, meeting.day) },
@@ -84,8 +84,8 @@ export default function CourseDetails({
                 { label: t("weeklyPlanner.room"), value: meeting.room },
               ].map(({ label, value }) => (
                 <div key={label} className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-baseline gap-x-4">
-                  <dt className="font-semibold text-gray-700">{label}</dt>
-                  <dd className="min-w-0 break-words text-gray-700">
+                  <dt className="font-medium text-muted">{label}</dt>
+                  <dd className="min-w-0 break-words font-medium text-foreground">
                     {value ?? t("weeklyPlanner.unspecified")}
                   </dd>
                 </div>
