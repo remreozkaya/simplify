@@ -4,7 +4,7 @@ import { useLanguage } from "@/lib/i18n/client";
 export default function ProfilePrompt({
   tool,
 }: {
-  tool: "semesterPlanner" | "graduationCalculator";
+  tool: "semesterPlanner" | "graduationCalculator" | "graduationPlan";
 }) {
   const { t } = useLanguage();
   return (
