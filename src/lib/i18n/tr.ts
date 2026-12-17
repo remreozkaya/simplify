@@ -215,7 +215,7 @@ const tr = {
     limit: "Dönemlik kredi sınırı",
     average: "Ortalamayı kullan",
     done: "Bu plandaki tüm dersleri tamamladınız.",
-    invalid: "Sıfırdan büyük bir kredi sınırı girin.",
+    invalid: "Kredi sınırı için pozitif bir tam sayı girin.",
     review: "Yerleştirilemeyen dersler",
     reviewHelp: "Ön koşulları, eksik dönem veya kredi bilgilerini ve kredi sınırının yeterli olup olmadığını kontrol edin.",
     empty: "Kalan derslerden hiçbiri bu döneme yerleştirilemedi.",

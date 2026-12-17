@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import ProfilePrompt from "@/components/profile/ProfilePrompt";
-import { averageLoad, combinedGraduationPlan, type PlanEntry } from "@/lib/curriculum/graduationPlan";
+import { averageLoad, combinedGraduationPlan, isCreditLimit, type PlanEntry } from "@/lib/curriculum/graduationPlan";
 import { formatCredits, localizedAcademicName, localizedCourseTitle, localizedElectiveTitle, localizeRuntimeMessage } from "@/lib/i18n";
 import { useLanguage } from "@/lib/i18n/client";
 import CurriculumWarnings from "./CurriculumWarnings";
@@ -68,7 +68,7 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
   const [current] = useState(currentTerm);
   const average = averageLoad(curriculum);
   const [limit, setLimit] = useState(String(average));
-  const valid = Number(limit) > 0 && Number.isFinite(Number(limit));
+  const valid = isCreditLimit(Number(limit));
   const plan = useMemo(
     () => combinedGraduationPlan(majors, current % 2 ? "fall" : "spring", Number(limit) || 0),
     [majors, current, limit],
@@ -94,11 +94,14 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
         </div>
         {plan.count > 0 && <>
           <label className="text-sm font-medium">{t("graduationPlan.limit")}
-            <input className={field} type="number" min="0" step="any" required value={limit} aria-invalid={!valid}
-              onChange={event => setLimit(event.target.value)} />
+            <input className={field} type="number" inputMode="numeric" min="1" step="1" required value={limit} aria-invalid={!valid}
+              onChange={event => {
+                const { value, valueAsNumber } = event.currentTarget;
+                if (value === "" || isCreditLimit(valueAsNumber)) setLimit(value);
+              }} />
           </label>
           <button type="button" className="min-h-11 text-sm underline underline-offset-4" onClick={() => setLimit(String(average))}>
-            {t("graduationPlan.average")} {formatCredits(average)}
+            {t("graduationPlan.average")} {average}
           </button>
         </>}
       </section>
@@ -124,7 +127,7 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
                 <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200">{t("semesters.current")}</span>
               )}
               {planTerm && (
-                <span className="text-sm font-semibold tabular-nums">{formatCredits(planTerm.credits)} / {formatCredits(Number(limit))} {t("common.credit")}</span>
+                <span className="text-sm font-semibold tabular-nums">{formatCredits(planTerm.credits)} / {Number(limit)} {t("common.credit")}</span>
               )}
             </header>
             {planTerm ? (

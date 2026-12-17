@@ -39,7 +39,11 @@ function referenceSemesters(reference?: ItuCurriculum) {
 export function averageLoad(curriculum: ItuCurriculum) {
   const items = curriculum.semesters.flatMap(section => section.items);
   const credits = curriculum.totalCredit ?? items.reduce((sum, item) => sum + (requirementCredit(item) ?? 0), 0);
-  return Math.ceil(credits / Math.max(1, curriculum.semesters.length) * 100) / 100;
+  return Math.max(1, Math.ceil(credits / Math.max(1, curriculum.semesters.length)));
+}
+
+export function isCreditLimit(value: number) {
+  return Number.isSafeInteger(value) && value > 0;
 }
 
 export type PlanEntry = {

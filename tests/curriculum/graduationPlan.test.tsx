@@ -8,7 +8,7 @@ import { expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
 import { academicStorage } from "@/lib/academic/storage";
 import { emptyProgress } from "@/lib/curriculum/progress";
-import { averageLoad, combinedGraduationPlan, graduationPlan, offeredIn } from "@/lib/curriculum/graduationPlan";
+import { averageLoad, combinedGraduationPlan, graduationPlan, isCreditLimit, offeredIn } from "@/lib/curriculum/graduationPlan";
 import type { ItuCurriculum, ItuCurriculumItem } from "@/lib/itu/curriculum/types";
 import { PlanView } from "@/components/curriculum/GraduationPlan";
 
@@ -44,11 +44,19 @@ it("applies parity to all eight semesters and exempts only the named lectures", 
   }
 });
 
+it("accepts only positive integer limits and preserves fractional course credits", () => {
+  for (const value of [0, -1, 17.25, 17.5, 17.75, NaN, Infinity]) expect(isCreditLimit(value)).toBe(false);
+  expect(isCreditLimit(18)).toBe(true);
+  const data = curriculum(course("ABC 101", 1, 3.25), course("ABC 103", 1, 3.5));
+  expect(averageLoad(data)).toBe(7);
+  expect(graduationPlan(data, emptyProgress(1), "fall", 7).terms[0].credits).toBe(6.75);
+});
+
 it("excludes passed variants, prioritizes retakes and preserves empty seasons", () => {
   const data = curriculum(course("ABC 101", 1), course("ABC 102E", 2, 4), course("ABC 301", 5));
   const progress = emptyProgress(1);
   progress.courses = { "ABC 102": { state: "passed" }, "ABC 301": { state: "failed" } };
-  expect(averageLoad(data)).toBe(3.34);
+  expect(averageLoad(data)).toBe(4);
   const plan = graduationPlan(data, progress, "spring", averageLoad(data));
   expect(plan.terms.map(term => term.entries.map(entry => entry.item.id))).toEqual([[], ["ABC 301"], [], ["ABC 101"]]);
   expect(plan.terms[1].entries[0].failed).toBe(true);
@@ -89,6 +97,8 @@ it.each(["en", "tr"] as const)("renders the remaining plan in %s", language => {
     curriculum: curriculum(course("ABC 101", 1), course("ABC 102", 2)), progress, program: null,
     enrollment: { id: "main", type: "main", facultyId: "science", facultyName: "Science", educationLevel: "undergraduate", planType: "undergraduate", programCode: "TEST", programName: "Test", curriculumPlanId: 1, curriculumPlanName: "Test" },
   }}));
+  expect(html).toContain('min="1"');
+  expect(html).toContain('step="1"');
   expect(html).toContain("ABC 101");
   expect(html).not.toContain("ABC 102");
   expect(html).toContain(language === "en" ? "Retake" : "Tekrar");
@@ -120,10 +130,10 @@ it.each([[5, ["2", "1", "2"]], [11, ["1", "2"]]] as const)(
       expect(currentCard).toContain("Current semester");
       if (month === 11) {
         expect(currentCard).toContain("ABC 101");
-        expect(currentCard).toContain("3.00 / 3.00");
+        expect(currentCard).toContain("3.00 / 3 ");
       } else {
         expect(currentCard).not.toContain("ABC 101");
-        expect(currentCard).toContain("0.00 / 3.00");
+        expect(currentCard).toContain("0.00 / 3 ");
       }
       expect(html).toContain("ABC 101");
       expect(read).not.toHaveBeenCalled();
@@ -344,5 +354,5 @@ it.each(["tr", "en"] as const)("renders the double-major plan without manual con
   expect(html).not.toContain("<select");
   expect(html).not.toContain("BLG");
   expect(html).not.toContain('role="status"');
-  expect(html).toContain("3.00 / 3.00");
+  expect(html).toContain("3.00 / 3 ");
 });
