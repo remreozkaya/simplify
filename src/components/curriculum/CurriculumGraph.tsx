@@ -19,10 +19,12 @@ import type { ItuPlanType } from "@/lib/itu/curriculum/types";
 import { useLanguage } from "@/lib/i18n/client";
 import { localizedCourseTitle, localizedElectiveTitle, localizedCurriculumSection } from "@/lib/i18n";
 
-export const courseStatusStyle: Record<CourseDerivedStatus, string> = {
-  "not-taken": "border-control bg-surface text-foreground",
-  passed: "border-success/60 bg-course-sage text-foreground",
-  failed: "border-error/60 bg-course-rose text-foreground",
+const STATUS_STYLE: Record<CourseDerivedStatus, string> = {
+  "not-taken":
+    "border-slate-500 bg-slate-200/80 text-black hover:bg-slate-300/85",
+  passed:
+    "border-emerald-700 bg-emerald-200/80 text-emerald-950 hover:bg-emerald-300/85",
+  failed: "border-red-700 bg-red-200/80 text-red-950 hover:bg-red-300/85",
 };
 
 type Props = {
@@ -194,7 +196,7 @@ export default function CurriculumGraph({
               />
               <path
                 d={curve.path}
-                stroke={curve.highlighted ? "var(--primary)" : "var(--control)"}
+                stroke={curve.highlighted ? "#1d4ed8" : "#64748b"}
                 strokeWidth={curve.highlighted ? 3.5 : 2.25}
                 strokeLinecap="round"
                 opacity={curve.highlighted ? 1 : 0.78}
@@ -206,7 +208,7 @@ export default function CurriculumGraph({
         {semesters.map(({ semester, columnCount, nodes }) => (
           <section
             key={semester}
-            className={`relative min-h-[184px] rounded-2xl bg-background px-3 pb-4 sm:px-4 ${showSectionHeadings ? "pt-10" : "pt-4"}`}
+            className={`relative min-h-[184px] rounded-xl bg-slate-50 px-3 pb-4 sm:px-4 ${showSectionHeadings ? "pt-10" : "pt-4"}`}
             aria-labelledby={`semester-heading-${semester}`}
           >
             <h3
@@ -252,17 +254,17 @@ export default function CurriculumGraph({
                           "--course-width": `max(140px, ${cardWidth})`,
                         } as CSSProperties
                       }
-                      className={`relative z-20 flex basis-[calc(50%-4px)] max-w-[calc(50%-4px)] sm:basis-[var(--course-width)] sm:max-w-[var(--course-width)] min-h-[136px] min-w-0 shrink-0 flex-col items-center justify-center rounded-xl border p-2 text-center transition-shadow hover:shadow-md focus-visible:outline-primary sm:min-h-[144px] sm:p-3 ${
+                      className={`relative z-20 flex basis-[calc(50%-4px)] max-w-[calc(50%-4px)] sm:basis-[var(--course-width)] sm:max-w-[var(--course-width)] min-h-[136px] min-w-0 shrink-0 flex-col items-center justify-center rounded-lg border p-2 text-center shadow-sm transition focus:outline-none focus:ring-4 focus:ring-blue-300 sm:min-h-[144px] sm:p-3 ${
                         elective && status === "not-taken"
-                          ? "border-dashed border-control bg-course-lilac text-foreground"
-                          : courseStatusStyle[status]
+                          ? "border-dashed border-violet-600 bg-violet-100/80 text-violet-950 hover:bg-violet-200/85"
+                          : STATUS_STYLE[status]
                       } ${
                         selectedNodeId === node.id
-                          ? "ring-4 ring-primary"
+                          ? "ring-4 ring-blue-500"
                           : prerequisiteRelated
-                            ? "ring-2 ring-warning ring-offset-1 ring-offset-background"
+                            ? "ring-2 ring-amber-500 ring-offset-1"
                             : dependentRelated
-                              ? "ring-2 ring-info ring-offset-1 ring-offset-background"
+                              ? "ring-2 ring-sky-500 ring-offset-1"
                               : ""
                       }`}
                     >
@@ -280,7 +282,7 @@ export default function CurriculumGraph({
                         </span>
                       )}
                       {takeableNodeIds?.has(node.id) && (
-                        <span className="absolute -right-1 -top-2 rounded-full bg-primary px-2 py-1 text-xs font-semibold text-on-primary shadow-sm">
+                        <span className="absolute -right-1 -top-2 rounded-full bg-blue-700 px-2 py-1 text-xs font-semibold text-white shadow-sm">
                           {t("curriculum.available")}
                         </span>
                       )}

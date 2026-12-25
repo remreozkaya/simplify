@@ -12,7 +12,7 @@ import { responseJson } from "@/lib/http/responseJson";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import CurriculumGraph, { courseStatusStyle } from "@/components/curriculum/CurriculumGraph";
+import CurriculumGraph from "@/components/curriculum/CurriculumGraph";
 import ProgramTabs, {
   programPanelId,
   programTabId,
@@ -95,7 +95,11 @@ import {
   offeringDisplayName,
 } from "@/lib/i18n";
 
-
+const STATUS_CLASS: Record<CourseDerivedStatus, string> = {
+  "not-taken": "border-slate-500 bg-slate-200 text-black",
+  passed: "border-emerald-600 bg-emerald-200 text-emerald-950",
+  failed: "border-red-600 bg-red-200 text-red-950",
+};
 function optionsText(values: number[], suffix: string) {
   return values.length ? `${values.map(formatCredits).join(" / ")} ${suffix}` : "—";
 }
@@ -860,7 +864,7 @@ export default function CurriculumExplorer() {
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">
+              <p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-700 dark:text-blue-300">
                 {t("curriculum.yourPrograms")}
               </p>
             </div>
@@ -883,20 +887,20 @@ export default function CurriculumExplorer() {
         <a href="/profile" className="inline-block text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300">{t("curriculum.manageProfile")}</a>
       ) : null}
       {!enrolledPrograms.length ? (
-        <section className="ui-panel p-4 sm:p-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="mb-4">
-            <p className="text-xs font-semibold uppercase tracking-[.18em] text-primary">
+            <p className="text-xs font-semibold uppercase tracking-[.18em] text-blue-700 dark:text-blue-300">
               {t("curriculum.chooseProgram")}
             </p>
           </div>
-          <div className="grid items-end gap-4 lg:grid-cols-3">
-            <label className="min-w-0 text-sm font-semibold text-foreground">
+          <div className="grid gap-4 lg:grid-cols-3">
+            <label className="text-sm font-semibold text-slate-700">
               {t("common.faculty")}
               <select
                 value={faculty}
                 onChange={(event) => changeFaculty(event.target.value)}
                 disabled={!faculties.length}
-                className="ui-field mt-2 font-normal"
+                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 font-normal text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               >
                 {faculties.map((option) => (
                   <option key={option} value={option}>
@@ -905,13 +909,13 @@ export default function CurriculumExplorer() {
                 ))}
               </select>
             </label>
-            <label className="min-w-0 text-sm font-semibold text-foreground">
+            <label className="text-sm font-semibold text-slate-700">
               {t("curriculum.major")}
               <select
                 value={major}
                 onChange={(event) => changeMajor(event.target.value)}
                 disabled={!majors.length}
-                className="ui-field mt-2 font-normal"
+                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 font-normal text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               >
                 {majors.map((option) => (
                   <option key={option} value={option}>
@@ -920,13 +924,13 @@ export default function CurriculumExplorer() {
                 ))}
               </select>
             </label>
-            <label className="min-w-0 text-sm font-semibold text-foreground">
+            <label className="text-sm font-semibold text-slate-700">
               {t("curriculum.degreeProgram")}
               <select
                 value={programCode}
                 onChange={(event) => changeProgram(event.target.value)}
                 disabled={!degreePrograms.length}
-                className="ui-field mt-2 font-normal"
+                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 font-normal text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               >
                 {degreePrograms.map((program) => (
                   <option key={program.id} value={program.code}>
@@ -937,13 +941,13 @@ export default function CurriculumExplorer() {
             </label>
           </div>
           <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-            <label className="min-w-0 text-sm font-semibold text-foreground">
+            <label className="text-sm font-semibold text-slate-700">
               {t("curriculum.curriculumVersion")}
               <select
                 value={planId ?? ""}
                 onChange={(event) => changePlan(Number(event.target.value))}
                 disabled={!plans.length}
-                className="ui-field mt-2 font-normal"
+                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 font-normal text-slate-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
               >
                 {!planId ? <option value="">{t("academicPrograms.selectPlan")}</option> : null}
                 {plans.map((plan) => (
@@ -964,7 +968,7 @@ export default function CurriculumExplorer() {
                 type="button"
                 onClick={saveCurriculum}
                 disabled={!curriculum || !progress}
-                className="ui-action min-w-36"
+                className="min-w-36 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {t(
                   saveConfirmed
@@ -1005,7 +1009,7 @@ export default function CurriculumExplorer() {
             : {})}
         >
           <CurriculumWarnings warnings={curriculum.warnings} hidePrerequisiteWarnings />
-          <section className="ui-panel grid items-center gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <section className="grid gap-4 border-b border-slate-200 pb-5 text-slate-900 lg:grid-cols-[1fr_auto]">
             <div>
               <p className="text-sm font-medium text-slate-500">
                 {currentEnrollment
@@ -1018,7 +1022,7 @@ export default function CurriculumExplorer() {
                     )
                   : curriculum.programCode}
               </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+              <h2 className="mt-2 text-2xl font-semibold">
                 {localizedAcademicName({ name: curriculum.title, nameTr: currentEnrollment?.programNameTr, nameEn: currentEnrollment?.programNameEn }, language)}
               </h2>
               <p className="mt-1 max-w-3xl text-sm text-slate-600">
@@ -1061,21 +1065,16 @@ export default function CurriculumExplorer() {
                   })}
                 </p>
               ) : null}
-              {auditTotals && (
-                <div className="mt-3 h-2 max-w-xl overflow-hidden rounded-full bg-subtle" aria-hidden="true">
-                  <div className="h-full rounded-full bg-primary" style={{ width: `${completionPercentage}%` }} />
-                </div>
-              )}
               {auditTotals ? <MinimumEnglishCredit credit={auditTotals.requiredEnglishCredit} /> : null}
               {auditTotals && [auditTotals.earnedCredit, auditTotals.requiredCredit, auditTotals.earnedEnglishCredit, auditTotals.requiredEnglishCredit].some((credit) => credit === null) ? (
-                <p role="status" className="mt-2 text-sm text-warning">{t("curriculum.creditUncertainty")}</p>
+                <p role="status" className="mt-2 text-sm text-amber-700 dark:text-amber-300">{t("curriculum.creditUncertainty")}</p>
               ) : null}
             </div>
             <div className="grid grid-cols-3 gap-2 self-center text-center">
               {(Object.keys(summary) as CourseDerivedStatus[]).map((status) => (
-                <div key={status} className={`rounded-xl border px-1 py-4 [overflow-wrap:anywhere] ${courseStatusStyle[status]}`}>
-                  <div className="text-2xl font-semibold tabular-nums">{summary[status]}</div>
-                  <div className="text-xs font-medium text-foreground">
+                <div key={status} className="px-3 py-2">
+                  <div className="text-xl font-semibold">{summary[status]}</div>
+                  <div className="text-xs font-medium text-slate-500">
                     {statusLabel(status)}
                   </div>
                 </div>
@@ -1083,7 +1082,7 @@ export default function CurriculumExplorer() {
             </div>
           </section>
 
-          <section className="ui-panel p-3 sm:p-4">
+          <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <div className="mb-5 flex flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-[.16em] text-slate-500">
@@ -1097,7 +1096,7 @@ export default function CurriculumExplorer() {
                     (filter) => (
                       <label
                         key={filter}
-                        className="flex cursor-pointer items-center gap-2 py-2 pr-3 min-w-0 text-sm font-semibold text-foreground"
+                        className="flex cursor-pointer items-center gap-2 py-2 pr-3 text-sm font-semibold text-slate-700"
                       >
                         <input
                           type="checkbox"
@@ -1112,7 +1111,7 @@ export default function CurriculumExplorer() {
                         />
                         <span
                           aria-hidden="true"
-                          className="flex size-5 shrink-0 items-center justify-center rounded border-2 border-slate-400 bg-white text-on-primary transition-colors peer-checked:border-blue-600 peer-checked:bg-primary peer-checked:[&>svg]:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:border-slate-400 dark:bg-slate-800 dark:peer-checked:border-blue-600 dark:peer-checked:bg-primary dark:peer-focus-visible:ring-offset-slate-900"
+                          className="flex size-5 shrink-0 items-center justify-center rounded border-2 border-slate-400 bg-white text-white transition-colors peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-checked:[&>svg]:opacity-100 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 dark:border-slate-400 dark:bg-slate-800 dark:peer-checked:border-blue-600 dark:peer-checked:bg-blue-600 dark:peer-focus-visible:ring-offset-slate-900"
                         >
                           <svg viewBox="0 0 16 16" className="size-4 opacity-0" fill="none">
                             <path d="m3 8 3 3 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -1125,7 +1124,7 @@ export default function CurriculumExplorer() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <label className="flex cursor-pointer items-center gap-2 py-2 text-sm font-semibold text-primary">
+                <label className="flex cursor-pointer items-center gap-2 py-2 text-sm font-semibold text-blue-700 dark:text-blue-300">
                   <input
                     type="checkbox"
                     checked={showTakeableCourses}
@@ -1167,16 +1166,16 @@ export default function CurriculumExplorer() {
               </div>
             )}
 
-            <div className={selectedNodeId ? "grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]" : "min-w-0"}>
+            <div className="space-y-4">
               {selectedNodeId && (
-                <div className="col-span-full">
+                <div>
                   <span role="status" className="sr-only">
                     {t("curriculum.courseDetails")}: {selectedCode ?? selectedItem?.title}
                   </span>
                   <a
                     href="#curriculum-course-details"
                     onClick={() => document.getElementById("curriculum-course-details")?.focus()}
-                    className="inline-flex rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 underline focus-visible:outline-2 focus-visible:outline-primary dark:text-blue-300"
+                    className="inline-flex rounded-lg px-3 py-2 text-sm font-semibold text-blue-700 underline focus-visible:outline-2 focus-visible:outline-blue-600 dark:text-blue-300"
                   >
                     {t("curriculum.courseDetails")}
                   </a>
@@ -1204,7 +1203,7 @@ export default function CurriculumExplorer() {
                 <aside
                   id="curriculum-course-details"
                   tabIndex={-1}
-                  className="min-w-0 rounded-2xl bg-background p-4 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-primary"
+                  className="h-fit border-t border-slate-200 pt-5 focus-visible:outline-2 focus-visible:outline-blue-600"
                   aria-label={t("curriculum.courseDetails")}
                 >
                   {selectedItem?.kind === "elective-slot" ? (
@@ -1237,7 +1236,7 @@ export default function CurriculumExplorer() {
                         </div>
                         {selectedStatus && (
                           <span
-                            className={`rounded-full border px-2 py-1 text-xs font-bold ${courseStatusStyle[selectedStatus]}`}
+                            className={`rounded-full border px-2 py-1 text-xs font-bold ${STATUS_CLASS[selectedStatus]}`}
                           >
                             {statusLabel(selectedStatus)}
                           </span>
@@ -1338,7 +1337,7 @@ export default function CurriculumExplorer() {
                               setCourseProgress(selectedCode, "none")
                             }
                             aria-pressed={!progress.courses[selectedCode]}
-                            className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-semibold ${courseStatusStyle["not-taken"]} ${!progress.courses[selectedCode] ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:shadow-sm"}`}
+                            className={`rounded-lg border-2 border-slate-500 bg-slate-200 px-2 py-2 text-xs font-semibold text-black hover:bg-slate-300 ${!progress.courses[selectedCode] ? "ring-2 ring-slate-700 ring-offset-2" : "opacity-65"}`}
                           >
                             {t("curriculum.notTaken")}
                           </button>
@@ -1354,7 +1353,7 @@ export default function CurriculumExplorer() {
                             aria-pressed={
                               progress.courses[selectedCode]?.state === "passed"
                             }
-                            className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-semibold ${courseStatusStyle["passed"]} ${progress.courses[selectedCode]?.state === "passed" ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:shadow-sm"}`}
+                            className={`rounded-lg border-2 border-emerald-600 bg-emerald-200 px-2 py-2 text-xs font-semibold text-emerald-950 hover:bg-emerald-300 ${progress.courses[selectedCode]?.state === "passed" ? "ring-2 ring-emerald-700 ring-offset-2" : "opacity-65"}`}
                           >
                             {t("curriculum.passed")}
                           </button>
@@ -1366,7 +1365,7 @@ export default function CurriculumExplorer() {
                             aria-pressed={
                               progress.courses[selectedCode]?.state === "failed"
                             }
-                            className={`min-h-11 rounded-xl border px-2 py-2 text-xs font-semibold ${courseStatusStyle["failed"]} ${progress.courses[selectedCode]?.state === "failed" ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : "hover:shadow-sm"}`}
+                            className={`rounded-lg border-2 border-red-600 bg-red-200 px-2 py-2 text-xs font-semibold text-red-950 hover:bg-red-300 ${progress.courses[selectedCode]?.state === "failed" ? "ring-2 ring-red-700 ring-offset-2" : "opacity-65"}`}
                           >
                             {t("curriculum.failed")}
                           </button>
@@ -1473,13 +1472,13 @@ export default function CurriculumExplorer() {
               className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-100 pt-4 text-xs text-slate-600"
               aria-label={t("curriculum.legend")}
             >
-              <span className="rounded-full border border-dashed border-control bg-course-lilac px-2 py-1 font-semibold text-foreground">
+              <span className="rounded-full border border-violet-500 bg-violet-100 px-2 py-1 font-bold text-violet-950">
                 {t("curriculum.electiveRequirement")}
               </span>
-              <span className="rounded-full border border-warning bg-surface px-2 py-1 font-semibold text-warning">
+              <span className="rounded-full border border-amber-500 bg-amber-50 px-2 py-1 font-bold text-amber-900">
                 {t("curriculum.selectedPrerequisite")}
               </span>
-              <span className="rounded-full border border-info bg-surface px-2 py-1 font-semibold text-info">
+              <span className="rounded-full border border-sky-500 bg-sky-50 px-2 py-1 font-bold text-sky-900">
                 {t("curriculum.usesCourse")}
               </span>
             </div>
@@ -1623,7 +1622,7 @@ export function ElectiveDetails({
                     {localizedCourseTitle(course, language)}
                   </p>
                   {languageEquivalent && (
-                    <p className="mt-1 text-[10px] font-semibold text-primary">
+                    <p className="mt-1 text-[10px] font-semibold text-blue-700">
                       {t("curriculum.languageEquivalent", {
                         code: actualCode ?? "",
                       })}

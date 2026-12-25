@@ -81,7 +81,7 @@ function ProfileControl() {
         aria-label={t("navigation.profilePreview")}
         aria-controls={open ? "profile-preview" : undefined}
         aria-expanded={open}
-        className="inline-grid size-11 place-items-center rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 dark:hover:text-blue-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+        className="inline-grid size-11 place-items-center rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 transition hover:border-blue-300 hover:text-blue-700 dark:hover:text-blue-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
       >
         {initials ? (
           <span className="text-xs" aria-hidden="true">
@@ -97,7 +97,7 @@ function ProfileControl() {
           id="profile-preview"
           role="region"
           aria-label={t("navigation.profilePreview")}
-          className="absolute -right-12 xl:right-0 max-h-[calc(100dvh-5rem)] overflow-y-auto top-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-2rem)] break-words ui-panel p-4 text-left shadow-xl dark:border-slate-700 dark:bg-slate-900"
+          className="absolute -right-12 xl:right-0 max-h-[calc(100dvh-5rem)] overflow-y-auto top-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-2rem)] break-words rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xl dark:border-slate-700 dark:bg-slate-900"
         >
           {complete ? (
             <>
@@ -112,7 +112,7 @@ function ProfileControl() {
               <div className="mt-3 space-y-2">
                 {enrollments.map((enrollment) => (
                   <div key={enrollment.id} className="text-xs">
-                    <span className="font-semibold text-primary">
+                    <span className="font-semibold text-blue-700 dark:text-blue-300">
                       {enrollmentLabel(enrollment.type)}
                     </span>
                     <span className="block truncate text-slate-600 dark:text-slate-300">
@@ -138,14 +138,14 @@ function ProfileControl() {
           )}
           <Link
             href="/profile"
-            className="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-blue-300"
+            className="mt-4 inline-flex text-sm font-semibold text-blue-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-blue-300"
           >
             {t("navigation.viewProfile")}
           </Link>
           <form action={logoutAction} className="mt-3">
             <button
               type="submit"
-              className="text-sm font-semibold text-red-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:text-red-400"
+              className="text-sm font-semibold text-red-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:text-red-400"
             >
               {t("navigation.logout")}
             </button>
@@ -162,7 +162,7 @@ export default function AppNavigation() {
 
   return (
     <nav
-      className="app-navigation sticky top-0 z-50 border-b border-divider bg-surface/95 backdrop-blur"
+      className="app-navigation sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95"
       aria-label={t("navigation.primary")}
     >
       <a
@@ -174,7 +174,7 @@ export default function AppNavigation() {
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-950 dark:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-950 dark:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
         >
           <BrandMark />
           <span className="max-[360px]:sr-only">Simplify</span>
@@ -187,7 +187,7 @@ export default function AppNavigation() {
                 key={link.href}
                 href={link.href}
                 aria-current={active ? "page" : undefined}
-                className={`shrink-0 inline-flex min-h-11 items-center rounded-lg px-2 py-2 transition ${active ? "bg-selected text-primary" : "hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-slate-800 dark:hover:text-white"}`}
+                className={`shrink-0 inline-flex min-h-11 items-center rounded-lg px-2 py-2 transition ${active ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200" : "hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-slate-800 dark:hover:text-white"}`}
               >
                 {t(link.label)}
               </Link>
@@ -211,7 +211,7 @@ export default function AppNavigation() {
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
             </summary>
             <div className="absolute left-4 right-4 top-[calc(100%+8px)] grid max-h-[calc(100dvh-5rem)] gap-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-2">
-              {planningTools.map(link => <Link key={link.href} href={link.href} aria-current={pathname.startsWith(link.href) ? "page" : undefined} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className={`flex min-h-11 items-center rounded-lg px-3 py-3 text-sm font-medium ${pathname.startsWith(link.href) ? "bg-selected text-primary" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`}>{t(link.label)}</Link>)}
+              {planningTools.map(link => <Link key={link.href} href={link.href} aria-current={pathname.startsWith(link.href) ? "page" : undefined} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className={`flex min-h-11 items-center rounded-lg px-3 py-3 text-sm font-medium ${pathname.startsWith(link.href) ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`}>{t(link.label)}</Link>)}
             </div>
           </details>
         </div>

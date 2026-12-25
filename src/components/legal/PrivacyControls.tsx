@@ -52,21 +52,21 @@ export default function PrivacyControls({ account = false, deletionAvailable = f
     } catch { setMessage('error'); }
     finally { setBusy(false); }
   }
-  return <section id="privacy-controls" className="ui-panel min-w-0 space-y-4 p-5 sm:p-6 [overflow-wrap:anywhere]">
+  return <section id="privacy-controls" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 sm:p-6">
     <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{copy.title}</h2>
     <h3 className="font-semibold">{copy.local}</h3>
     <p className="max-w-3xl text-sm leading-6">{copy.localHelp}</p>
     <div className="flex flex-wrap gap-3"><button type="button" className={button} onClick={exportLocal} disabled={busy}>{copy.exportLocal}</button><button type="button" className={button} onClick={clearLocal} disabled={busy}>{copy.clear}</button></div>
     {account && <>
-      <h3 className="border-t border-divider pt-5 font-semibold">{copy.account}</h3>
+      <h3 className="pt-3 font-semibold">{copy.account}</h3>
       <p className="max-w-3xl text-sm leading-6">{copy.accountHelp}</p>
       <button type="button" className={button} onClick={exportAccount} disabled={busy}>{copy.exportAccount}</button>
       <p className="max-w-3xl text-sm leading-6">{copy.deletionHelp}</p>
       {deletionAvailable ? <form noValidate onSubmit={deleteAccount} className="max-w-lg space-y-3">
         <label className="block text-sm font-semibold" htmlFor="privacy-password">{copy.password}</label>
-        <input id="privacy-password" type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required maxLength={1024} className="ui-field" />
+        <input id="privacy-password" type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required maxLength={1024} className="w-full rounded-xl border border-slate-300 bg-transparent p-3 dark:border-slate-600" />
         <label className="flex items-start gap-3 text-sm leading-6"><input type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} required className="mt-1 size-4" />{copy.confirmation}</label>
-        <button type="submit" disabled={busy || !password || !confirmed} className={`${button} border-red-300 text-error`}>{busy ? copy.busy : copy.delete}</button>
+        <button type="submit" disabled={busy || !password || !confirmed} className={`${button} border-red-300 text-red-700 dark:text-red-300`}>{busy ? copy.busy : copy.delete}</button>
       </form> : <p className="text-sm">{copy.unavailable}</p>}
     </>}
     {message && <p role="status" aria-live="polite" className="text-sm font-semibold">{copy[message]}</p>}

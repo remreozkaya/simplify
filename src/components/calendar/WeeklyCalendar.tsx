@@ -23,7 +23,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { useEffect, useMemo, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 
 import { useProfile } from "@/components/profile/ProfileProvider";
 import { resolveProgramMemberships } from "@/lib/program-restrictions/eligibility";
@@ -101,31 +101,10 @@ type WeeklyCalendarProps = {
   view?: "planner" | "generator";
 };
 
-function subscribeToDayChange(update: () => void) {
-  let timer: number;
-  function refresh() {
-    const now = new Date();
-    const midnight = new Date(now);
-    midnight.setHours(24, 0, 0, 0);
-    window.clearTimeout(timer);
-    timer = window.setTimeout(refresh, midnight.getTime() - now.getTime());
-    update();
-  }
-  refresh();
-  window.addEventListener("focus", refresh);
-  return () => {
-    window.clearTimeout(timer);
-    window.removeEventListener("focus", refresh);
-  };
-}
-
-const localDay = () => days[(new Date().getDay() + 6) % 7];
-
 export default function WeeklyCalendar({
   view = "planner",
 }: WeeklyCalendarProps) {
   const { language, t } = useLanguage();
-  const today = useSyncExternalStore(subscribeToDayChange, localDay, () => null);
   const { profile } = useProfile();
   const programMemberships = useMemo(
     () => resolveProgramMemberships(profile.programEnrollments),
@@ -783,9 +762,9 @@ export default function WeeklyCalendar({
   }
 
   return (
-    <div className="w-full space-y-5">
+    <div className="w-full space-y-4">
       {(storageRecoveryRequired || storageWriteFailed) && (
-        <p role="alert" className="text-sm text-error">
+        <p role="alert" className="text-sm text-red-700">
           {t(storageRecoveryRequired ? "weeklyPlanner.storageRecovery" : "weeklyPlanner.storageError")}
         </p>
       )}
@@ -799,12 +778,12 @@ export default function WeeklyCalendar({
         />
       )}
       {view === "planner" ? (
-        <div className="ui-panel w-full p-4 sm:p-6">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.8fr)_auto_auto_auto] lg:items-end">
+        <div className="w-full rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.8fr)_auto_auto_auto] lg:items-end">
             <div className="min-w-0">
               <label
                 htmlFor="weekly-program"
-                className="mb-1 block text-sm font-semibold text-foreground"
+                className="mb-1 block text-sm font-medium text-gray-600"
               >
                 {t("weeklyPlanner.weeklyProgram")}
               </label>
@@ -831,7 +810,7 @@ export default function WeeklyCalendar({
             <div className="min-w-0">
               <label
                 htmlFor="weekly-program-name"
-                className="mb-1 block text-sm font-semibold text-foreground"
+                className="mb-1 block text-sm font-medium text-gray-600"
               >
                 {t("weeklyPlanner.programName")}
               </label>
@@ -857,7 +836,7 @@ export default function WeeklyCalendar({
               type="button"
               onClick={handleSaveProgramName}
               disabled={!hasLoadedPrograms || !hasUnsavedNameChanges}
-              className="ui-action disabled:bg-gray-100 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-400"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500 dark:disabled:bg-gray-800 dark:disabled:text-gray-400"
             >
               {t("weeklyPlanner.save")}
             </button>
@@ -866,7 +845,7 @@ export default function WeeklyCalendar({
               type="button"
               onClick={handleDeleteProgram}
               disabled={!hasLoadedPrograms}
-              className="min-h-11 rounded-xl border border-error/30 px-4 py-2 text-sm font-semibold text-error hover:bg-error/5 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-200 dark:hover:bg-red-900 transition-colors duration-200 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {t("weeklyPlanner.deleteProgram")}
             </button>
@@ -874,7 +853,7 @@ export default function WeeklyCalendar({
 
           {bookmarklet.error && (
             <div
-              className="mb-3 text-sm text-error"
+              className="mb-3 text-sm text-red-700"
               role="alert"
               aria-live="polite"
             >
@@ -885,23 +864,22 @@ export default function WeeklyCalendar({
           {hasUnsavedNameChanges ? (
             <p
               role="status"
-              className="mb-4 text-sm text-warning"
+              className="mb-4 text-sm text-amber-700 dark:text-amber-300"
             >
               {t("weeklyPlanner.unsavedName")}
             </p>
           ) : null}
 
-          <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-divider pt-5">
-            <h2 className="ui-heading mr-auto">{t("workspace.courses")}</h2>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             <button
               type="button"
               onClick={handleAddSelectionRow}
               disabled={!selectedProgram}
-              className="ui-action"
+              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors duration-200 hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-300"
             >
               {t("weeklyPlanner.addCourse")}
             </button>
-            <span className="rounded-lg bg-course-sage px-3 py-1.5 text-sm font-semibold tabular-nums" role="status" aria-live="polite">
+            <span className="text-sm text-gray-600" role="status" aria-live="polite">
               {localCreditTotal === null
                 ? t("weeklyPlanner.localCreditsUnavailable")
                 : t("weeklyPlanner.localCredits", {
@@ -914,8 +892,8 @@ export default function WeeklyCalendar({
             <div
               className={`mt-3 flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
                 courseCatalogError
-                  ? "border-error/30 bg-error/5 text-error"
-                  : "border-primary/35 bg-selected text-primary"
+                  ? "border-red-200 bg-red-50 text-red-700"
+                  : "border-blue-200 bg-blue-50 text-blue-700"
               }`}
               role={courseCatalogError ? "alert" : "status"}
             >
@@ -941,7 +919,7 @@ export default function WeeklyCalendar({
 
           {hasScheduleConflicts && dismissedConflictKey !== scheduleConflictKey && (
             <div
-              className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-warning/30 bg-warning/5 px-3 py-2 text-sm text-warning"
+              className="mt-3 flex items-start justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800"
               role="status"
             >
               <span>{t("weeklyPlanner.conflict")}</span>
@@ -949,7 +927,7 @@ export default function WeeklyCalendar({
                 type="button"
                 aria-label={t("weeklyPlanner.dismissConflict")}
                 onClick={() => setDismissedConflictKey(scheduleConflictKey)}
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-warning hover:bg-warning/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-amber-700 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
               >
                 <svg viewBox="0 0 20 20" aria-hidden="true" className="h-3.5 w-3.5">
                   <path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
@@ -961,7 +939,7 @@ export default function WeeklyCalendar({
           {courseSelections.length > 0 && (
             <div className="relative mt-4 overflow-x-auto">
               <div className="min-w-0 space-y-2 sm:min-w-[640px]">
-                <div className={`${courseRowGridClassName} hidden border border-transparent rounded-xl bg-subtle text-sm font-semibold text-muted sm:grid`}>
+                <div className={`${courseRowGridClassName} hidden border border-transparent text-sm font-medium text-slate-700 sm:grid`}>
                   <span aria-hidden="true" />
                   <span>{t("courses.prefix")}</span>
                   <span>{t("courses.desired")}</span>
@@ -1045,20 +1023,18 @@ export default function WeeklyCalendar({
         />
       )}
 
-      <h2 className="ui-heading pt-2">{t("workspace.weekly")}</h2>
       <div
-        className="ui-panel w-full overflow-x-auto overflow-y-hidden"
+        className="w-full overflow-x-auto overflow-y-hidden rounded-xl border border-gray-200 bg-white"
         tabIndex={0}
         role="region"
         aria-label={t("weeklyPlanner.weeklyProgram")}
       >
         <div className="min-w-[840px]">
-          <div className="ml-12 grid grid-cols-7 border-b border-divider">
+          <div className="ml-12 grid grid-cols-7 border-b border-gray-200">
             {days.map((day) => (
               <div
                 key={day}
-                aria-current={today === day ? "date" : undefined}
-                className={`border-r border-divider p-3 text-center text-sm font-semibold last:border-r-0 ${today === day ? "bg-copper/10 text-copper underline underline-offset-4" : "bg-subtle"}`}
+                className="border-r border-gray-200 bg-transparent p-3 text-center text-sm font-semibold text-gray-700 last:border-r-0"
               >
                 {localizedWeekday(language, day)}
               </div>
@@ -1066,7 +1042,7 @@ export default function WeeklyCalendar({
           </div>
 
           <div
-            className="relative ml-12 tabular-nums"
+            className="relative ml-12"
             style={{
               height: calendarHeight,
             }}
@@ -1074,7 +1050,7 @@ export default function WeeklyCalendar({
             {timeLabels.map((time) => (
               <div
                 key={time}
-                className={`absolute left-0 w-full border-t ${time.endsWith(":00") ? "border-divider" : "border-dashed border-divider/70"}`}
+                className="absolute left-0 w-full border-t border-gray-200"
                 style={{
                   top: getTimeTop(time, calendarRange.startMinutes),
                 }}
@@ -1097,7 +1073,7 @@ export default function WeeklyCalendar({
               {days.map((day) => (
                 <div
                   key={day}
-                  className="border-r border-divider last:border-r-0"
+                  className="border-r border-gray-200 last:border-r-0"
                 />
               ))}
             </div>
@@ -1135,7 +1111,7 @@ export default function WeeklyCalendar({
                     type="button"
                     onClick={() => setDetailsCourseId(course.id)}
                     aria-haspopup="dialog"
-                    className={`h-full w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-primary rounded-lg border p-2 text-xs shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-out hover:scale-[1.02] hover:shadow-md ${colorStyle.block}`}
+                    className={`h-full w-full cursor-pointer overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-blue-500 rounded-lg border p-2 text-xs shadow-sm transition-[transform,background-color,box-shadow] duration-200 ease-out hover:scale-[1.02] hover:shadow-md ${colorStyle.block}`}
                   >
                     <span className={`block font-semibold ${colorStyle.heading}`}>
                       {course.code}
@@ -1171,7 +1147,7 @@ export default function WeeklyCalendar({
         <div className="flex flex-wrap items-center justify-end gap-3">
           {jpegExportStatus && (
             <span
-              className={`min-w-0 break-words text-sm ${jpegExportStatus.isError ? "text-error" : "text-success"}`}
+              className={`min-w-0 break-words text-sm ${jpegExportStatus.isError ? "text-red-700" : "text-green-700"}`}
               role={jpegExportStatus.isError ? "alert" : "status"}
               aria-live="polite"
             >
@@ -1182,7 +1158,7 @@ export default function WeeklyCalendar({
             type="button"
             onClick={handleExportJpeg}
             disabled={!selectedProgram}
-            className="ui-secondary"
+            className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm transition-colors duration-200 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("weeklyPlanner.exportJpeg")}
           </button>

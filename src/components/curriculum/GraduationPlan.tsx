@@ -10,8 +10,8 @@ import CurriculumWarnings from "./CurriculumWarnings";
 import ProgramTabs, { programPanelId, programTabId } from "./ProgramTabs";
 import { useProgramAudits, type ProgramAudit } from "./useProgramAudits";
 
-const panel = "overflow-hidden ui-panel";
-const field = "ui-field mt-1 block text-base";
+const panel = "overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900";
+const field = "mt-1 block min-h-11 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 text-base text-white";
 
 function ProgramLabels({ indexes, labels }: { indexes: number[]; labels: string[] }) {
   if (labels.length < 2) return null;
@@ -19,8 +19,8 @@ function ProgramLabels({ indexes, labels }: { indexes: number[]; labels: string[
     <span className="inline-flex flex-wrap gap-1">
       {indexes.map(index => (
         <span key={index} className={`rounded-md px-2 py-0.5 text-xs font-medium ${index === 0
-          ? "bg-selected text-primary"
-          : "bg-course-indigo text-foreground"}`}>
+          ? "bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-200"
+          : "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200"}`}>
           {labels[index]}
         </span>
       ))}
@@ -31,20 +31,20 @@ function ProgramLabels({ indexes, labels }: { indexes: number[]; labels: string[
 function Requirements({ entries, labels }: { entries: PlanEntry[]; labels: string[] }) {
   const { language, t } = useLanguage();
   return (
-    <ul className="divide-y divide-divider">
+    <ul className="divide-y divide-slate-100 dark:divide-slate-800">
       {entries.map(({ key, programIndexes, item, credit, failed, failedCode }) => (
         <li key={key} className="flex items-center justify-between gap-4 px-5 py-3 text-sm">
           <div>
             <div className="flex flex-wrap items-center gap-2 font-semibold">
               {item.kind === "course" ? item.code : failedCode ?? t("common.elective")}
               <ProgramLabels indexes={programIndexes} labels={labels} />
-              {failed && <span className="rounded-md bg-warning/10 px-2 py-0.5 text-xs text-warning">{t("graduationPlan.retake")}</span>}
+              {failed && <span className="rounded-md bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{t("graduationPlan.retake")}</span>}
             </div>
             <div className="mt-1 text-slate-600 dark:text-slate-300">
               {item.kind === "course" ? localizedCourseTitle(item, language) : localizedElectiveTitle(item, language)}
             </div>
           </div>
-          <span className="shrink-0 rounded-lg bg-subtle px-2 py-1 font-semibold tabular-nums">{formatCredits(credit)}<span className="sr-only"> {t("common.credit")}</span></span>
+          <span className="font-medium tabular-nums">{formatCredits(credit)}<span className="sr-only"> {t("common.credit")}</span></span>
         </li>
       ))}
     </ul>
@@ -84,10 +84,10 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
 
   return (
     <div className="space-y-5 text-slate-950 dark:text-white">
-      <section className="ui-panel grid items-center gap-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-[minmax(0,1fr)_14rem_auto]">
-        <div className="min-w-0 [overflow-wrap:anywhere] sm:col-span-full lg:col-span-1">
+      <section className="flex flex-wrap items-center gap-5 rounded-2xl bg-slate-950 p-5 text-white dark:border dark:border-slate-800 sm:p-6">
+        <div className="mr-auto">
           <h2 className="text-xl font-semibold">{majors.map(source => source.program ? localizedAcademicName(source.program, language) : source.curriculum.title).join(" + ")}</h2>
-          <p aria-live="polite" className="mt-2 font-semibold text-primary tabular-nums">
+          <p aria-live="polite" className="mt-2 font-medium text-cyan-300">
             {t("graduationPlan.remaining", { count: plan.count })}
             {valid && plan.terms.length > 0 && !plan.remaining.length && <> · {t("graduationPlan.finish")} {label(current + plan.terms.length - 1)}</>}
           </p>
@@ -100,7 +100,7 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
                 if (value === "" || isCreditLimit(valueAsNumber)) setLimit(value);
               }} />
           </label>
-          <button type="button" className="ui-secondary self-end" onClick={() => setLimit(String(average))}>
+          <button type="button" className="min-h-11 text-sm underline underline-offset-4" onClick={() => setLimit(String(average))}>
             {t("graduationPlan.average")} {average}
           </button>
         </>}
@@ -118,23 +118,18 @@ export function PlanView({ audit, additional = noAdditionalPrograms }: { audit: 
       <div className="grid items-start gap-5 lg:grid-cols-2">
         {timeline.map(({ term, planTerm }) => (
           <section className={`${panel} ${term % 2 ? "lg:col-start-1" : "lg:col-start-2"}`} key={term}>
-            <header className={`flex flex-wrap items-center justify-between gap-2 px-5 py-4 ${term % 2 ? "bg-course-peach" : "bg-course-sage"}`}>
+            <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-5 py-4 dark:border-slate-700">
               <h3 className="flex items-center gap-3 text-lg font-semibold">
-                <span aria-hidden className={`size-3 rounded-full ${term % 2 ? "bg-copper" : "bg-primary"}`} />
+                <span aria-hidden className={`size-3 rounded-full ${term % 2 ? "bg-orange-400" : "bg-teal-500"}`} />
                 {label(term)}
               </h3>
               {term === current && (
-                <span className="rounded-lg bg-surface px-3 py-1 text-xs font-semibold text-copper">{t("semesters.current")}</span>
+                <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800 dark:bg-blue-950 dark:text-blue-200">{t("semesters.current")}</span>
               )}
               {planTerm && (
                 <span className="text-sm font-semibold tabular-nums">{formatCredits(planTerm.credits)} / {Number(limit)} {t("common.credit")}</span>
               )}
             </header>
-            {planTerm && (
-              <div aria-hidden="true" className="h-1.5 bg-subtle">
-                <div className="h-full bg-primary" style={{ width: `${Math.min(100, 100 * planTerm.credits / Number(limit))}%` }} />
-              </div>
-            )}
             {planTerm ? (
               planTerm.entries.length ? <Requirements labels={labels} entries={planTerm.entries} /> : <p className="p-5 text-sm">{t("graduationPlan.empty")}</p>
             ) : <div aria-hidden="true" className="h-14" />}

@@ -1,14 +1,14 @@
 "use client";
 
 import WeeklyCalendar from "@/components/calendar/WeeklyCalendar";
-import WorkspaceShell from "@/components/planning/WorkspaceShell";
+import PageShell from "@/components/PageShell";
 import { useLanguage } from "@/lib/i18n/client";
 
 export default function GeneratorPage() {
   const { t } = useLanguage();
   return (
-    <WorkspaceShell route="/generator" title={t("navigation.scheduleGenerator")}>
+    <PageShell title={t("navigation.scheduleGenerator")}>
       <WeeklyCalendar view="generator" />
-    </WorkspaceShell>
+    </PageShell>
   );
 }

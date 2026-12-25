@@ -32,7 +32,7 @@ export default function ForgotPasswordForm() {
       <p className="text-center text-sm">
         <Link
           href="/login"
-          className="font-semibold text-primary hover:underline"
+          className="font-semibold text-blue-700 hover:underline dark:text-blue-300"
         >
           {t("authentication.backLogin")}
         </Link>

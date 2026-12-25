@@ -23,8 +23,8 @@ import { useLanguage } from "@/lib/i18n/client";
 import type { ItuCurriculum, ItuElectiveCourse } from "@/lib/itu/curriculum/types";
 import { normalizeCourseCode } from "@/lib/itu/courseCode.mjs";
 
-const panel = "ui-panel";
-const input = "ui-field";
+const panel = "rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900";
+const input = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-600 dark:bg-slate-950 dark:text-white";
 const cell = "px-4 py-3 text-left";
 
 function subscribe(callback: () => void) {
@@ -169,18 +169,18 @@ export default function MySemesters() {
   const gpaChange = displayedGpaChange(overallGpa, projectedGpa);
 
   return (
-    <div className="space-y-6 text-foreground">
+    <div className="space-y-8 text-slate-950 dark:text-slate-100">
       <details open className={panel}>
-        <summary className="cursor-pointer rounded-2xl p-4 marker:text-copper sm:p-6">
-          <span className="ml-2 text-lg font-semibold text-copper">{t("semesters.current")}</span>
-          <span className="mt-4 grid items-stretch gap-3 lg:grid-cols-[1fr_2fr]">
-            <span className="flex items-center rounded-xl bg-course-rose p-4 text-lg font-semibold tabular-nums">{summary(current.length, current.some(course => course.credit === null) ? null : current.reduce((total, course) => total + (course.credit ?? 0), 0))}</span>
-            <span className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" aria-live="polite">
-              <span className="flex flex-col justify-center gap-1 rounded-xl bg-background p-4">
+        <summary className="cursor-pointer rounded-2xl p-4 focus-visible:outline-2 focus-visible:outline-blue-600 sm:p-5">
+          <span className="ml-2 text-lg font-semibold">{t("semesters.current")}</span>
+          <span className="mt-2 flex flex-wrap items-center justify-between gap-4">
+            <span className="text-sm text-slate-600 dark:text-slate-300">{summary(current.length, current.some(course => course.credit === null) ? null : current.reduce((total, course) => total + (course.credit ?? 0), 0))}</span>
+            <span className="flex flex-wrap items-center gap-x-6 gap-y-3" aria-live="polite">
+              <span className="flex flex-col gap-1">
                 <span className="text-xs text-slate-500 dark:text-slate-400">{t("semesters.projectedGpa")}</span>
-                <strong className="text-2xl leading-7 font-semibold tracking-tight tabular-nums text-primary">{gpa(currentSemesterGpa(current))}</strong>
+                <strong className="text-2xl leading-7 font-semibold tracking-tight tabular-nums text-blue-700 dark:text-blue-300">{gpa(currentSemesterGpa(current))}</strong>
               </span>
-              <span className="flex flex-col justify-center gap-1.5 rounded-xl bg-selected p-4">
+              <span className="flex flex-col gap-1.5 border-l border-slate-200 pl-4 dark:border-slate-700">
                 <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{t("semesters.overallGpa")}</span>
                 <span className="flex flex-wrap items-center gap-4">
                   <span>
@@ -190,7 +190,7 @@ export default function MySemesters() {
                   <span aria-hidden="true" className="text-xl text-slate-400 dark:text-slate-500">→</span>
                   <span>
                     <span className="block text-xs text-slate-500 dark:text-slate-400"><span className="sr-only">{t("semesters.projectedOverallGpa")}</span><span aria-hidden="true">{t("semesters.projected")}</span></span>
-                    <span className="mt-1 block text-2xl leading-7 font-semibold tracking-tight tabular-nums text-primary">{gpa(projectedGpa)}</span>
+                    <span className="mt-1 block text-2xl leading-7 font-semibold tracking-tight tabular-nums text-blue-700 dark:text-blue-300">{gpa(projectedGpa)}</span>
                   </span>
                   {gpaChange !== null ? <span className={`rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${gpaChange > 0 ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300" : gpaChange < 0 ? "bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>
                     <span className="sr-only">{t("semesters.gpaChange")}: </span>{gpaChange > 0 ? "+" : gpaChange < 0 ? "−" : ""}{gpa(Math.abs(gpaChange))}
@@ -201,13 +201,13 @@ export default function MySemesters() {
           </span>
         </summary>
         <div className="border-t border-slate-200 p-3 dark:border-slate-800 sm:p-4">
-          {loaded.failed ? <p role="alert" className="mb-4 text-sm text-error">{t("semesters.loadError")} <button type="button" className="underline" onClick={() => setRetry(value => value + 1)}>{t("semesters.retry")}</button></p> : null}
+          {loaded.failed ? <p role="alert" className="mb-4 text-sm text-red-700 dark:text-red-300">{t("semesters.loadError")} <button type="button" className="underline" onClick={() => setRetry(value => value + 1)}>{t("semesters.retry")}</button></p> : null}
           {missingCredits ? <p role="status" className="mb-4 text-sm text-slate-600 dark:text-slate-300">{t(creditLookup.key !== creditKey ? "semesters.loadingCredits" : "semesters.unavailableCredits")}{creditLookup.failed ? <> <button type="button" className="underline" onClick={() => setRetry(value => value + 1)}>{t("semesters.retry")}</button></> : null}</p> : null}
-          {storageError ? <p role="alert" className="mb-4 text-sm text-error">{t("semesters.storageError")}</p> : null}
+          {storageError ? <p role="alert" className="mb-4 text-sm text-red-700 dark:text-red-300">{t("semesters.storageError")}</p> : null}
           {current.length ? <div role="region" aria-label={t("semesters.current")} tabIndex={0} className="mb-4 overflow-x-auto">
             <table className="w-full min-w-[680px] text-sm [&_th]:py-2 [&_td]:py-2 [&_select]:py-1.5 [&_button]:py-1.5">
               <caption className="sr-only">{t("semesters.current")}</caption>
-              <thead className="bg-subtle text-xs text-muted"><tr>{headers.map(header => <th scope="col" key={header} className={cell}>{t(header)}</th>)}<th scope="col" className={cell}><span className="sr-only">{t("common.remove")}</span></th></tr></thead>
+              <thead className="bg-slate-50 text-xs text-slate-600 dark:bg-slate-950 dark:text-slate-300"><tr>{headers.map(header => <th scope="col" key={header} className={cell}>{t(header)}</th>)}<th scope="col" className={cell}><span className="sr-only">{t("common.remove")}</span></th></tr></thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                 {current.map((course, row) => {
                   const candidate = candidates.get(course.courseCode);
@@ -219,38 +219,38 @@ export default function MySemesters() {
                       <option value="">{t("semesters.selectGrade")}</option>
                       {GRADES.map(grade => <option key={grade} value={grade}>{grade}</option>)}
                     </select></td>
-                    <td className={cell}><button type="button" className="rounded-lg px-3 py-2 text-error hover:bg-error/10 focus-visible:outline-2 focus-visible:outline-red-600 dark:text-red-300 dark:hover:bg-red-950" aria-label={t("semesters.removeCourse", { code: course.courseCode })} onClick={() => save(current.filter((_, index) => index !== row))}>{t("common.remove")}</button></td>
+                    <td className={cell}><button type="button" className="rounded-lg px-3 py-2 text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-600 dark:text-red-300 dark:hover:bg-red-950" aria-label={t("semesters.removeCourse", { code: course.courseCode })} onClick={() => save(current.filter((_, index) => index !== row))}>{t("common.remove")}</button></td>
                   </tr>;
                 })}
               </tbody>
             </table>
-          </div> : <p className="mb-4 rounded-xl bg-background p-6 text-center text-sm text-muted">{t("semesters.emptyCurrent")}</p>}
+          </div> : <p className="mb-5 text-sm text-slate-500 dark:text-slate-400">{t("semesters.emptyCurrent")}</p>}
           <div className="flex flex-wrap items-center gap-3">
-            <button ref={addButton} type="button" aria-expanded={pickerOpen} aria-controls="semester-course-picker" onClick={() => pickerOpen ? closePicker() : setPickerOpen(true)} className="ui-action">{t("semesters.addCourseButton")}</button>
+            <button ref={addButton} type="button" aria-expanded={pickerOpen} aria-controls="semester-course-picker" onClick={() => pickerOpen ? closePicker() : setPickerOpen(true)} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">{t("semesters.addCourseButton")}</button>
             {weeklyPrograms.length > 1 ? <select className={`${input} sm:max-w-xs`} aria-label={t("semesters.weeklyPlan")} value={weeklyProgram?.id ?? ""} onChange={event => setWeeklyProgramId(event.target.value)}>
               {weeklyPrograms.map(program => <option key={program.id} value={program.id}>{program.name}</option>)}
             </select> : null}
-            <button type="button" disabled={!weeklyProgram || loading || !(weeklyProgram.courseBlocks.length || weeklyProgram.courseSelections.some(selection => selection.sectionId))} onClick={importWeeklyCourses} className="ui-secondary">{t("semesters.importWeekly")}</button>
+            <button type="button" disabled={!weeklyProgram || loading || !(weeklyProgram.courseBlocks.length || weeklyProgram.courseSelections.some(selection => selection.sectionId))} onClick={importWeeklyCourses} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50">{t("semesters.importWeekly")}</button>
             {!weeklyPrograms.length ? <Link href="/weekly-planner" className="text-sm font-semibold text-blue-700 underline dark:text-blue-300">{t("navigation.weeklyPlanner")}</Link> : null}
           </div>
-          {pickerOpen ? <section id="semester-course-picker" aria-label={t("semesters.addCourseButton")} className="mt-4 rounded-xl bg-background p-4" onKeyDown={event => { if (event.key === "Escape") closePicker(); }}>
+          {pickerOpen ? <section id="semester-course-picker" aria-label={t("semesters.addCourseButton")} className="mt-4 rounded-xl border border-slate-200 p-4 dark:border-slate-700" onKeyDown={event => { if (event.key === "Escape") closePicker(); }}>
             <div className="mb-3 flex items-center gap-3">
               <input autoFocus type="search" className={input} aria-label={t("semesters.searchCourses")} placeholder={t("semesters.searchCourses")} value={search} onChange={event => setSearch(event.target.value)} />
               <button type="button" onClick={closePicker} className="rounded-lg px-3 py-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">{t("semesters.closePicker")}</button>
             </div>
             {!enrollments.length ? <Link href="/profile" className="text-sm font-semibold text-blue-700 underline dark:text-blue-300">{t("navigation.viewProfile")}</Link> : loading ? <p role="status" className="text-sm">{t("semesters.loading")}</p> : <ul className="max-h-72 overflow-y-auto divide-y divide-slate-200 dark:divide-slate-800">
-              {matches.map(course => <li key={course.code}><button type="button" className="w-full rounded-lg px-3 py-3 text-left text-sm hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-primary dark:hover:bg-slate-800" onClick={() => selectCourse(course.code)}><strong className="mr-3">{course.code}</strong>{localizedCourseTitle(course, language)}</button></li>)}
+              {matches.map(course => <li key={course.code}><button type="button" className="w-full rounded-lg px-3 py-3 text-left text-sm hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:bg-slate-800" onClick={() => selectCourse(course.code)}><strong className="mr-3">{course.code}</strong>{localizedCourseTitle(course, language)}</button></li>)}
               {!matches.length ? <li className="p-3 text-sm text-slate-500 dark:text-slate-400">{t("semesters.noAvailable")}</li> : null}
             </ul>}
           </section> : null}
         </div>
       </details>
 
-      <section aria-labelledby="previous-semesters" className="grid items-start gap-4 xl:grid-cols-2">
-        <h2 id="previous-semesters" className="ui-heading col-span-full">{t("semesters.previous")}</h2>
-        {!semesters.length ? <p className={`${panel} col-span-full p-6 text-sm text-slate-600 dark:text-slate-300`}>{t("semesters.emptyHistory")} <Link href="/graduation-calculator" className="font-semibold text-blue-700 underline dark:text-blue-300">{t("navigation.graduationCalculator")}</Link></p> : semesters.map(semester => (
-          <details key={semester.term} className="ui-panel min-w-0 open:col-span-full">
-            <summary className="cursor-pointer rounded-2xl p-5 marker:text-primary hover:bg-subtle sm:p-6">
+      <section aria-labelledby="previous-semesters" className="space-y-4">
+        <h2 id="previous-semesters" className="text-xl font-semibold">{t("semesters.previous")}</h2>
+        {!semesters.length ? <p className={`${panel} p-6 text-sm text-slate-600 dark:text-slate-300`}>{t("semesters.emptyHistory")} <Link href="/graduation-calculator" className="font-semibold text-blue-700 underline dark:text-blue-300">{t("navigation.graduationCalculator")}</Link></p> : semesters.map(semester => (
+          <details key={semester.term} className={panel}>
+            <summary className="cursor-pointer rounded-2xl p-5 focus-visible:outline-2 focus-visible:outline-blue-600 sm:p-6">
               <span className="ml-2 font-semibold">{semesterTermLabel(semester.term, language)}</span>
               <span className="mt-2 flex flex-wrap justify-between gap-3 text-sm text-slate-600 dark:text-slate-300">
                 <span>{summary(semester.courses.length, semester.courses.reduce((total, course) => total + course.transcriptCredit, 0))}</span>
@@ -264,7 +264,7 @@ export default function MySemesters() {
             <div role="region" aria-label={semesterTermLabel(semester.term, language)} tabIndex={0} className="overflow-x-auto border-t border-slate-200 dark:border-slate-800">
               <table className="w-full min-w-[520px] text-sm">
                 <caption className="sr-only">{semesterTermLabel(semester.term, language)}</caption>
-                <thead className="bg-subtle text-xs text-muted"><tr>{headers.map(header => <th scope="col" key={header} className={cell}>{t(header)}</th>)}</tr></thead>
+                <thead className="bg-slate-50 text-xs text-slate-600 dark:bg-slate-950 dark:text-slate-300"><tr>{headers.map(header => <th scope="col" key={header} className={cell}>{t(header)}</th>)}</tr></thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-800">{semester.courses.map((course, index) => <tr key={`${course.courseCode}-${index}`}>
                   <td className={`${cell} whitespace-nowrap font-medium`}>{course.courseCode}</td>
                   <td className={cell}>{course.courseName}</td>
