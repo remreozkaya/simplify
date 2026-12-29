@@ -67,12 +67,14 @@ try {
   await page.locator('input[name="currentPassword"]').fill("fixture-current");
   await page.locator('input[name="newPassword"]').fill("fixture-next");
   await page.locator('input[name="confirmPassword"]').fill("fixture-next");
-  await page.getByRole("button", { name: "Parolayı değiştir", exact: true }).click();
+  await page.getByRole("heading", { name: "Parolayı değiştir", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Yeni parolayı kaydet", exact: true }).click();
   await page.locator("form").filter({ has: page.locator('input[name="currentPassword"]') }).getByRole("status").waitFor();
   assert.equal(await page.locator("form").filter({ has: page.locator('input[name="currentPassword"]') }).getByRole("status").innerText(), "Parola değiştirildi.");
   for (const name of ["currentPassword", "newPassword", "confirmPassword"]) assert.equal(await page.locator(`input[name="${name}"]`).inputValue(), "");
   await page.getByRole("button", { name: "Dili İngilizce olarak değiştir" }).first().click();
   assert.equal(await page.locator("form").filter({ has: page.locator('input[name="currentPassword"]') }).getByRole("status").innerText(), "Password changed.");
+  await page.getByRole("heading", { name: "Change password", exact: true }).waitFor();
   await page.getByRole("button", { name: /^Show / }).first().click();
   for (const name of ["currentPassword", "newPassword", "confirmPassword"]) assert.equal(await page.locator(`input[name="${name}"]`).inputValue(), "");
   assert.equal(await page.locator("#privacy-controls").count(), 0);

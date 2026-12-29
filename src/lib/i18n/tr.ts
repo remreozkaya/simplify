@@ -129,6 +129,7 @@ const tr = {
     confirmPassword: "Yeni parolayı doğrula",
     passwordHint: "En az 8 karakter kullanın.",
     changePassword: "Parolayı değiştir",
+    savePassword: "Yeni parolayı kaydet",
     changingPassword: "Parola değiştiriliyor…",
     facultiesLoadError: "Fakülteler yüklenemedi.",
     programsLoadError: "Programlar yüklenemedi.",

@@ -363,7 +363,7 @@ function PasswordSection({
       />
       <div className="max-w-xs">
         <SubmitButton
-          label={t("profile.changePassword")}
+          label={t("profile.savePassword")}
           pendingLabel={t("profile.changingPassword")}
         />
       </div>
@@ -815,7 +815,7 @@ export default function ProfilePage({
 
         <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
           <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
-            {t("profile.accountSecurity")}
+            {t(canChangePassword ? "profile.changePassword" : "profile.accountSecurity")}
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {t("profile.signedInAs", { email })}
