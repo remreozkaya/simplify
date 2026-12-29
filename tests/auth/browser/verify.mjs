@@ -98,10 +98,15 @@ try {
     assert.equal(await page.locator('nav a[href^="/"]:visible').count(), 1);
     await menu.click();
     await drawer.waitFor();
-    assert.equal(await drawer.locator("li a").count(), 6);
+    const links = drawer.locator("li a");
+    assert.deepEqual(await links.evaluateAll(items => items.map(item => item.getAttribute("href"))), [
+      "/curriculum", "/semesters", "/semester-planner", "/generator",
+      "/weekly-planner", "/graduation-calculator", "/graduation-plan",
+    ]);
     await drawer.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
     assert.equal((await drawer.boundingBox()).x, 0);
     assert.ok(await drawer.evaluate(element => element.scrollWidth <= element.clientWidth));
+    assert.ok(await drawer.evaluate(element => element.scrollHeight <= element.clientHeight));
     await page.screenshot({ path: resolve(screenshots, `drawer-${width}.png`) });
     await page.keyboard.press("Escape");
     await drawer.waitFor({ state: "hidden" });
@@ -110,7 +115,7 @@ try {
     await page.keyboard.press("Enter");
     const preview = page.locator("#profile-preview");
     await preview.waitFor();
-    assert.equal(await preview.locator('a[href="/semesters"]').count(), 1);
+    assert.equal(await preview.locator('a[href="/semesters"]').count(), 0);
     assert.equal(await preview.locator('a[href="/settings"]').count(), 1);
     const box = await preview.boundingBox();
     assert.ok(box && box.x >= 0 && box.x + box.width <= width && box.y + box.height <= 480,

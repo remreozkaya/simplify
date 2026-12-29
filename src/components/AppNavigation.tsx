@@ -6,7 +6,7 @@ import BrandMark from "@/components/BrandMark";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { planningTools } from "@/lib/navigation";
+import { drawerTools } from "@/lib/navigation";
 import { logoutAction } from "@/app/auth/actions";
 import ThemeToggle from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -144,13 +144,6 @@ function ProfileControl() {
             {t("navigation.viewProfile")}
           </Link>
           <Link
-            href="/semesters"
-            onClick={() => setOpen(false)}
-            className="mt-3 block text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300"
-          >
-            {t("navigation.semesters")}
-          </Link>
-          <Link
             href="/settings"
             onClick={() => setOpen(false)}
             className="mt-3 block text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300"
@@ -229,14 +222,14 @@ export default function AppNavigation() {
               </button>
               <h2 id="drawer-title" className="font-semibold">{t("home.tools")}</h2>
             </div>
-            <ul className="space-y-1 p-3">
-              {planningTools.filter(tool => tool.href !== "/semesters").map(tool => (
+            <ul className="space-y-1 p-3 [@media(max-height:510px)]:space-y-0">
+              {drawerTools.map(tool => (
                 <li key={tool.href}>
                   <Link
                     href={tool.href}
                     aria-current={pathname.startsWith(tool.href) ? "page" : undefined}
                     onClick={() => drawer.current?.close()}
-                    className="flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-slate-100 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-700 dark:hover:bg-slate-800 dark:aria-[current=page]:bg-blue-950 dark:aria-[current=page]:text-blue-200"
+                    className="flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 [@media(max-height:510px)]:min-h-12 [@media(max-height:510px)]:py-1 text-sm font-semibold hover:bg-slate-100 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-700 dark:hover:bg-slate-800 dark:aria-[current=page]:bg-blue-950 dark:aria-[current=page]:text-blue-200"
                   >
                     <ToolIllustration href={tool.href} className="w-12 shrink-0" />
                     {t(tool.label)}
