@@ -243,7 +243,7 @@ export default function AppNavigation() {
           href="/"
           className="flex min-h-11 min-w-11 items-center justify-center text-slate-950 dark:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
         >
-          <BrandMark className="h-9 max-[360px]:h-8" />
+          <BrandMark className="h-7 max-[360px]:h-[22px] sm:h-8" />
         </Link>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
