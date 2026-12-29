@@ -18,7 +18,6 @@ export async function resetPasswordAction(_state: AuthActionState, data: FormDat
   const result = resetPasswordSchema.safeParse(Object.fromEntries(data));
   return result.success ? { status: "error", message: "This password reset link is invalid or has expired." } : { status: "error", message: "Check the highlighted fields and try again.", fieldErrors: getFieldErrors(result.error) };
 }
-export async function resendVerificationAction(): Promise<AuthActionState> { return { status: "success", message: "Verification email sent." }; }
 
 export async function changePasswordAction() { return { status: "success" as const, message: "Password changed." }; }
 export async function saveProfileAction() { return { status: "error" as const, message: "Fixture profile action." }; }

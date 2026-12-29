@@ -49,7 +49,7 @@ export function getLoginErrorMessage(kind: AuthErrorKind) {
     case "invalid_credentials":
       return "Invalid email or password.";
     case "unverified":
-      return "Your email address has not been verified.";
+      return "Unable to sign in. Try resetting your password.";
     case "rate_limited":
       return "Too many attempts. Please wait a moment and try again.";
     default:

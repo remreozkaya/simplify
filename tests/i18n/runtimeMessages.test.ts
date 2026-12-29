@@ -77,9 +77,9 @@ describe("runtime message localization", () => {
     expect(
       localizeRuntimeMessage(
         "tr",
-        "This verification link is invalid or has expired.",
+        "Unable to sign in. Try resetting your password.",
       ),
-    ).toBe("Doğrulama bağlantısı geçersiz veya süresi dolmuş.");
+    ).toBe("Giriş yapılamadı. Parolanızı sıfırlamayı deneyin.");
   });
 
   it("preserves course codes and minimum requirements in import warnings", () => {

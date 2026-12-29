@@ -25,11 +25,11 @@ describe("authentication redirects", () => {
     expect(getSafeNextPath("/plans/../profile?q=//test")).toBe("/profile?q=//test");
   });
 
-  it("limits callback targets to verification and password reset", () => {
+  it("limits callback targets to login and password reset", () => {
     expect(getSafeAuthCallbackPath("/reset-password")).toBe(
       "/reset-password",
     );
-    expect(getSafeAuthCallbackPath("/curriculum")).toBe("/verify-email");
+    expect(getSafeAuthCallbackPath("/curriculum")).toBe("/login");
   });
 
   it("redirects an unauthenticated protected route to login", () => {

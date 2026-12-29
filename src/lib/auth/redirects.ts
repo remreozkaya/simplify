@@ -1,5 +1,4 @@
 const DEFAULT_AUTHENTICATED_PATH = "/";
-const AUTH_CALLBACK_PATHS = new Set(["/verify-email", "/reset-password"]);
 
 export function getSafeNextPath(
   value: string | null | undefined,
@@ -19,10 +18,8 @@ export function getSafeNextPath(
 }
 
 export function getSafeAuthCallbackPath(value: string | null | undefined) {
-  const safePath = getSafeNextPath(value, "/verify-email");
-  return AUTH_CALLBACK_PATHS.has(safePath.split(/[?#]/, 1)[0])
-    ? safePath
-    : "/verify-email";
+  const safePath = getSafeNextPath(value, "/login");
+  return safePath.split(/[?#]/, 1)[0] === "/reset-password" ? safePath : "/login";
 }
 
 export type RouteDecision =
@@ -35,7 +32,6 @@ const PUBLIC_PATHS = [
   "/signup",
   "/forgot-password",
   "/reset-password",
-  "/verify-email",
   "/auth/callback",
   "/legal",
 ];

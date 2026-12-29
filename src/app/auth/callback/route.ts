@@ -22,7 +22,7 @@ const EMAIL_OTP_TYPES = new Set<EmailOtpType>([
 function failurePath(nextPath: string) {
   return nextPath.startsWith("/reset-password")
     ? "/reset-password?error=invalid"
-    : "/verify-email?error=invalid";
+    : "/login";
 }
 
 export async function GET(request: NextRequest) {
