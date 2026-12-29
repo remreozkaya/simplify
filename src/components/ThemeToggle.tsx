@@ -28,8 +28,13 @@ function applyTheme(theme: Theme) {
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
-export default function ThemeToggle() {
+export function useTheme() {
   const theme = useSyncExternalStore(subscribeToTheme, getTheme, () => "light");
+  return { theme, setTheme: applyTheme };
+}
+
+export default function ThemeToggle() {
+  const { theme } = useTheme();
   const { t } = useLanguage();
 
   function toggleTheme() {

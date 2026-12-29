@@ -44,7 +44,7 @@ A document is limited to 1 MiB of compact JSON. Invalid/oversized documents fail
 
 Account export includes the profile and all saved academic documents with revisions. Cloud read failure fails the export instead of producing an apparently complete partial download. Pending device edits have their own export.
 
-The device export under Data and privacy (`/profile/data`) includes that account's recovery slots; the public storage-page export covers device preferences and any remaining legacy keys. Device clearing explicitly covers all Simplify recovery slots on that browser and warns about unsaved edits. It does not delete saved cloud data.
+The device export under Settings → Data and privacy (`/settings`) includes that account's recovery slots; the public storage-page export covers device preferences and any remaining legacy keys. Device clearing explicitly covers all Simplify recovery slots on that browser and warns about unsaved edits. It does not delete saved cloud data.
 
 Password-confirmed hard account deletion cascades to the account's academic rows. After success, the app clears that account's recovery slots on the current device. Other accounts' recovery slots are preserved. Other devices and provider backups require their own cleanup/retention procedures. No extra uploads/storage buckets are introduced.
 

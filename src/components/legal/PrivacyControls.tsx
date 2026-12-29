@@ -53,7 +53,7 @@ export default function PrivacyControls({ account = false, deletionAvailable = f
     } catch { setMessage('error'); }
     finally { setBusy(false); }
   }
-  return <section id="privacy-controls" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 sm:p-6">
+  return <section id="privacy-controls" className={`space-y-4 border-slate-200 p-5 text-slate-700 dark:border-slate-800 dark:text-slate-200 sm:p-6 ${account ? 'border-t' : 'rounded-2xl border bg-white shadow-sm dark:bg-slate-900'}`}>
     {!account && <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{copy.title}</h2>}
     <Heading className="font-semibold">{copy.local}</Heading>
     <p className="max-w-3xl text-sm leading-6">{copy.localHelp}</p>
