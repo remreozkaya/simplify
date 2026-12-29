@@ -38,6 +38,7 @@ const en = {
     no: "No",
   },
   navigation: {
+    dataPrivacy: "Data and privacy",
     openMenu: "Open menu",
     closeMenu: "Close menu",
     primary: "Primary navigation",

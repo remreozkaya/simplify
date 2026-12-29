@@ -150,6 +150,13 @@ function ProfileControl() {
           >
             {t("navigation.semesters")}
           </Link>
+          <Link
+            href="/profile/data"
+            onClick={() => setOpen(false)}
+            className="mt-3 block text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300"
+          >
+            {t("navigation.dataPrivacy")}
+          </Link>
           <form action={logoutAction} className="mt-3">
             <button
               type="submit"

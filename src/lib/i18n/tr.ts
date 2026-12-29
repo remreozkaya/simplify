@@ -36,6 +36,7 @@ const tr = {
     no: "Hayır",
   },
   navigation: {
+    dataPrivacy: "Veriler ve gizlilik",
     openMenu: "Menüyü aç",
     closeMenu: "Menüyü kapat",
     primary: "Ana gezinme",

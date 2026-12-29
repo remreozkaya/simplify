@@ -11,6 +11,7 @@ import { deleteAccountAction, exportAccountAction } from '@/app/privacy/actions'
 const button = 'rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 disabled:opacity-50 dark:border-slate-600 dark:hover:bg-slate-800';
 export default function PrivacyControls({ account = false, deletionAvailable = false }: { account?: boolean; deletionAvailable?: boolean }) {
   const { language } = useLanguage();
+  const Heading = account ? 'h2' : 'h3';
   const accountId = useAcademicAccount();
   const router = useRouter();
   const copy = legalCopy[language].controls;
@@ -53,12 +54,12 @@ export default function PrivacyControls({ account = false, deletionAvailable = f
     finally { setBusy(false); }
   }
   return <section id="privacy-controls" className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 sm:p-6">
-    <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{copy.title}</h2>
-    <h3 className="font-semibold">{copy.local}</h3>
+    {!account && <h2 className="text-xl font-semibold text-slate-950 dark:text-white">{copy.title}</h2>}
+    <Heading className="font-semibold">{copy.local}</Heading>
     <p className="max-w-3xl text-sm leading-6">{copy.localHelp}</p>
     <div className="flex flex-wrap gap-3"><button type="button" className={button} onClick={exportLocal} disabled={busy}>{copy.exportLocal}</button><button type="button" className={button} onClick={clearLocal} disabled={busy}>{copy.clear}</button></div>
     {account && <>
-      <h3 className="pt-3 font-semibold">{copy.account}</h3>
+      <h2 className="border-t border-slate-200 pt-5 font-semibold dark:border-slate-700">{copy.account}</h2>
       <p className="max-w-3xl text-sm leading-6">{copy.accountHelp}</p>
       <button type="button" className={button} onClick={exportAccount} disabled={busy}>{copy.exportAccount}</button>
       <p className="max-w-3xl text-sm leading-6">{copy.deletionHelp}</p>

@@ -2,7 +2,6 @@
 
 import { academicStorage } from "@/lib/academic/storage";
 
-import PrivacyControls from "@/components/legal/PrivacyControls";
 import PageShell from "@/components/PageShell";
 import { responseJson } from "@/lib/http/responseJson";
 
@@ -375,11 +374,9 @@ function PasswordSection({
 export default function ProfilePage({
   email,
   canChangePassword,
-  deletionAvailable,
 }: {
   email: string;
   canChangePassword: boolean;
-  deletionAvailable: boolean;
 }) {
   const { language, t } = useLanguage();
   const enrollmentLabel = (type: EnrollmentType) =>
@@ -827,9 +824,6 @@ export default function ProfilePage({
             <PasswordSection canChangePassword={canChangePassword} />
           </div>
         </section>
-        <div className="mt-5">
-          <PrivacyControls account deletionAvailable={deletionAvailable} />
-        </div>
       </div>
     </PageShell>
   );

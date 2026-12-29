@@ -8,7 +8,7 @@ export default function PageShell({
   home = false,
   reading = false,
 }: {
-  title: string;
+  title: ReactNode;
   children: ReactNode;
   description?: string;
   header?: ReactNode;
