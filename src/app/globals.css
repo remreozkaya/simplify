@@ -191,3 +191,18 @@ html:has(.app-navigation) {
     font-size: 1rem;
   }
 }
+
+html:has(#planning-drawer[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #planning-drawer[open] {
+    animation: open-drawer 200ms ease-out;
+  }
+
+  @keyframes open-drawer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+}

@@ -1,3 +1,4 @@
+import Home from "@/app/(app)/page";
 import AppNavigation from "@/components/AppNavigation";
 import { bindAcademicStorage } from "@/lib/academic/storage";
 import { createRoot } from "react-dom/client";
@@ -20,7 +21,7 @@ createRoot(document.getElementById("root")!).render(
   mode === "navigation" ? (
     <ProfileProvider initialProfile={EMPTY_PROFILE}>
       <AppNavigation />
-      <main id="main-content" tabIndex={-1} />
+      <Home />
     </ProfileProvider>
   ) : (
     <main className={mode === "profile" ? "mx-auto p-4" : "mx-auto max-w-md p-4"}>

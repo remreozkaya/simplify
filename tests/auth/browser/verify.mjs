@@ -77,13 +77,31 @@ try {
   for (const name of ["currentPassword", "newPassword", "confirmPassword"]) assert.equal(await page.locator(`input[name="${name}"]`).inputValue(), "");
   evidence.push({ mode: "profile", stage: "success then language/visibility toggle", passwordsCleared: true });
   await page.goto("http://127.0.0.1:3109/tests/auth/browser/index.html?mode=navigation");
-  const trigger = page.locator("nav button[aria-expanded]");
+  const trigger = page.locator('nav button[aria-expanded]:not([aria-haspopup])');
+  const menu = page.locator('[aria-controls="planning-drawer"]');
+  const drawer = page.locator("#planning-drawer");
+  const tools = page.locator('section[aria-labelledby="planning-tools"]');
+  await menu.waitFor();
+  assert.equal(await tools.locator("a svg").count(), 7);
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 480 });
+    assert.ok((await menu.boundingBox()).x < (await page.locator('nav a[href="/"]').boundingBox()).x);
+    assert.equal(await page.locator('nav a[href^="/"]:visible').count(), 1);
+    await menu.click();
+    await drawer.waitFor();
+    assert.equal(await drawer.locator("li a").count(), 6);
+    await drawer.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
+    assert.equal((await drawer.boundingBox()).x, 0);
+    assert.ok(await drawer.evaluate(element => element.scrollWidth <= element.clientWidth));
+    await page.screenshot({ path: resolve(screenshots, `drawer-${width}.png`) });
+    await page.keyboard.press("Escape");
+    await drawer.waitFor({ state: "hidden" });
+    assert.ok(await menu.evaluate(button => button === document.activeElement));
     await trigger.focus();
     await page.keyboard.press("Enter");
     const preview = page.locator("#profile-preview");
     await preview.waitFor();
+    assert.equal(await preview.locator('a[href="/semesters"]').count(), 1);
     const box = await preview.boundingBox();
     assert.ok(box && box.x >= 0 && box.x + box.width <= width && box.y + box.height <= 480,
       `Profile preview clipped at ${width}px`);
@@ -91,6 +109,11 @@ try {
     await preview.waitFor({ state: "hidden" });
     assert.ok(await trigger.evaluate(button => button === document.activeElement));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+  }
+  await page.setViewportSize({ width: 1200, height: 900 });
+  for (const theme of ["light", "dark"]) {
+    if (theme === "dark") await page.locator("nav button[aria-pressed]").click();
+    await tools.screenshot({ animations: "disabled", path: resolve(screenshots, `tools-${theme}.png`) });
   }
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ result: "passed", evidence, screenshots }, null, 2));
