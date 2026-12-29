@@ -6,7 +6,7 @@ import BrandMark from "@/components/BrandMark";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { drawerTools } from "@/lib/navigation";
+import { planningTools } from "@/lib/navigation";
 import { logoutAction } from "@/app/auth/actions";
 import ThemeToggle from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -223,7 +223,7 @@ export default function AppNavigation() {
               <h2 id="drawer-title" className="font-semibold">{t("home.tools")}</h2>
             </div>
             <ul className="space-y-1 p-3 [@media(max-height:510px)]:space-y-0">
-              {drawerTools.map(tool => (
+              {planningTools.map(tool => (
                 <li key={tool.href}>
                   <Link
                     href={tool.href}
