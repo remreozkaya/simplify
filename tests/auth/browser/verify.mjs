@@ -90,11 +90,16 @@ try {
   const menu = page.locator('[aria-controls="planning-drawer"]');
   const drawer = page.locator("#planning-drawer");
   const tools = page.locator('section[aria-labelledby="planning-tools"]');
+  const brand = page.locator("nav").getByRole("link", { name: "Simplify", exact: true });
   await menu.waitFor();
   assert.equal(await tools.locator("a svg").count(), 7);
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [320, 360, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 480 });
-    assert.ok((await menu.boundingBox()).x < (await page.locator('nav a[href="/"]').boundingBox()).x);
+    assert.equal(await brand.getAttribute("href"), "/");
+    const logo = await brand.locator("svg").boundingBox();
+    const menuBox = await menu.boundingBox();
+    assert.ok(logo && logo.width >= 96 && logo.x >= menuBox.x + menuBox.width);
+    assert.ok(logo.x + logo.width <= (await page.locator("nav button[aria-pressed]").boundingBox()).x);
     assert.equal(await page.locator('nav a[href^="/"]:visible').count(), 1);
     await menu.click();
     await drawer.waitFor();

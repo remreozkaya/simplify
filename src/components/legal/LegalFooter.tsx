@@ -15,7 +15,7 @@ export default function LegalFooter() {
   return <footer className="border-t border-slate-200 bg-white px-4 py-9 dark:border-slate-800 dark:bg-slate-950 sm:px-6 sm:py-12">
     <div className="mx-auto grid max-w-[1120px] grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1fr_1.2fr_1fr_1.5fr]">
       <div className="col-span-2 sm:col-span-1">
-        <Link href="/" className="inline-flex items-center gap-3 text-2xl font-semibold tracking-tight text-slate-950 dark:text-white"><BrandMark />Simplify</Link>
+        <Link href="/" className="inline-flex min-h-11 items-center text-slate-950 dark:text-white"><BrandMark /></Link>
       </div>
       <nav aria-label={t('footer.planning')}>
         <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">{t('footer.planning')}</h2>
