@@ -37,6 +37,15 @@ const en = {
     yes: "Yes",
     no: "No",
   },
+  settings: {
+    title: "Settings",
+    description: "Your preferences are saved in this browser.",
+    theme: "Appearance",
+    light: "Light",
+    dark: "Dark",
+    language: "App language",
+    dataPrivacy: "Data and privacy",
+  },
   navigation: {
     openMenu: "Open menu",
     closeMenu: "Close menu",

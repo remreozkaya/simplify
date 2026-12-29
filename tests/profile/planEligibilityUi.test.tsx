@@ -4,7 +4,6 @@ import { expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
 vi.mock("@/lib/i18n/client", () => ({ useLanguage: () => ({ language: "en", t: (key: string) => translate("en", key) }) }));
 vi.mock("@/app/(app)/profile/actions", () => ({ changePasswordAction: vi.fn(), saveProfileAction: vi.fn() }));
-vi.mock("@/components/legal/PrivacyControls", () => ({ default: () => null }));
 import { ProgramFields } from "@/components/profile/ProfilePage";
 
 it("shows an unverified secondary plan without permitting its selection", () => {

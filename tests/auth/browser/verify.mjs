@@ -75,6 +75,7 @@ try {
   assert.equal(await page.locator("form").filter({ has: page.locator('input[name="currentPassword"]') }).getByRole("status").innerText(), "Password changed.");
   await page.getByRole("button", { name: /^Show / }).first().click();
   for (const name of ["currentPassword", "newPassword", "confirmPassword"]) assert.equal(await page.locator(`input[name="${name}"]`).inputValue(), "");
+  assert.equal(await page.locator("#privacy-controls").count(), 0);
   evidence.push({ mode: "profile", stage: "success then language/visibility toggle", passwordsCleared: true });
   await page.goto("http://127.0.0.1:3109/tests/auth/browser/index.html?mode=navigation");
   const trigger = page.locator('nav button[aria-expanded]:not([aria-haspopup])');
@@ -102,6 +103,7 @@ try {
     const preview = page.locator("#profile-preview");
     await preview.waitFor();
     assert.equal(await preview.locator('a[href="/semesters"]').count(), 1);
+    assert.equal(await preview.locator('a[href="/settings"]').count(), 1);
     const box = await preview.boundingBox();
     assert.ok(box && box.x >= 0 && box.x + box.width <= width && box.y + box.height <= 480,
       `Profile preview clipped at ${width}px`);
@@ -115,6 +117,23 @@ try {
     if (theme === "dark") await page.locator("nav button[aria-pressed]").click();
     await tools.screenshot({ animations: "disabled", path: resolve(screenshots, `tools-${theme}.png`) });
   }
+  await page.goto("http://127.0.0.1:3109/tests/auth/browser/index.html?mode=settings");
+  await page.setViewportSize({ width: 360, height: 760 });
+  const privacy = page.locator("details");
+  await privacy.waitFor();
+  assert.equal(await page.locator("#privacy-controls").isVisible(), false);
+  for (const theme of ["light", "dark"]) {
+    await page.locator(`label:has(input[value="${theme}"])`).click();
+    assert.equal(await page.locator("nav button[aria-pressed]").getAttribute("aria-pressed"), String(theme === "dark"));
+    await page.screenshot({ animations: "disabled", path: resolve(screenshots, `settings-${theme}.png`) });
+  }
+  await page.locator('input[value="en"]').check();
+  assert.equal(await page.locator("h1").innerText(), "Settings");
+  await page.locator('input[value="tr"]').check();
+  assert.equal(await page.locator("h1").innerText(), "Ayarlar");
+  await privacy.locator("summary").click();
+  assert.ok(await page.locator("#privacy-controls").isVisible());
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ result: "passed", evidence, screenshots }, null, 2));
 } finally {

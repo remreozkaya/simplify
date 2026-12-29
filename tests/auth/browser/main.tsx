@@ -1,3 +1,4 @@
+import SettingsPage from "@/components/SettingsPage";
 import Home from "@/app/(app)/page";
 import AppNavigation from "@/components/AppNavigation";
 import { bindAcademicStorage } from "@/lib/academic/storage";
@@ -14,14 +15,14 @@ import { EMPTY_PROFILE } from "@/lib/profile/types";
 import "@/app/globals.css";
 
 const mode = new URLSearchParams(location.search).get("mode");
-const Form = mode === "profile" ? <ProfileProvider initialProfile={EMPTY_PROFILE}><ProfilePage email="fixture@example.invalid" canChangePassword deletionAvailable={false} /></ProfileProvider> : mode === "login" ? <LoginForm nextPath="/" /> : mode === "forgot" ? <ForgotPasswordForm /> : mode === "reset" ? <ResetPasswordForm /> : <SignupForm />;
+const Form = mode === "profile" ? <ProfileProvider initialProfile={EMPTY_PROFILE}><ProfilePage email="fixture@example.invalid" canChangePassword /></ProfileProvider> : mode === "login" ? <LoginForm nextPath="/" /> : mode === "forgot" ? <ForgotPasswordForm /> : mode === "reset" ? <ResetPasswordForm /> : <SignupForm />;
 // Isolated fixture storage; production requires account hydration.
 bindAcademicStorage(window.localStorage);
 createRoot(document.getElementById("root")!).render(
-  mode === "navigation" ? (
+  mode === "navigation" || mode === "settings" ? (
     <ProfileProvider initialProfile={EMPTY_PROFILE}>
       <AppNavigation />
-      <Home />
+      {mode === "settings" ? <SettingsPage deletionAvailable={false} /> : <Home />}
     </ProfileProvider>
   ) : (
     <main className={mode === "profile" ? "mx-auto p-4" : "mx-auto max-w-md p-4"}>

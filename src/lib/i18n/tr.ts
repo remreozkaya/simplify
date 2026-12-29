@@ -35,6 +35,15 @@ const tr = {
     yes: "Evet",
     no: "Hayır",
   },
+  settings: {
+    title: "Ayarlar",
+    description: "Tercihleriniz bu tarayıcıda saklanır.",
+    theme: "Görünüm",
+    light: "Açık",
+    dark: "Koyu",
+    language: "Uygulama dili",
+    dataPrivacy: "Veriler ve gizlilik",
+  },
   navigation: {
     openMenu: "Menüyü aç",
     closeMenu: "Menüyü kapat",
