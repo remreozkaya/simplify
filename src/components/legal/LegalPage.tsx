@@ -32,7 +32,7 @@ export default function LegalPage({ document, sourceDates }: { document: LegalDo
     <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-blue-700 focus:p-3 focus:text-white">{tr ? "İçeriğe geç" : "Skip to content"}</a>
     <header className="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-      <Link href="/" prefetch={false} className="flex items-center gap-3 font-semibold text-slate-950 dark:text-white"><BrandMark /> <span>Simplify<span className="max-sm:sr-only"> · {copy.home}</span></span></Link>
+      <Link href="/" prefetch={false} className="flex items-center gap-3 font-semibold text-slate-950 dark:text-white"><BrandMark /><span className="max-sm:sr-only"> · {copy.home}</span></Link>
       <div className="flex gap-2"><ThemeToggle /><LanguageToggle /></div>
       </div>
     </header>

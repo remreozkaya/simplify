@@ -241,10 +241,9 @@ export default function AppNavigation() {
         </dialog>
         <Link
           href="/"
-          className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-950 dark:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+          className="flex min-h-11 min-w-11 items-center justify-center text-slate-950 dark:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
         >
-          <BrandMark />
-          <span className="max-[360px]:sr-only">Simplify</span>
+          <BrandMark className="h-7 max-[360px]:h-[22px] sm:h-8" />
         </Link>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />

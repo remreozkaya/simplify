@@ -25,11 +25,10 @@ export default function AuthCard({
         <div className="mb-6 flex items-center justify-between px-1">
           <Link
             href="/login"
-            className="flex items-center gap-2 text-xl font-semibold tracking-tight text-slate-950 focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 dark:text-white"
+            className="flex min-h-11 items-center text-slate-950 focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 dark:text-white"
             aria-label={t("authentication.home")}
           >
             <BrandMark />
-            Simplify
           </Link>
           <div className="flex">
             <ThemeToggle />
