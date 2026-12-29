@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ToolIllustration from "@/components/ToolIllustration";
 import BrandMark from "@/components/BrandMark";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -97,7 +98,7 @@ function ProfileControl() {
           id="profile-preview"
           role="region"
           aria-label={t("navigation.profilePreview")}
-          className="absolute -right-12 xl:right-0 max-h-[calc(100dvh-5rem)] overflow-y-auto top-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-2rem)] break-words rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xl dark:border-slate-700 dark:bg-slate-900"
+          className="absolute right-0 max-h-[calc(100dvh-5rem)] overflow-y-auto top-[calc(100%+10px)] z-50 w-72 max-w-[calc(100vw-2rem)] break-words rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-xl dark:border-slate-700 dark:bg-slate-900"
         >
           {complete ? (
             <>
@@ -142,6 +143,13 @@ function ProfileControl() {
           >
             {t("navigation.viewProfile")}
           </Link>
+          <Link
+            href="/semesters"
+            onClick={() => setOpen(false)}
+            className="mt-3 block text-sm font-semibold text-blue-700 hover:underline dark:text-blue-300"
+          >
+            {t("navigation.semesters")}
+          </Link>
           <form action={logoutAction} className="mt-3">
             <button
               type="submit"
@@ -158,6 +166,8 @@ function ProfileControl() {
 
 export default function AppNavigation() {
   const pathname = usePathname();
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const { t } = useLanguage();
 
   return (
@@ -171,7 +181,64 @@ export default function AppNavigation() {
       >
         {t("navigation.skipContent")}
       </a>
-      <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="flex items-center gap-1 px-2 py-2 sm:gap-3 sm:px-5 lg:px-7">
+        <button
+          type="button"
+          aria-label={t("navigation.openMenu")}
+          aria-controls="planning-drawer"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={() => {
+            drawer.current?.showModal();
+            setOpen(true);
+          }}
+          className="grid size-11 shrink-0 place-items-center rounded-xl text-slate-800 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800"
+        >
+          <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d="M3 5h18M3 12h18M3 19h18" />
+          </svg>
+        </button>
+        <dialog
+          ref={drawer}
+          id="planning-drawer"
+          aria-labelledby="drawer-title"
+          onClose={() => setOpen(false)}
+          onClick={event => {
+            if (event.target === event.currentTarget) drawer.current?.close();
+          }}
+          className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[22rem] max-w-[90vw] bg-white p-0 text-slate-900 shadow-2xl backdrop:bg-black/40 dark:bg-slate-950 dark:text-white"
+        >
+          <div className="min-h-full">
+            <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-2 dark:border-slate-800">
+              <button
+                type="button"
+                aria-label={t("navigation.closeMenu")}
+                onClick={() => drawer.current?.close()}
+                className="grid size-11 place-items-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <svg viewBox="0 0 24 24" className="size-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="m5 5 14 14M19 5 5 19" />
+                </svg>
+              </button>
+              <h2 id="drawer-title" className="font-semibold">{t("home.tools")}</h2>
+            </div>
+            <ul className="space-y-1 p-3">
+              {planningTools.filter(tool => tool.href !== "/semesters").map(tool => (
+                <li key={tool.href}>
+                  <Link
+                    href={tool.href}
+                    aria-current={pathname.startsWith(tool.href) ? "page" : undefined}
+                    onClick={() => drawer.current?.close()}
+                    className="flex min-h-14 items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-slate-100 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-700 dark:hover:bg-slate-800 dark:aria-[current=page]:bg-blue-950 dark:aria-[current=page]:text-blue-200"
+                  >
+                    <ToolIllustration href={tool.href} className="w-12 shrink-0" />
+                    {t(tool.label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </dialog>
         <Link
           href="/"
           className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-950 dark:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
@@ -179,41 +246,10 @@ export default function AppNavigation() {
           <BrandMark />
           <span className="max-[360px]:sr-only">Simplify</span>
         </Link>
-        <div className="hidden flex-1 gap-1 text-sm font-semibold text-slate-600 dark:text-slate-300 xl:flex">
-          {planningTools.map((link) => {
-            const active = pathname.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={`shrink-0 inline-flex min-h-11 items-center rounded-lg px-2 py-2 transition ${active ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200" : "hover:bg-slate-100 hover:text-slate-950 dark:hover:bg-slate-800 dark:hover:text-white"}`}
-              >
-                {t(link.label)}
-              </Link>
-            );
-          })}
-        </div>
         <div className="ml-auto flex items-center gap-1">
           <ThemeToggle />
           <LanguageToggle />
           <ProfileControl />
-          <details className="group xl:hidden" onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.currentTarget.open = false;
-              event.currentTarget.querySelector("summary")?.focus();
-            }
-          }} onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-          }}>
-            <summary className="grid size-11 list-none place-items-center rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 [&::-webkit-details-marker]:hidden">
-              <span className="sr-only">{t("navigation.primary")}</span>
-              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-            </summary>
-            <div className="absolute left-4 right-4 top-[calc(100%+8px)] grid max-h-[calc(100dvh-5rem)] gap-1 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-lg dark:border-slate-700 dark:bg-slate-900 sm:grid-cols-2">
-              {planningTools.map(link => <Link key={link.href} href={link.href} aria-current={pathname.startsWith(link.href) ? "page" : undefined} onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")} className={`flex min-h-11 items-center rounded-lg px-3 py-3 text-sm font-medium ${pathname.startsWith(link.href) ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-200" : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"}`}>{t(link.label)}</Link>)}
-            </div>
-          </details>
         </div>
       </div>
     </nav>

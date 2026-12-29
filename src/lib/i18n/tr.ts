@@ -36,6 +36,8 @@ const tr = {
     no: "Hayır",
   },
   navigation: {
+    openMenu: "Menüyü aç",
+    closeMenu: "Menüyü kapat",
     primary: "Ana gezinme",
     weeklyPlanner: "Haftalık Planlayıcı",
     scheduleGenerator: "Program Oluşturucu",

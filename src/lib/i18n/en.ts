@@ -38,6 +38,8 @@ const en = {
     no: "No",
   },
   navigation: {
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
     primary: "Primary navigation",
     weeklyPlanner: "Weekly Planner",
     scheduleGenerator: "Schedule Generator",
