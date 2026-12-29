@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+import PasswordSection from "@/components/auth/PasswordSection";
 import PageShell from "@/components/PageShell";
 import { useTheme } from "@/components/ThemeToggle";
 import PrivacyControls from "@/components/legal/PrivacyControls";
@@ -8,7 +10,32 @@ import { useLanguage } from "@/lib/i18n/client";
 const panel = "rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900";
 const option = "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 p-2 text-sm font-medium has-checked:border-blue-600 has-checked:bg-blue-50 has-checked:text-blue-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 dark:border-slate-700 dark:has-checked:border-blue-400 dark:has-checked:bg-blue-950 dark:has-checked:text-blue-200";
 
-export default function SettingsPage({ deletionAvailable }: { deletionAvailable: boolean }) {
+function SettingsSection({ title, icon, children }: {
+  title: string;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <details className={`${panel} group mt-4`}>
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-5 py-4 text-sm font-semibold sm:px-6 [&::-webkit-details-marker]:hidden">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+          {icon}
+        </svg>
+        {title}
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="ml-auto size-5 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="m5 8 5 5 5-5" />
+        </svg>
+      </summary>
+      {children}
+    </details>
+  );
+}
+
+export default function SettingsPage({ email, canChangePassword, deletionAvailable }: {
+  email: string;
+  canChangePassword: boolean;
+  deletionAvailable: boolean;
+}) {
   const { t, language, setLanguage } = useLanguage();
   const { theme, setTheme } = useTheme();
 
@@ -50,19 +77,23 @@ export default function SettingsPage({ deletionAvailable }: { deletionAvailable:
           </div>
         </fieldset>
       </div>
-      <details className={`${panel} group mt-4`}>
-        <summary className="flex cursor-pointer list-none items-center gap-3 rounded-2xl px-5 py-4 text-sm font-semibold sm:px-6 [&::-webkit-details-marker]:hidden">
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
-            <path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z" />
-            <path d="m8 11 3 3 5-5" />
-          </svg>
-          {t("settings.dataPrivacy")}
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="ml-auto size-5 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="m5 8 5 5 5-5" />
-          </svg>
-        </summary>
+      <SettingsSection
+        title={t(canChangePassword ? "profile.changePassword" : "profile.accountSecurity")}
+        icon={<><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" /></>}
+      >
+        <div className="space-y-4 border-t border-slate-200 p-5 dark:border-slate-800 sm:p-6">
+          <p className="text-sm text-slate-600 [overflow-wrap:anywhere] dark:text-slate-300">
+            {t("profile.signedInAs", { email })}
+          </p>
+          <PasswordSection canChangePassword={canChangePassword} />
+        </div>
+      </SettingsSection>
+      <SettingsSection
+        title={t("settings.dataPrivacy")}
+        icon={<path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8 11l3 3 5-5" />}
+      >
         <PrivacyControls account deletionAvailable={deletionAvailable} />
-      </details>
+      </SettingsSection>
     </PageShell>
   );
 }

@@ -64,19 +64,27 @@ try {
   }
   await context.route("**/api/itu/curriculum/**", route => route.fulfill({ json: { faculties: [], programs: [], plans: [] } }));
   await page.goto("http://127.0.0.1:3109/tests/auth/browser/index.html?mode=profile");
+  await page.locator("#main-content").waitFor();
+  assert.equal(await page.locator("#privacy-controls, input[name=currentPassword]").count(), 0);
+  await page.goto("http://127.0.0.1:3109/tests/auth/browser/index.html?mode=settings");
+  const password = page.locator("details").filter({ has: page.locator("input[name=currentPassword]") });
+  await password.waitFor();
+  assert.equal(await password.locator("form").isVisible(), false);
+  await password.locator("summary", { hasText: "Parolayı değiştir" }).click();
+  assert.equal(await page.locator("#privacy-controls").isVisible(), false);
   await page.locator('input[name="currentPassword"]').fill("fixture-current");
   await page.locator('input[name="newPassword"]').fill("fixture-next");
   await page.locator('input[name="confirmPassword"]').fill("fixture-next");
-  await page.getByRole("button", { name: "Parolayı değiştir", exact: true }).click();
+  await page.getByRole("button", { name: "Yeni parolayı kaydet", exact: true }).click();
   await page.locator("form").filter({ has: page.locator('input[name="currentPassword"]') }).getByRole("status").waitFor();
   assert.equal(await page.locator("form").filter({ has: page.locator('input[name="currentPassword"]') }).getByRole("status").innerText(), "Parola değiştirildi.");
   for (const name of ["currentPassword", "newPassword", "confirmPassword"]) assert.equal(await page.locator(`input[name="${name}"]`).inputValue(), "");
   await page.getByRole("button", { name: "Dili İngilizce olarak değiştir" }).first().click();
   assert.equal(await page.locator("form").filter({ has: page.locator('input[name="currentPassword"]') }).getByRole("status").innerText(), "Password changed.");
+  assert.equal(await password.locator("summary").innerText(), "Change password");
   await page.getByRole("button", { name: /^Show / }).first().click();
   for (const name of ["currentPassword", "newPassword", "confirmPassword"]) assert.equal(await page.locator(`input[name="${name}"]`).inputValue(), "");
-  assert.equal(await page.locator("#privacy-controls").count(), 0);
-  evidence.push({ mode: "profile", stage: "success then language/visibility toggle", passwordsCleared: true });
+  evidence.push({ mode: "settings", stage: "success then language/visibility toggle", passwordsCleared: true });
   await page.goto("http://127.0.0.1:3109/tests/auth/browser/index.html?mode=navigation");
   const trigger = page.locator('nav button[aria-expanded]:not([aria-haspopup])');
   const menu = page.locator('[aria-controls="planning-drawer"]');
@@ -119,7 +127,7 @@ try {
   }
   await page.goto("http://127.0.0.1:3109/tests/auth/browser/index.html?mode=settings");
   await page.setViewportSize({ width: 360, height: 760 });
-  const privacy = page.locator("details");
+  const privacy = page.locator("details").filter({ has: page.locator("#privacy-controls") });
   await privacy.waitFor();
   assert.equal(await page.locator("#privacy-controls").isVisible(), false);
   for (const theme of ["light", "dark"]) {
@@ -133,6 +141,11 @@ try {
   assert.equal(await page.locator("h1").innerText(), "Ayarlar");
   await privacy.locator("summary").click();
   assert.ok(await page.locator("#privacy-controls").isVisible());
+  await password.locator("summary").click();
+  assert.ok(await password.locator("form").isVisible());
+  assert.ok(await page.locator("#privacy-controls").isVisible());
+  await password.locator("summary").click();
+  assert.equal(await password.locator("form").isVisible(), false);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 360);
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ result: "passed", evidence, screenshots }, null, 2));

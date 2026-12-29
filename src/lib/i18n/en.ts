@@ -133,6 +133,7 @@ const en = {
     confirmPassword: "Confirm new password",
     passwordHint: "Use at least 8 characters.",
     changePassword: "Change password",
+    savePassword: "Save new password",
     changingPassword: "Changing password…",
     facultiesLoadError: "Faculties could not be loaded.",
     programsLoadError: "Programs could not be loaded.",
