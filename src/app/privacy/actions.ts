@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { createDeletionClient } from '@/lib/legal/admin';
 import { exportStoredProfile } from '@/lib/legal/profileExport';
-import { REMEMBER_COOKIE, RECOVERY_COOKIE, RESEND_COOKIE } from '@/lib/auth/cookies';
+import { REMEMBER_COOKIE, RECOVERY_COOKIE } from '@/lib/auth/cookies';
 
 export async function exportAccountAction() {
   try {
@@ -48,7 +48,7 @@ export async function deleteAccountAction(input: unknown) {
     try { await client.auth.signOut({ scope: 'global' }); } catch { /* User is already deleted. */ }
     const cookieStore = await cookies();
     for (const { name } of cookieStore.getAll()) {
-      if (name.startsWith('sb-') || [REMEMBER_COOKIE, RECOVERY_COOKIE, RESEND_COOKIE].includes(name)) cookieStore.delete(name);
+      if (name.startsWith('sb-') || [REMEMBER_COOKIE, RECOVERY_COOKIE].includes(name)) cookieStore.delete(name);
     }
     return { status: 'success' as const, userId: user.id };
   } catch {

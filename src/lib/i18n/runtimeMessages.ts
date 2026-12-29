@@ -17,16 +17,12 @@ const runtimeMessages: Record<string, string> = {
     "Vurgulanan alanları kontrol edip yeniden deneyin.",
   "Check the highlighted password fields.":
     "Vurgulanan parola alanlarını kontrol edin.",
-  "Your email address has not been verified.":
-    "E-posta adresiniz doğrulanmamış.",
+  "Unable to sign in. Try resetting your password.":
+    "Giriş yapılamadı. Parolanızı sıfırlamayı deneyin.",
   "This password reset link is invalid or has expired.":
     "Bu parola sıfırlama bağlantısı geçersiz veya süresi dolmuş.",
   "You can now log in with your new password.":
     "Artık yeni parolanızla giriş yapabilirsiniz.",
-  "Your email is verified. You can now log in.":
-    "E-postanız doğrulandı. Artık giriş yapabilirsiniz.",
-  "Check your inbox and verify your email before signing in.":
-    "Giriş yapmadan önce gelen kutunuzu kontrol edin ve e-postanızı doğrulayın.",
   "Your session has expired. Sign in again to save your profile.":
     "Oturumunuz sona erdi. Profilinizi kaydetmek için yeniden giriş yapın.",
   "Your profile could not be saved right now. Try again.":
@@ -70,19 +66,12 @@ const runtimeMessages: Record<string, string> = {
     "Şu anda giriş yapılamıyor. Yeniden deneyin.",
   "Unable to create your account right now. Try again.":
     "Hesabınız oluşturulamadı. Yeniden deneyin.",
-  "Unable to resend the verification email right now. Try again.":
-    "Doğrulama e-postası gönderilemedi. Yeniden deneyin.",
   "Unable to send a reset link right now. Try again.":
     "Sıfırlama bağlantısı gönderilemedi. Yeniden deneyin.",
   "Unable to update your password right now. Try again.":
     "Parolanız güncellenemedi. Yeniden deneyin.",
-  "Please wait before requesting another verification email.":
-    "Yeni doğrulama e-postası istemeden önce bekleyin.",
-  "Verification email sent.": "Doğrulama e-postası gönderildi.",
   "If an account exists for this email, a password reset link has been sent.":
     "Bu e-postayla bir hesap varsa parola sıfırlama bağlantısı gönderildi.",
-  "This verification link is invalid or has expired.":
-    "Doğrulama bağlantısı geçersiz veya süresi dolmuş.",
   "Your session has expired. Sign in again.":
     "Oturumunuz sona erdi. Yeniden giriş yapın.",
   "Authentication required.": "Devam etmek için giriş yapın.",

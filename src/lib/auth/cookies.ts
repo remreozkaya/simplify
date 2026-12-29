@@ -2,10 +2,8 @@ import type { CookieOptions } from "@supabase/ssr";
 
 export const REMEMBER_COOKIE = "simplify-remember";
 export const RECOVERY_COOKIE = "simplify-password-recovery";
-export const RESEND_COOKIE = "simplify-verification-resend";
 export const REMEMBER_MAX_AGE = 60 * 60 * 24 * 365;
 export const RECOVERY_MAX_AGE = 60 * 15;
-export const RESEND_COOLDOWN_SECONDS = 30;
 
 export function applySessionPersistence(
   options: CookieOptions,

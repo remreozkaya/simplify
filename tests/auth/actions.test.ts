@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 
 const mocks = vi.hoisted(() => ({
   createClient: vi.fn(), signInWithPassword: vi.fn(), signUp: vi.fn(), signOut: vi.fn(),
-  resend: vi.fn(), resetPasswordForEmail: vi.fn(), getUser: vi.fn(), updateUser: vi.fn(),
+  resetPasswordForEmail: vi.fn(), getUser: vi.fn(), updateUser: vi.fn(),
   exchangeCodeForSession: vi.fn(), verifyOtp: vi.fn(), revalidatePath: vi.fn(),
   cookieValues: new Map<string, string>(), setCookie: vi.fn(), deleteCookie: vi.fn(),
 }));
@@ -16,10 +16,10 @@ vi.mock("next/headers", () => ({ cookies: async () => ({
 vi.mock("next/navigation", () => ({ redirect: (path: string) => { throw new Error(`REDIRECT:${path}`); } }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 
-import { forgotPasswordAction, loginAction, logoutAction, resendVerificationAction, resetPasswordAction, signupAction } from "@/app/auth/actions";
+import { forgotPasswordAction, loginAction, logoutAction, resetPasswordAction, signupAction } from "@/app/auth/actions";
 import { GET as authCallback } from "@/app/auth/callback/route";
 import { changePasswordAction } from "@/app/(app)/profile/actions";
-import { RECOVERY_COOKIE, REMEMBER_COOKIE, REMEMBER_MAX_AGE, RESEND_COOKIE } from "@/lib/auth/cookies";
+import { RECOVERY_COOKIE, REMEMBER_COOKIE, REMEMBER_MAX_AGE } from "@/lib/auth/cookies";
 
 const idle = { status: "idle" as const };
 const verified = { id: "disposable", email: "qa@example.test", email_confirmed_at: "2026-10-08", app_metadata: { provider: "email" } };
@@ -42,7 +42,7 @@ beforeEach(() => {
   mocks.signInWithPassword.mockResolvedValue({ data: { user: verified }, error: null });
   mocks.signUp.mockResolvedValue({ data: { session: null }, error: null });
   mocks.getUser.mockResolvedValue({ data: { user: verified }, error: null });
-  for (const method of [mocks.signOut, mocks.resend, mocks.resetPasswordForEmail, mocks.updateUser, mocks.exchangeCodeForSession, mocks.verifyOtp]) method.mockResolvedValue({ error: null });
+  for (const method of [mocks.signOut, mocks.resetPasswordForEmail, mocks.updateUser, mocks.exchangeCodeForSession, mocks.verifyOtp]) method.mockResolvedValue({ error: null });
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.useRealTimers(); });
 
@@ -53,16 +53,26 @@ describe("isolated authentication action integration", () => {
     expect(mocks.createClient).not.toHaveBeenCalled();
   });
 
-  it("sends signup through the verification callback and redirects to the verification screen", async () => {
-    await expect(signupAction(idle, signup())).rejects.toThrow("REDIRECT:/verify-email?sent=1&email=qa%40example.test");
-    expect(mocks.signUp).toHaveBeenCalledWith({ email: verified.email, password: "NewPassword123!", options: { emailRedirectTo: "http://localhost:3000/auth/callback?next=%2Fverify-email%3Fverified%3D1" } });
+  it("keeps the signup session and redirects directly to the dashboard", async () => {
+    mocks.signUp.mockResolvedValue({ data: { session: { user: verified } }, error: null });
+    await expect(signupAction(idle, signup())).rejects.toThrow(/^REDIRECT:\/$/);
+    expect(mocks.signUp).toHaveBeenCalledWith({ email: verified.email, password: "NewPassword123!" });
     expect(mocks.createClient).toHaveBeenCalledWith({ remember: false });
+    expect(mocks.signOut).not.toHaveBeenCalled();
+    expect(mocks.deleteCookie).toHaveBeenCalledWith(RECOVERY_COOKIE);
+    expect(mocks.setCookie).toHaveBeenCalledWith(REMEMBER_COOKIE, "0", expect.objectContaining({ httpOnly: true }));
+    expect(mocks.revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
-  it("ends an accidental signup session when provider email confirmation is disabled", async () => {
-    mocks.signUp.mockResolvedValue({ data: { session: { access_token: "disposable" } }, error: null });
-    await expect(signupAction(idle, signup())).rejects.toThrow("REDIRECT:/verify-email");
-    expect(mocks.signOut).toHaveBeenCalledOnce();
+  it.each([null, { code: "user_already_exists", status: 422 }])("never enters the app without a signup session (%j)", async error => {
+    mocks.signUp.mockResolvedValue({ data: { session: null }, error });
+    expect(await signupAction(idle, signup())).toEqual({ status: "error", message: "Unable to create your account right now. Try again." });
+    expect(mocks.setCookie).not.toHaveBeenCalled();
+  });
+
+  it("preserves signup rate limits", async () => {
+    mocks.signUp.mockResolvedValue({ data: { session: null }, error: { status: 429 } });
+    expect(await signupAction(idle, signup())).toMatchObject({ status: "error", message: "Too many requests. Please wait before trying again." });
   });
 
   it.each(rememberCases)("preserves safe destination and remember-cookie policy %j", async extra => {
@@ -81,7 +91,7 @@ describe("isolated authentication action integration", () => {
 
   it("ends an unverified login session before any application redirect or remember write", async () => {
     mocks.signInWithPassword.mockResolvedValue({ data: { user: { ...verified, email_confirmed_at: null } }, error: null });
-    expect(await loginAction(idle, login())).toMatchObject({ status: "unverified", email: verified.email });
+    expect(await loginAction(idle, login())).toMatchObject({ status: "error", message: "Unable to sign in. Try resetting your password." });
     expect(mocks.signOut).toHaveBeenCalledOnce();
     expect(mocks.setCookie).not.toHaveBeenCalled();
   });
@@ -90,20 +100,6 @@ describe("isolated authentication action integration", () => {
     mocks.signInWithPassword.mockResolvedValue({ data: { user: null }, error: { code: "invalid_credentials", message: "private provider diagnostic" } });
     expect(await loginAction(idle, login())).toEqual({ status: "error", message: "Invalid email or password." });
     expect(mocks.setCookie).not.toHaveBeenCalled();
-  });
-
-  it("throttles verification resend using the cookie without calling the provider", async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-10-08T10:00:00Z"));
-    mocks.cookieValues.set(RESEND_COOKIE, String(Date.now() / 1000 - 5));
-    expect(await resendVerificationAction(idle, form({ email: verified.email }))).toMatchObject({ status: "error", retryAfter: 25 });
-    expect(mocks.resend).not.toHaveBeenCalled();
-  });
-
-  it("resends verification through the configured callback and starts cooldown", async () => {
-    expect(await resendVerificationAction(idle, form({ email: verified.email }))).toMatchObject({ status: "success", retryAfter: 30 });
-    expect(mocks.resend).toHaveBeenCalledWith(expect.objectContaining({ type: "signup", email: verified.email, options: { emailRedirectTo: "http://localhost:3000/auth/callback?next=%2Fverify-email%3Fverified%3D1" } }));
-    expect(mocks.setCookie).toHaveBeenCalledWith(RESEND_COOKIE, expect.any(String), expect.objectContaining({ maxAge: 30, httpOnly: true }));
   });
 
   it("requests recovery without revealing whether an account exists", async () => {
@@ -176,9 +172,9 @@ describe("isolated authentication action integration", () => {
     expect(mocks.deleteCookie).toHaveBeenCalledWith(REMEMBER_COOKIE);
   });
 
-  it("verifies a signup token then ends its temporary session", async () => {
+  it("handles old signup links without sending users to a verification screen", async () => {
     const response = await authCallback(new NextRequest("http://localhost:3000/auth/callback?token_hash=fixture&type=signup&next=%2Fverify-email%3Fverified%3D1"));
-    expect(response.headers.get("location")).toBe("http://localhost:3000/verify-email?verified=1");
+    expect(response.headers.get("location")).toBe("http://localhost:3000/login");
     expect(mocks.verifyOtp).toHaveBeenCalledWith({ token_hash: "fixture", type: "signup" });
     expect(mocks.signOut).toHaveBeenCalledOnce();
   });

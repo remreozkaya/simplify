@@ -8,7 +8,6 @@ import { loginAction } from "@/app/auth/actions";
 import AuthMessage from "@/components/auth/AuthMessage";
 import EmailInput from "@/components/auth/EmailInput";
 import PasswordInput from "@/components/auth/PasswordInput";
-import ResendVerificationForm from "@/components/auth/ResendVerificationForm";
 import SubmitButton from "@/components/auth/SubmitButton";
 import { INITIAL_AUTH_STATE } from "@/lib/auth/types";
 import { useLanguage } from "@/lib/i18n/client";
@@ -56,15 +55,6 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
 
         <SubmitButton label={t("authentication.login")} pendingLabel={t("authentication.signingIn")} />
       </form>
-
-      {state.status === "unverified" ? (
-        <div className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
-          <p className="text-sm leading-6 text-amber-900 dark:text-amber-100">
-            {t("authentication.checkInbox")}
-          </p>
-          <ResendVerificationForm email={state.email} />
-        </div>
-      ) : null}
 
       <p className="text-center text-sm text-slate-600 dark:text-slate-300">
         {t("authentication.noAccount")}{" "}

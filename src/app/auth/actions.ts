@@ -9,8 +9,6 @@ import {
   RECOVERY_COOKIE,
   REMEMBER_COOKIE,
   REMEMBER_MAX_AGE,
-  RESEND_COOKIE,
-  RESEND_COOLDOWN_SECONDS,
   secureCookieOptions,
 } from "@/lib/auth/cookies";
 import {
@@ -68,29 +66,21 @@ export async function loginAction(
     result = await supabase.auth.signInWithPassword({ email, password });
 
     if (!result.error && !result.data.user.email_confirmed_at) {
-      await supabase.auth.signOut();
-      return {
-        status: "unverified",
-        email,
-        message: "Your email address has not been verified.",
-      };
+      await supabase.auth.signOut({ scope: "local" });
+      return { status: "error", message: getLoginErrorMessage("unverified") };
     }
   } catch {
     return { status: "error", message: unexpectedMessage("sign in") };
   }
 
   if (result.error) {
-    const kind = classifyAuthError(result.error);
-    if (kind === "unverified") {
-      return {
-        status: "unverified",
-        email,
-        message: "Your email address has not been verified.",
-      };
-    }
-    return { status: "error", message: getLoginErrorMessage(kind) };
+    return { status: "error", message: getLoginErrorMessage(classifyAuthError(result.error)) };
   }
 
+  return finishSignIn(remember, getSafeNextPath(next));
+}
+
+async function finishSignIn(remember: boolean, destination: string): Promise<never> {
   const cookieStore = await cookies();
   cookieStore.delete(RECOVERY_COOKIE);
   cookieStore.set(
@@ -99,7 +89,7 @@ export async function loginAction(
     secureCookieOptions(remember ? REMEMBER_MAX_AGE : undefined),
   );
   revalidatePath("/", "layout");
-  redirect(getSafeNextPath(next));
+  redirect(destination);
 }
 
 export async function signupAction(
@@ -124,117 +114,24 @@ export async function signupAction(
 
   try {
     const supabase = await createClient({ remember: false });
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: createAuthCallbackUrl("/verify-email?verified=1"),
-      },
-    });
-
-    if (error) {
-      const kind = classifyAuthError(error);
-      if (kind === "rate_limited") {
-        return {
-          status: "error",
-          message: "Too many requests. Please wait before trying again.",
-        };
-      }
-
-      // A generic response avoids revealing whether an account already exists.
-      if (kind !== "invalid_credentials") {
-        return {
-          status: "error",
-          message: unexpectedMessage("create your account"),
-        };
-      }
-    }
-
-    // Never allow sign-up to enter the application if confirmations were
-    // accidentally disabled in the provider dashboard.
-    if (data?.session) await supabase.auth.signOut();
-  } catch {
-    return {
-      status: "error",
-      message: unexpectedMessage("create your account"),
-    };
-  }
-
-  redirect(`/verify-email?sent=1&email=${encodeURIComponent(email)}`);
-}
-
-export async function resendVerificationAction(
-  _previousState: AuthActionState,
-  formData: FormData,
-): Promise<AuthActionState> {
-  const parsed = emailOnlySchema.safeParse({ email: formData.get("email") });
-  if (!parsed.success) {
-    return {
-      status: "error",
-      message: "Enter a valid email address.",
-      fieldErrors: getFieldErrors(parsed.error),
-    };
-  }
-
-  const cookieStore = await cookies();
-  const lastSent = Number(cookieStore.get(RESEND_COOKIE)?.value ?? 0);
-  const elapsed = Math.floor(Date.now() / 1000) - lastSent;
-  if (lastSent && elapsed < RESEND_COOLDOWN_SECONDS) {
-    return {
-      status: "error",
-      message: "Please wait before requesting another verification email.",
-      email: parsed.data.email,
-      retryAfter: RESEND_COOLDOWN_SECONDS - elapsed,
-    };
-  }
-
-  cookieStore.set(
-    RESEND_COOKIE,
-    String(Math.floor(Date.now() / 1000)),
-    secureCookieOptions(RESEND_COOLDOWN_SECONDS),
-  );
-
-  try {
-    const supabase = await createClient({ remember: false });
-    const { error } = await supabase.auth.resend({
-      type: "signup",
-      email: parsed.data.email,
-      options: {
-        emailRedirectTo: createAuthCallbackUrl("/verify-email?verified=1"),
-      },
-    });
+    const { data, error } = await supabase.auth.signUp({ email, password });
 
     if (error && classifyAuthError(error) === "rate_limited") {
       return {
         status: "error",
-        email: parsed.data.email,
-        message: "Please wait before requesting another verification email.",
-        retryAfter: RESEND_COOLDOWN_SECONDS,
+        message: "Too many requests. Please wait before trying again.",
       };
     }
-    if (error) {
-      return {
-        status: "error",
-        email: parsed.data.email,
-        message: unexpectedMessage("resend the verification email"),
-        retryAfter: RESEND_COOLDOWN_SECONDS,
-      };
+
+    // Only a provider-issued session authenticates the new account.
+    if (error || !data.session) {
+      return { status: "error", message: unexpectedMessage("create your account") };
     }
   } catch {
-    return {
-      status: "error",
-      email: parsed.data.email,
-      message: unexpectedMessage("resend the verification email"),
-      retryAfter: RESEND_COOLDOWN_SECONDS,
-    };
+    return { status: "error", message: unexpectedMessage("create your account") };
   }
 
-  return {
-    status: "success",
-    email: parsed.data.email,
-    message: "Verification email sent.",
-    retryAfter: RESEND_COOLDOWN_SECONDS,
-  };
+  return finishSignIn(false, "/");
 }
 
 export async function forgotPasswordAction(
