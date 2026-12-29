@@ -6,21 +6,13 @@ import PageShell from "@/components/PageShell";
 import { responseJson } from "@/lib/http/responseJson";
 
 import {
-  useActionState,
   useEffect,
   useMemo,
-  useRef,
   useState,
   useTransition,
 } from "react";
 
-import {
-  changePasswordAction,
-  saveProfileAction,
-} from "@/app/(app)/profile/actions";
-import AuthMessage from "@/components/auth/AuthMessage";
-import PasswordInput from "@/components/auth/PasswordInput";
-import SubmitButton from "@/components/auth/SubmitButton";
+import { saveProfileAction } from "@/app/(app)/profile/actions";
 import { useProfile } from "@/components/profile/ProfileProvider";
 import {
   CURRICULUM_PROGRESS_STORAGE_KEY,
@@ -53,7 +45,6 @@ import {
   offeringDisplayName,
 } from "@/lib/i18n";
 import {
-  INITIAL_PASSWORD_ACTION_STATE,
   INITIAL_PROFILE_ACTION_STATE,
   type ProfileActionState,
 } from "@/lib/profile/actionState";
@@ -310,74 +301,7 @@ export function ProgramFields({
   );
 }
 
-function PasswordSection({
-  canChangePassword,
-}: {
-  canChangePassword: boolean;
-}) {
-  const { t } = useLanguage();
-  const [state, action] = useActionState(
-    changePasswordAction,
-    INITIAL_PASSWORD_ACTION_STATE,
-  );
-  const formRef = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (state.status === "success") formRef.current?.reset();
-  }, [state.status]);
-
-  if (!canChangePassword) {
-    return (
-      <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:bg-slate-950 dark:text-slate-300">
-        {t("profile.managedPassword")}
-      </p>
-    );
-  }
-
-  return (
-    <form ref={formRef} action={action} className="space-y-4" noValidate>
-      <AuthMessage
-        message={state.message}
-        tone={state.status === "success" ? "success" : "error"}
-      />
-      <PasswordInput
-        id="current-password"
-        name="currentPassword"
-        label={t("profile.currentPassword")}
-        autoComplete="current-password"
-        error={state.fieldErrors?.currentPassword}
-      />
-      <PasswordInput
-        id="profile-new-password"
-        name="newPassword"
-        label={t("profile.newPassword")}
-        autoComplete="new-password"
-        error={state.fieldErrors?.newPassword}
-        hint={t("profile.passwordHint")}
-      />
-      <PasswordInput
-        id="profile-confirm-password"
-        name="confirmPassword"
-        label={t("profile.confirmPassword")}
-        autoComplete="new-password"
-        error={state.fieldErrors?.confirmPassword}
-      />
-      <div className="max-w-xs">
-        <SubmitButton
-          label={t("profile.savePassword")}
-          pendingLabel={t("profile.changingPassword")}
-        />
-      </div>
-    </form>
-  );
-}
-
-export default function ProfilePage({
-  email,
-  canChangePassword,
-}: {
-  email: string;
-  canChangePassword: boolean;
-}) {
+export default function ProfilePage() {
   const { language, t } = useLanguage();
   const enrollmentLabel = (type: EnrollmentType) =>
     t(
@@ -812,18 +736,6 @@ export default function ProfilePage({
             ) : null}
           </div>
         </form>
-
-        <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-          <h2 className="text-xl font-semibold text-slate-950 dark:text-white">
-            {t(canChangePassword ? "profile.changePassword" : "profile.accountSecurity")}
-          </h2>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {t("profile.signedInAs", { email })}
-          </p>
-          <div className="mt-5">
-            <PasswordSection canChangePassword={canChangePassword} />
-          </div>
-        </section>
       </div>
     </PageShell>
   );

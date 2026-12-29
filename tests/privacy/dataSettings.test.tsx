@@ -5,7 +5,10 @@ import { legalCopy } from "@/lib/legal/copy";
 import { requireUser } from "@/lib/auth/session";
 import SettingsRoute from "@/app/(app)/settings/page";
 
-vi.mock("@/lib/auth/session", () => ({ requireUser: vi.fn() }));
+vi.mock("@/lib/auth/session", () => ({
+  requireUser: vi.fn(async () => ({ email: "test@example.invalid", app_metadata: { provider: "email" } })),
+}));
+vi.mock("@/app/(app)/profile/actions", () => ({ changePasswordAction: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 vi.mock("@/app/privacy/actions", () => ({
   deleteAccountAction: vi.fn(),
@@ -22,7 +25,9 @@ it.each([true, false])("keeps data controls behind login with deletion enabled=%
   const html = renderToStaticMarkup(await SettingsRoute());
   expect(requireUser).toHaveBeenCalledWith("/settings");
   expect(html).toContain(translate("tr", "settings.title"));
-  expect(html).toMatch(/<details[^>]*>/);
+  expect(html.match(/<details[^>]*>/g)).toHaveLength(2);
+  expect(html).toContain(translate("tr", "profile.changePassword"));
+  expect(html).toContain('name="currentPassword"');
   expect(html).not.toMatch(/<details[^>]* open/);
   const copy = legalCopy.tr.controls;
   expect(html).toContain(translate("tr", "settings.dataPrivacy"));
@@ -31,4 +36,13 @@ it.each([true, false])("keeps data controls behind login with deletion enabled=%
   expect(html).toContain(copy.exportAccount);
   expect(html).toContain(enabled ? copy.delete : copy.unavailable);
   expect(html.includes('id="privacy-password"')).toBe(enabled);
+});
+
+it("shows provider guidance instead of a password form for managed accounts", async () => {
+  vi.mocked(requireUser, { partial: true }).mockResolvedValueOnce({
+    app_metadata: { provider: "google" },
+  });
+  const html = renderToStaticMarkup(await SettingsRoute());
+  expect(html).toContain(translate("tr", "profile.managedPassword"));
+  expect(html).not.toContain('name="currentPassword"');
 });

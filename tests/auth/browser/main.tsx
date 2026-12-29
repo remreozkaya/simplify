@@ -15,14 +15,14 @@ import { EMPTY_PROFILE } from "@/lib/profile/types";
 import "@/app/globals.css";
 
 const mode = new URLSearchParams(location.search).get("mode");
-const Form = mode === "profile" ? <ProfileProvider initialProfile={EMPTY_PROFILE}><ProfilePage email="fixture@example.invalid" canChangePassword /></ProfileProvider> : mode === "login" ? <LoginForm nextPath="/" /> : mode === "forgot" ? <ForgotPasswordForm /> : mode === "reset" ? <ResetPasswordForm /> : <SignupForm />;
+const Form = mode === "profile" ? <ProfileProvider initialProfile={EMPTY_PROFILE}><ProfilePage /></ProfileProvider> : mode === "login" ? <LoginForm nextPath="/" /> : mode === "forgot" ? <ForgotPasswordForm /> : mode === "reset" ? <ResetPasswordForm /> : <SignupForm />;
 // Isolated fixture storage; production requires account hydration.
 bindAcademicStorage(window.localStorage);
 createRoot(document.getElementById("root")!).render(
   mode === "navigation" || mode === "settings" ? (
     <ProfileProvider initialProfile={EMPTY_PROFILE}>
       <AppNavigation />
-      {mode === "settings" ? <SettingsPage deletionAvailable={false} /> : <Home />}
+      {mode === "settings" ? <SettingsPage email="fixture@example.invalid" canChangePassword deletionAvailable={false} /> : <Home />}
     </ProfileProvider>
   ) : (
     <main className={mode === "profile" ? "mx-auto p-4" : "mx-auto max-w-md p-4"}>
