@@ -30,6 +30,8 @@ const runtimeMessages: Record<string, string> = {
   "Profile saved.": "Profil kaydedildi.",
   "Eligibility for the selected secondary curriculum could not be verified. Review the official main-program associations.":
     "Seçilen ikincil ders planı için uygunluk doğrulanamadı. Resmî anadal programı ilişkilerini inceleyin.",
+  "Check your inbox for a confirmation link or sign in if you already have an account.": "Onay bağlantısı için e-postanızı kontrol edin. Zaten hesabınız varsa giriş yapın.",
+  "Password changed. Sign out on your other devices.": "Parola değiştirildi. Diğer cihazlarınızdaki oturumları kapatın.",
   "Password changed.": "Parola değiştirildi.",
   "The request failed.": "İstek başarısız oldu.",
   "Faculties could not be loaded.": "Fakülteler yüklenemedi.",

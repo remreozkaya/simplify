@@ -159,7 +159,7 @@ const en = {
     confirmPassword: "Confirm Password",
     welcome: "Log in",
     signupTitle: "Create an account",
-    signupDescription: "You’ll be signed in automatically when you create your account.",
+    signupDescription: "Use an email address you can verify.",
     resetTitle: "Reset your password",
     sendReset: "Send reset link",
     sendingLink: "Sending link…",

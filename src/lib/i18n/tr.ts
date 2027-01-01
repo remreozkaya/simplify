@@ -155,7 +155,7 @@ const tr = {
     confirmPassword: "Parolayı Doğrula",
     welcome: "Giriş yap",
     signupTitle: "Hesap oluştur",
-    signupDescription: "Hesabınızı oluşturduğunuzda otomatik olarak giriş yapacaksınız.",
+    signupDescription: "Doğrulayabileceğiniz bir e-posta adresi kullanın.",
     resetTitle: "Parolanızı sıfırlayın",
     sendReset: "Sıfırlama bağlantısı gönder",
     sendingLink: "Bağlantı gönderiliyor…",

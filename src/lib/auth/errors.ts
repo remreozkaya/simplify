@@ -47,9 +47,8 @@ export function classifyAuthError(error: ProviderError | null): AuthErrorKind {
 export function getLoginErrorMessage(kind: AuthErrorKind) {
   switch (kind) {
     case "invalid_credentials":
-      return "Invalid email or password.";
     case "unverified":
-      return "Unable to sign in. Try resetting your password.";
+      return "Invalid email or password.";
     case "rate_limited":
       return "Too many attempts. Please wait a moment and try again.";
     default:

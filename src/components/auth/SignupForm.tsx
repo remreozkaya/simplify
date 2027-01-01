@@ -24,7 +24,7 @@ export default function SignupForm() {
     <div className="space-y-6">
       <Link href="/legal/terms" className="text-sm font-semibold text-blue-700 underline dark:text-blue-300"><TermsLabel /></Link>
       <form ref={formRef} action={action} className="space-y-5" noValidate>
-        <AuthMessage message={state.message} />
+        <AuthMessage tone={state.status === "success" ? "success" : "error"} message={state.message} />
         <CollectionNotice kind="account" />
         <EmailInput error={state.fieldErrors?.email} />
         <PasswordInput

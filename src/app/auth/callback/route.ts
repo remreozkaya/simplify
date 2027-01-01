@@ -1,3 +1,4 @@
+import { recoveryProof } from "@/lib/auth/recovery";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
@@ -55,8 +56,16 @@ export async function GET(request: NextRequest) {
 
     const cookieStore = await cookies();
     if (resetting && recoveryUserId) {
-      cookieStore.set(RECOVERY_COOKIE, recoveryUserId, secureCookieOptions(RECOVERY_MAX_AGE));
-      return NextResponse.redirect(new URL(nextPath, url.origin));
+      try {
+        const claims = (await supabase.auth.getClaims()).data?.claims;
+        if (claims?.sub === recoveryUserId && typeof claims.session_id === "string" && claims.session_id) {
+          const proof = await recoveryProof(recoveryUserId, claims.session_id);
+          cookieStore.set(RECOVERY_COOKIE, proof, secureCookieOptions(RECOVERY_MAX_AGE));
+          return NextResponse.redirect(new URL(nextPath, url.origin));
+        }
+      } catch {
+        // Fall through and discard the temporary session if proof issuance failed.
+      }
     }
 
     cookieStore.delete(RECOVERY_COOKIE);

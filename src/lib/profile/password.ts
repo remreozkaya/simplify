@@ -3,9 +3,9 @@ import { z } from "zod";
 import { passwordSchema } from "@/lib/auth/validation";
 
 export const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, "Current password is required."),
+  currentPassword: z.string().min(1, "Current password is required.").max(128, "Password must contain no more than 128 characters."),
   newPassword: passwordSchema,
-  confirmPassword: z.string(),
+  confirmPassword: z.string().max(128, "Password must contain no more than 128 characters."),
 }).superRefine((value, context) => {
   if (value.newPassword !== value.confirmPassword) {
     context.addIssue({ code: "custom", path: ["confirmPassword"], message: "Passwords do not match." });

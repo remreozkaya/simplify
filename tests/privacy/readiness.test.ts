@@ -16,7 +16,7 @@ function configured() {
   for (const review of Object.keys(config.reviews)) config.reviews[review] = true;
   return config;
 }
-const env = { SUPABASE_SECRET_KEY: 'test-only', NEXT_PUBLIC_SUPABASE_URL: 'https://test.supabase.co', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture', NEXT_PUBLIC_SITE_URL: 'https://test.invalid' };
+const env = { RECOVERY_SIGNING_KEY: 't'.repeat(43), SUPABASE_SECRET_KEY: 'test-only', NEXT_PUBLIC_SUPABASE_URL: 'https://test.supabase.co', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture', NEXT_PUBLIC_SITE_URL: 'https://test.invalid' };
 describe('legal launch guard and translations', () => {
   it('fails closed for unresolved owner facts and credentials', () => {
     const incomplete = configured();

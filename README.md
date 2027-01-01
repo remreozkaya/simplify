@@ -51,7 +51,7 @@ These Supabase values identify the public project. Account deletion additionally
 ### Supabase setup
 
 1. Create a Supabase project and enable email/password authentication.
-2. Disable **Confirm email** under Authentication → Sign In / Providers. Supabase automatically confirms new email accounts and returns a session on signup. This does not establish mailbox ownership.
+2. Enable **Confirm email** in Supabase Auth. Configure SMTP and the callback URL. Set a separate server-only RECOVERY_SIGNING_KEY (32 random bytes encoded as base64). Reverify previously auto-confirmed accounts before launch.
 3. Set the authentication **Site URL** to your app origin and allow `/auth/callback` on each local or deployed origin, for example `http://localhost:3000/auth/callback`.
 4. Set `NEXT_PUBLIC_SITE_URL` to that origin without a trailing slash. The production gate requires this explicit HTTPS origin even when Vercel provides a runtime fallback.
 5. Configure production SMTP before launch. Password recovery emails use Supabase's email delivery.

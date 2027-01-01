@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const mocks = vi.hoisted(() => ({
-  createClient: vi.fn(), signInWithPassword: vi.fn(), signUp: vi.fn(), signOut: vi.fn(),
+  getClaims: vi.fn(), createClient: vi.fn(), signInWithPassword: vi.fn(), signUp: vi.fn(), signOut: vi.fn(),
   resetPasswordForEmail: vi.fn(), getUser: vi.fn(), updateUser: vi.fn(),
   exchangeCodeForSession: vi.fn(), verifyOtp: vi.fn(), revalidatePath: vi.fn(),
   cookieValues: new Map<string, string>(), setCookie: vi.fn(), deleteCookie: vi.fn(),
@@ -19,6 +19,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 import { forgotPasswordAction, loginAction, logoutAction, resetPasswordAction, signupAction } from "@/app/auth/actions";
 import { GET as authCallback } from "@/app/auth/callback/route";
 import { changePasswordAction } from "@/app/(app)/profile/actions";
+import { recoveryProof } from "@/lib/auth/recovery";
 import { RECOVERY_COOKIE, REMEMBER_COOKIE, REMEMBER_MAX_AGE } from "@/lib/auth/cookies";
 
 const idle = { status: "idle" as const };
@@ -37,6 +38,8 @@ const rememberCases: Record<string, string>[] = [{}, { remember: "on" }];
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.cookieValues.clear();
+  vi.stubEnv("RECOVERY_SIGNING_KEY", "t".repeat(43));
+  mocks.getClaims.mockResolvedValue({ data: { claims: { sub: verified.id, session_id: "fixture" } } });
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "http://localhost:3000");
   mocks.createClient.mockResolvedValue({ auth: mocks });
   mocks.signInWithPassword.mockResolvedValue({ data: { user: verified }, error: null });
@@ -56,7 +59,7 @@ describe("isolated authentication action integration", () => {
   it("keeps the signup session and redirects directly to the dashboard", async () => {
     mocks.signUp.mockResolvedValue({ data: { session: { user: verified } }, error: null });
     await expect(signupAction(idle, signup())).rejects.toThrow(/^REDIRECT:\/$/);
-    expect(mocks.signUp).toHaveBeenCalledWith({ email: verified.email, password: "NewPassword123!" });
+    expect(mocks.signUp).toHaveBeenCalledWith({ email: verified.email, password: "NewPassword123!", options: { emailRedirectTo: "http://localhost:3000/auth/callback?next=%2Flogin" } });
     expect(mocks.createClient).toHaveBeenCalledWith({ remember: false });
     expect(mocks.signOut).not.toHaveBeenCalled();
     expect(mocks.deleteCookie).toHaveBeenCalledWith(RECOVERY_COOKIE);
@@ -66,7 +69,7 @@ describe("isolated authentication action integration", () => {
 
   it.each([null, { code: "user_already_exists", status: 422 }])("never enters the app without a signup session (%j)", async error => {
     mocks.signUp.mockResolvedValue({ data: { session: null }, error });
-    expect(await signupAction(idle, signup())).toEqual({ status: "error", message: "Unable to create your account right now. Try again." });
+    expect(await signupAction(idle, signup())).toEqual({ status: "success", message: "Check your inbox for a confirmation link or sign in if you already have an account." });
     expect(mocks.setCookie).not.toHaveBeenCalled();
   });
 
@@ -91,7 +94,7 @@ describe("isolated authentication action integration", () => {
 
   it("ends an unverified login session before any application redirect or remember write", async () => {
     mocks.signInWithPassword.mockResolvedValue({ data: { user: { ...verified, email_confirmed_at: null } }, error: null });
-    expect(await loginAction(idle, login())).toMatchObject({ status: "error", message: "Unable to sign in. Try resetting your password." });
+    expect(await loginAction(idle, login())).toMatchObject({ status: "error", message: "Invalid email or password." });
     expect(mocks.signOut).toHaveBeenCalledOnce();
     expect(mocks.setCookie).not.toHaveBeenCalled();
   });
@@ -114,14 +117,31 @@ describe("isolated authentication action integration", () => {
   });
 
   it("refuses password reset with an expired provider session despite a recovery cookie", async () => {
-    mocks.cookieValues.set(RECOVERY_COOKIE, verified.id);
+    mocks.cookieValues.set(RECOVERY_COOKIE, await recoveryProof(verified.id, "fixture"));
     mocks.getUser.mockResolvedValue({ data: { user: null }, error: { code: "session_expired" } });
     expect(await resetPasswordAction(idle, reset())).toMatchObject({ status: "error", message: "This password reset link is invalid or has expired." });
     expect(mocks.updateUser).not.toHaveBeenCalled();
   });
 
+  it("rejects unsigned, expired, cross-session and cross-user proofs", async () => {
+    vi.useFakeTimers();
+    const expired = await recoveryProof(verified.id, "fixture");
+    vi.advanceTimersByTime(901_000);
+    for (const value of [verified.id, expired, await recoveryProof(verified.id, "another"), await recoveryProof("other", "fixture")]) {
+      mocks.cookieValues.set(RECOVERY_COOKIE, value);
+      expect(await resetPasswordAction(idle, reset())).toMatchObject({ status: "error" });
+    }
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+  });
+
+  it("throttles repeated login attempts before contacting the provider", async () => {
+    mocks.signInWithPassword.mockResolvedValue({ error: { status: 400 } });
+    for (let i = 0; i < 13; i++) await loginAction(idle, login({ email: "limit@example.test" }));
+    expect(mocks.signInWithPassword).toHaveBeenCalledTimes(12);
+  });
+
   it("updates recovery password, ends the temporary session and removes auth cookies", async () => {
-    mocks.cookieValues.set(RECOVERY_COOKIE, verified.id);
+    mocks.cookieValues.set(RECOVERY_COOKIE, await recoveryProof(verified.id, "fixture"));
     mocks.cookieValues.set("sb-disposable-auth-token.0", "fixture");
     await expect(resetPasswordAction(idle, reset())).rejects.toThrow("REDIRECT:/reset-password?updated=1");
     expect(mocks.updateUser).toHaveBeenCalledWith({ password: "NewPassword123!" });
@@ -153,6 +173,7 @@ describe("isolated authentication action integration", () => {
     expect(await changePasswordAction(idle, change())).toEqual({ status: "success", message: "Password changed." });
     expect(mocks.signInWithPassword).toHaveBeenCalledWith({ email: verified.email, password: "Current123!" });
     expect(mocks.updateUser).toHaveBeenCalledWith({ password: "NewPassword123!" });
+    expect(mocks.signOut).toHaveBeenCalledWith({ scope: "others" });
     expect(mocks.signInWithPassword.mock.invocationCallOrder[0]).toBeLessThan(mocks.updateUser.mock.invocationCallOrder[0]);
   });
 
@@ -211,14 +232,14 @@ describe("isolated authentication action integration", () => {
     mocks.verifyOtp.mockResolvedValue({ data: { user: verified }, error: null });
     const response = await authCallback(new NextRequest("http://localhost:3000/auth/callback?token_hash=fixture&type=recovery&next=%2Freset-password"));
     expect(response.headers.get("location")).toBe("http://localhost:3000/reset-password");
-    expect(mocks.setCookie).toHaveBeenCalledWith(RECOVERY_COOKIE, verified.id, expect.objectContaining({ maxAge: 900, httpOnly: true }));
+    expect(mocks.setCookie).toHaveBeenCalledWith(RECOVERY_COOKIE, expect.any(String), expect.objectContaining({ maxAge: 900, httpOnly: true }));
   });
 
   it("opens a bounded recovery session after successful callback", async () => {
     mocks.exchangeCodeForSession.mockResolvedValue({ data: { user: verified, redirectType: "recovery" }, error: null });
     const response = await authCallback(new NextRequest("http://localhost:3000/auth/callback?code=fixture&next=%2Freset-password"));
     expect(response.headers.get("location")).toBe("http://localhost:3000/reset-password");
-    expect(mocks.setCookie).toHaveBeenCalledWith(RECOVERY_COOKIE, verified.id, expect.objectContaining({ maxAge: 900, httpOnly: true }));
+    expect(mocks.setCookie).toHaveBeenCalledWith(RECOVERY_COOKIE, expect.any(String), expect.objectContaining({ maxAge: 900, httpOnly: true }));
     expect(mocks.signOut).not.toHaveBeenCalled();
   });
 

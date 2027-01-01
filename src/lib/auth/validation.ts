@@ -14,16 +14,16 @@ export const passwordSchema = z
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Password is required."),
+  password: z.string().min(1, "Password is required.").max(128, "Password must contain no more than 128 characters."),
   remember: z.boolean(),
-  next: z.string().optional(),
+  next: z.string().max(2048).catch("/").optional(),
 });
 
 export const signupSchema = z
   .object({
     email: emailSchema,
     password: passwordSchema,
-    confirmPassword: z.string(),
+    confirmPassword: z.string().max(128, "Password must contain no more than 128 characters."),
   })
   .refine((value) => value.password === value.confirmPassword, {
     path: ["confirmPassword"],
@@ -35,7 +35,7 @@ export const emailOnlySchema = z.object({ email: emailSchema });
 export const resetPasswordSchema = z
   .object({
     password: passwordSchema,
-    confirmPassword: z.string(),
+    confirmPassword: z.string().max(128, "Password must contain no more than 128 characters."),
   })
   .refine((value) => value.password === value.confirmPassword, {
     path: ["confirmPassword"],

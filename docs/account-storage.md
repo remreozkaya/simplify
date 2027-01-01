@@ -4,7 +4,7 @@
 
 1. Open the intended Supabase project's SQL Editor.
 2. Run `supabase/migrations/202610260001_academic_records.sql` once, or apply it through your normal Supabase migration workflow.
-3. Disable **Confirm email** so signup returns a session immediately. Keep the existing public Supabase URL/key configuration. Normal academic reads/writes need no administrative secret.
+3. Enable **Confirm email** in Supabase Auth. Configure SMTP and the callback URL. Set a separate server-only RECOVERY_SIGNING_KEY (32 random bytes encoded as base64). Reverify previously auto-confirmed accounts before launch.
 4. Deploy the app only after the migration succeeds. If the table/function is unavailable, the app displays an account-storage error with retry and does not autosave empty data over missing cloud state.
 5. Use two disposable verified test accounts to check account isolation, and two browser contexts to check save/restore and conflict handling against the deployed project.
 
