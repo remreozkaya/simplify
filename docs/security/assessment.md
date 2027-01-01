@@ -35,6 +35,8 @@ Severity is a prioritization of control gaps. Package counts include transitive 
 
 No confirmed Critical finding in this scope. S02 remains a release blocker. This assessment does not rule out undiscovered issues.
 
+The initial CodeQL run reported five High warnings in test-only markup assertions and one Medium warning in bookmarklet construction. The test assertions now read parsed DOM text. Validated CRN digits are embedded in a restricted Base64 alphabet and decoded as data. Base64 provides no confidentiality. CI also evaluates SARIF severity after upload and blocks High and Critical results.
+
 ## Standards and verification
 
 The review uses [OWASP Top 10 2025](https://owasp.org/Top10/), [API Top 10 2023](https://owasp.org/API-Security/), [WSTG stable 4.2](https://owasp.org/www-project-web-security-testing-guide/), [CWE Top 25](https://cwe.mitre.org/top25/), [NIST SSDF](https://csrc.nist.gov/projects/ssdf) and [CIS Controls v8.1](https://www.cisecurity.org/controls) for prioritization. New passwords require 15 characters in the application, following [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html). Legacy login remains available.
@@ -54,6 +56,6 @@ No application file uploads, Docker deployment, app-admin login, custom password
 
 ## Local verification record
 
-113 files and 1,264 Vitest tests passed on the final SQL and application changes. The local production-mode build, typecheck, lint, license check, dependency audit and four Chrome suites passed. Compiled public pages used TR and EN. Academic, account and calendar browser suites used synthetic fixtures. The two local duplicate files outside Git were excluded. The PGlite snapshot exercise covers academic rows in isolation. It does not prove full provider disaster recovery or concurrent multi-connection behavior.
+114 files and 1,265 Vitest tests passed on the final SQL and application changes. The local production-mode build, typecheck, lint, license check, dependency audit and four Chrome suites passed. Compiled public pages used TR and EN. Academic, account and calendar browser suites used synthetic fixtures. The two local duplicate files outside Git were excluded. The PGlite snapshot exercise covers academic rows in isolation. It does not prove full provider disaster recovery or concurrent multi-connection behavior.
 
 The lockfile CycloneDX inventory contained 548 components. A two-export local adapter retains Cheerio's older predicate API while sourcing patched domutils 4.2.0. Revisit overrides for css-what 8.1.0, parse5 8.1.1 and domutils on every Cheerio update. Keep tracking the transitive whatwg-encoding deprecation. The production readiness command still rejects missing operator facts, reviews and credentials. Follow the [operations checklist](operations.md).

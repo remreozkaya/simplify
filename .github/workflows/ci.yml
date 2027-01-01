@@ -86,3 +86,7 @@ jobs:
           languages: javascript-typescript
           build-mode: none
       - uses: github/codeql-action/analyze@1ae25a2e63a270ed588caaa7e9f2d4e9e29179c2 # v4
+        with:
+          output: ${{ runner.temp }}/results
+      - name: Block high and critical CodeQL results
+        run: node scripts/check-codeql.mjs "$RUNNER_TEMP/results"
