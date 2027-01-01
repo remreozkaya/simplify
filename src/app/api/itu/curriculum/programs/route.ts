@@ -1,3 +1,4 @@
+import { curriculumProgramCodeSchema } from "@/lib/itu/curriculum/schemas";
 import { NextRequest, NextResponse } from "next/server";
 
 import { ItuObsUpstreamError } from "@/lib/itu/errors";
@@ -8,7 +9,9 @@ import { getCurriculumPlans } from "@/lib/itu/curriculum/services/getCurriculumP
 export async function GET(request: NextRequest) {
   const facultyId = request.nextUrl.searchParams.get("facultyId")?.trim();
   const planType = request.nextUrl.searchParams.get("planType") as ItuPlanType | null;
-  const primaryProgramCode = request.nextUrl.searchParams.get("primaryProgramCode") ?? undefined;
+  const primary = curriculumProgramCodeSchema.optional().safeParse(request.nextUrl.searchParams.get("primaryProgramCode") ?? undefined);
+  if (!primary.success) return NextResponse.json({ error: { code: "INVALID_PROGRAM_CODE" } }, { status: 400 });
+  const primaryProgramCode = primary.data;
   if (!facultyId || !planType || !["undergraduate", "cap", "yandal"].includes(planType)) {
     return NextResponse.json({ error: { code: "INVALID_FILTER", message: "Select a valid faculty and plan type." } }, { status: 400 });
   }

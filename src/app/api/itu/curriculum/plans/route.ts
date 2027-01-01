@@ -16,7 +16,9 @@ export async function GET(request: NextRequest) {
     );
   }
   const planType = request.nextUrl.searchParams.get("planType") as ItuPlanType | null;
-  const primaryProgramCode = request.nextUrl.searchParams.get("primaryProgramCode") ?? undefined;
+  const primary = curriculumProgramCodeSchema.optional().safeParse(request.nextUrl.searchParams.get("primaryProgramCode") ?? undefined);
+  if (!primary.success) return NextResponse.json({ error: { code: "INVALID_PROGRAM_CODE" } }, { status: 400 });
+  const primaryProgramCode = primary.data;
   if (!planType || !["undergraduate", "cap", "yandal"].includes(planType)) {
     return NextResponse.json({ error: { code: "INVALID_PLAN_TYPE", message: "A valid curriculum type is required." } }, { status: 400 });
   }

@@ -32,9 +32,11 @@ describe('verified academic storage boundary', () => {
     expect(mocks.read).toHaveBeenCalledWith('user_id', owner);
     expect(response.headers.get('cache-control')).toContain('no-store');
   });
-  it('ignores a supplied ownership target and writes through revision comparison', async () => {
+  it('rejects a supplied ownership target and writes through revision comparison', async () => {
     const response = await PUT(request('PUT', { key: 'simplify-weekly-programs', payload: [], revision: 0, user_id: 'victim' }));
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(400);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+    expect((await PUT(request('PUT', { key: 'simplify-weekly-programs', payload: [], revision: 0 }))).status).toBe(200);
     expect(mocks.rpc).toHaveBeenCalledWith('save_academic_record', { p_key: 'simplify-weekly-programs', p_payload: [], p_revision: 0 });
   });
   it('returns conflict rather than overwriting stale records', async () => {
@@ -44,6 +46,8 @@ describe('verified academic storage boundary', () => {
   it('rejects invalid documents, oversized bodies and cross-origin writes', async () => {
     expect((await PUT(request('PUT', { key: 'simplify-theme', payload: 'dark', revision: 0 }))).status).toBe(400);
     const foreign = request('PUT', {});
+    foreign.headers.delete('origin');
+    expect((await PUT(foreign.clone())).status).toBe(403);
     foreign.headers.set('origin', 'https://foreign.test');
     expect((await PUT(foreign)).status).toBe(403);
     const huge = request('PUT', { payload: 'x'.repeat(1100000) });

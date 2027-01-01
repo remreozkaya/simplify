@@ -3,12 +3,12 @@
 ## Install before deploying
 
 1. Open the intended Supabase project's SQL Editor.
-2. Run `supabase/migrations/202610260001_academic_records.sql` once, or apply it through your normal Supabase migration workflow.
+2. Apply pending migrations in filename order. Existing installations with the original academic table need only `202701010001_record_writes.sql`. Reconcile manual migration history first.
 3. Enable **Confirm email** in Supabase Auth. Configure SMTP and the callback URL. Set a separate server-only RECOVERY_SIGNING_KEY (32 random bytes encoded as base64). Reverify previously auto-confirmed accounts before launch.
 4. Deploy the app only after the migration succeeds. If the table/function is unavailable, the app displays an account-storage error with retry and does not autosave empty data over missing cloud state.
 5. Use two disposable verified test accounts to check account isolation, and two browser contexts to check save/restore and conflict handling against the deployed project.
 
-The SQL Editor runs the migration with database-owner privileges. Never paste credentials into source control or expose the service-role/secret key to the browser. The migration was applied manually through the Supabase SQL Editor on 26 October 2026 to project `kbydlevgbozichdqkeml` (the project configured by this app). Live verification confirmed the table, row-level security, three owner policies, invoker save function, restricted privileges, and account-deletion cascade. The new table contained zero documents after installation. If you later introduce CLI migration-history tracking, reconcile this manually applied version before attempting to replay it.
+The SQL Editor runs the migration with database-owner privileges. Never paste credentials into source control or expose the service-role/secret key to the browser. The second migration removes direct writes. Review its security-definer function on staging. It pins the search path and scopes both writes to the caller identity. Verify grants and ownership after every migration.
 
 ## What is saved
 

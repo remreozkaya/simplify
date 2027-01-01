@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { MAX_DOCUMENT_BYTES, validateRecord } from '@/lib/academic/records';
 import { ACADEMIC_KEYS } from '@/lib/academic/keys';
 
-const writeSchema = z.object({ key: z.enum(ACADEMIC_KEYS), payload: z.unknown(), revision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER - 1) });
+const writeSchema = z.strictObject({ key: z.enum(ACADEMIC_KEYS), payload: z.unknown(), revision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER - 1) });
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 async function session(request: Request) {
   const client = await createClient();
@@ -30,25 +30,22 @@ async function readBody(request: Request) {
   if (Number(request.headers.get('content-length')) > max) throw new RangeError();
   const reader = request.body?.getReader();
   if (!reader) return undefined;
-  const chunks: Uint8Array[] = [];
+  const buffer = new Uint8Array(max);
   let size = 0;
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
     if (size > max) { await reader.cancel(); throw new RangeError(); }
-    chunks.push(value);
+    buffer.set(value, size - value.byteLength);
   }
-  const buffer = new Uint8Array(size);
-  let offset = 0;
-  for (const chunk of chunks) { buffer.set(chunk, offset); offset += chunk.byteLength; }
-  return JSON.parse(new TextDecoder().decode(buffer));
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, size)));
 }
 
 export async function PUT(request: Request) {
   try {
     const origin = request.headers.get('origin');
-    if (origin && origin !== new URL(request.url).origin) return reply({ error: 'invalid_origin' }, 403);
+    if (!origin || origin !== new URL(request.url).origin) return reply({ error: 'invalid_origin' }, 403);
     const mediaType = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
     if (mediaType !== 'application/json') return reply({ error: 'invalid_content_type' }, 415);
     const auth = await session(request);

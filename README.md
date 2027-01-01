@@ -56,7 +56,7 @@ These Supabase values identify the public project. Account deletion additionally
 4. Set `NEXT_PUBLIC_SITE_URL` to that origin without a trailing slash. The production gate requires this explicit HTTPS origin even when Vercel provides a runtime fallback.
 5. Configure production SMTP before launch. Password recovery emails use Supabase's email delivery.
 
-Apply `supabase/migrations/202610260001_academic_records.sql` in the intended Supabase project before running the protected workspace. Academic work is stored in the RLS-protected `academic_records` table. Profile details and degree program enrollments remain in Supabase Auth user metadata. See [account storage setup and recovery](docs/account-storage.md). Password recovery returns through `/auth/callback`. Keep the provider's recovery links intact if customizing email templates.
+Apply pending SQL files from `supabase/migrations/` in order in the intended Supabase project before running the protected workspace. Academic work is stored in the RLS-protected `academic_records` table. Profile details and degree program enrollments remain in Supabase Auth user metadata. See [account storage setup and recovery](docs/account-storage.md). Password recovery returns through `/auth/callback`. Keep the provider's recovery links intact if customizing email templates.
 
 **Remember me** controls persistent versus session-only auth cookies. Browser session restoration may retain session cookies. Passwords and auth tokens are not copied into application `localStorage`.
 
