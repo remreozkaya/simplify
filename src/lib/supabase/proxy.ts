@@ -9,8 +9,9 @@ import {
 import { getRouteDecision } from "@/lib/auth/redirects";
 
 export async function updateSession(request: NextRequest) {
-  // Legal information is public and requires no provider session refresh.
-  if (request.nextUrl.pathname === "/legal" || request.nextUrl.pathname.startsWith("/legal/")) {
+  // The liveness probe must work even during an auth provider outage.
+  const { pathname } = request.nextUrl;
+  if (pathname === "/api/health" || pathname === "/legal" || pathname.startsWith("/legal/")) {
     return NextResponse.next({ request });
   }
   const configured = isSupabaseConfigured();
