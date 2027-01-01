@@ -34,6 +34,15 @@ describe('legal launch guard and translations', () => {
   ])('rejects invalid production origins %s', value => {
     expect(legalLaunchBlockers(configured(), { ...env, NEXT_PUBLIC_SITE_URL: value })).toEqual(['server.NEXT_PUBLIC_SITE_URL']);
   });
+  it('requires a distinct server-only signing key', () => {
+    for (const patch of [
+      { RECOVERY_SIGNING_KEY: "" }, { RECOVERY_SIGNING_KEY: "short" },
+      { SUPABASE_SECRET_KEY: env.RECOVERY_SIGNING_KEY },
+      { NEXT_PUBLIC_RECOVERY_SIGNING_KEY: env.RECOVERY_SIGNING_KEY },
+    ]) {
+      expect(legalLaunchBlockers(configured(), { ...env, ...patch })).toContain("server.RECOVERY_SIGNING_KEY");
+    }
+  });
   it('rejects admin keys in the publishable key slot without logging them', () => {
     for (const key of ['sb_secret_fixture', env.SUPABASE_SECRET_KEY]) {
       expect(legalLaunchBlockers(configured(), { ...env, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key }))

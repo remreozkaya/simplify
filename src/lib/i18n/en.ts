@@ -131,7 +131,7 @@ const en = {
     currentPassword: "Current password",
     newPassword: "New password",
     confirmPassword: "Confirm new password",
-    passwordHint: "Use at least 8 characters.",
+    passwordHint: "Use at least 15 characters.",
     changePassword: "Change password",
     savePassword: "Save new password",
     changingPassword: "Changing password…",

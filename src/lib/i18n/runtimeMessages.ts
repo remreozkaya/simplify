@@ -12,7 +12,7 @@ const runtimeMessages: Record<string, string> = {
   "Passwords do not match.": "Parolalar eşleşmiyor.",
   "Current password is required.": "Mevcut parola gereklidir.",
   "Current password is incorrect.": "Mevcut parola yanlış.",
-  "Use at least 8 characters.": "En az 8 karakter kullanın.",
+  "Use at least 15 characters.": "En az 15 karakter kullanın.",
   "Check the highlighted fields and try again.":
     "Vurgulanan alanları kontrol edip yeniden deneyin.",
   "Check the highlighted password fields.":
@@ -54,8 +54,8 @@ const runtimeMessages: Record<string, string> = {
     "Ders satırı tanınan bir bölümün dışında görünüyor.",
   "Incomplete semester course row.": "Yarıyıl ders satırı eksik.",
   "Invalid email or password.": "E-posta veya parola yanlış.",
-  "Password must contain at least 8 characters.":
-    "Parola en az 8 karakter olmalıdır.",
+  "Password must contain at least 15 characters.":
+    "Parola en az 15 karakter olmalıdır.",
   "Password must contain no more than 128 characters.":
     "Parola en fazla 128 karakter olabilir.",
   "New password must be different from your current password.":

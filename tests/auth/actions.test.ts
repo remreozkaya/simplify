@@ -235,6 +235,15 @@ describe("isolated authentication action integration", () => {
     expect(mocks.setCookie).toHaveBeenCalledWith(RECOVERY_COOKIE, expect.any(String), expect.objectContaining({ maxAge: 900, httpOnly: true }));
   });
 
+  it("discards the recovery session if signing is unavailable", async () => {
+    vi.stubEnv("RECOVERY_SIGNING_KEY", "");
+    mocks.verifyOtp.mockResolvedValue({ data: { user: verified }, error: null });
+    const response = await authCallback(new NextRequest("http://localhost:3000/auth/callback?token_hash=fixture&type=recovery&next=%2Freset-password"));
+    expect(response.headers.get("location")).toContain("error=invalid");
+    expect(mocks.signOut).toHaveBeenCalledWith({ scope: "local" });
+    expect(mocks.setCookie).not.toHaveBeenCalled();
+  });
+
   it("opens a bounded recovery session after successful callback", async () => {
     mocks.exchangeCodeForSession.mockResolvedValue({ data: { user: verified, redirectType: "recovery" }, error: null });
     const response = await authCallback(new NextRequest("http://localhost:3000/auth/callback?code=fixture&next=%2Freset-password"));

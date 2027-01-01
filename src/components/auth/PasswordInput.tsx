@@ -39,7 +39,7 @@ export default function PasswordInput({
           name={name}
           type={visible ? "text" : "password"}
           required
-          minLength={autoComplete === "new-password" ? 8 : undefined}
+          minLength={autoComplete === "new-password" ? 15 : undefined}
           maxLength={128}
           autoComplete={autoComplete}
           onKeyDown={(event) => {

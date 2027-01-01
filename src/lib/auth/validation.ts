@@ -9,7 +9,7 @@ const emailSchema = z
 
 export const passwordSchema = z
   .string()
-  .min(8, "Password must contain at least 8 characters.")
+  .refine(value => Array.from(value).length >= 15, "Password must contain at least 15 characters.")
   .max(128, "Password must contain no more than 128 characters.");
 
 export const loginSchema = z.object({

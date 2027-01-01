@@ -27,6 +27,16 @@ describe("authentication form validation", () => {
     ).toBe(false);
   });
 
+  it("counts Unicode characters in new passwords and preserves legacy login", () => {
+    const email = "student@example.test";
+    for (const length of [14, 15]) {
+      const password = "🙂".repeat(length);
+      expect(signupSchema.safeParse({ email, password, confirmPassword: password }).success).toBe(length >= 15);
+    }
+    expect(loginSchema.safeParse({ email, password: "legacy", remember: false }).success).toBe(true);
+    expect(loginSchema.safeParse({ email, password: "a".repeat(129), remember: false }).success).toBe(false);
+  });
+
   it("rejects mismatched passwords", () => {
     expect(
       signupSchema.safeParse({

@@ -127,7 +127,7 @@ const tr = {
     currentPassword: "Mevcut parola",
     newPassword: "Yeni parola",
     confirmPassword: "Yeni parolayı doğrula",
-    passwordHint: "En az 8 karakter kullanın.",
+    passwordHint: "En az 15 karakter kullanın.",
     changePassword: "Parolayı değiştir",
     savePassword: "Yeni parolayı kaydet",
     changingPassword: "Parola değiştiriliyor…",

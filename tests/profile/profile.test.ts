@@ -90,12 +90,12 @@ describe("profile password validation", () => {
   });
 
   it("rejects confirmation mismatches and reusing the current password", () => {
-    expect(changePasswordSchema.safeParse({ currentPassword: "old-password", newPassword: "new-password", confirmPassword: "different" }).success).toBe(false);
-    expect(changePasswordSchema.safeParse({ currentPassword: "same-password", newPassword: "same-password", confirmPassword: "same-password" }).success).toBe(false);
+    expect(changePasswordSchema.safeParse({ currentPassword: "old-password", newPassword: "new-password-long", confirmPassword: "different" }).success).toBe(false);
+    expect(changePasswordSchema.safeParse({ currentPassword: "same-password-long", newPassword: "same-password-long", confirmPassword: "same-password-long" }).success).toBe(false);
   });
 
   it("accepts a valid password change without persisting password values", () => {
-    expect(changePasswordSchema.safeParse({ currentPassword: "old-password", newPassword: "new-password", confirmPassword: "new-password" }).success).toBe(true);
+    expect(changePasswordSchema.safeParse({ currentPassword: "old-password", newPassword: "new-password-long", confirmPassword: "new-password-long" }).success).toBe(true);
   });
 
   it("distinguishes local passwords from SSO-managed passwords", () => {
