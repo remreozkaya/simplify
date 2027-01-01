@@ -1,3 +1,4 @@
+import { load as parseMarkup } from "cheerio";
 import { readFileSync } from "node:fs";
 import { defaultReferenceId, loadSemesterReference } from "@/lib/curriculum/semesterReference";
 import { getCurriculumPlans } from "@/lib/itu/curriculum/services/getCurriculumPlans";
@@ -122,7 +123,8 @@ it.each([[5, ["2", "1", "2"]], [11, ["1", "2"]]] as const)(
         progress: emptyProgress(1), program: null,
         enrollment: { id: "main", type: "main", facultyId: "science", facultyName: "Science", educationLevel: "undergraduate", planType: "undergraduate", programCode: "TEST", programName: "Test", curriculumPlanId: 1, curriculumPlanName: "Test" },
       }}));
-      const headings = Array.from(html.matchAll(/<h3[^>]*>(.*?)<\/h3>/g), match => match[1].replace(/<[^>]+>/g, ""));
+      const $ = parseMarkup(html);
+      const headings = $("h3").toArray().map(node => $(node).text());
       expect(headings).toEqual(month === 5
         ? ["2025-2026 Spring", "2026-2027 Fall", "2026-2027 Spring"]
         : ["2026-2027 Fall", "2026-2027 Spring"]);

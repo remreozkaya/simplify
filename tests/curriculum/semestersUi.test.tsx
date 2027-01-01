@@ -1,3 +1,4 @@
+import { load as parseMarkup } from "cheerio";
 vi.mock("@/lib/academic/storage", () => ({ academicStorage: { getItem: (key: string) => globalThis.localStorage?.getItem(key) ?? null, setItem: (key: string, value: string) => globalThis.localStorage?.setItem(key, value), removeItem: (key: string) => globalThis.localStorage?.removeItem(key) } }));
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -36,7 +37,8 @@ it.each(["en", "tr"] as const)("renders saved projections before collapsible his
   expect(html).toContain('<option value="AA" selected="">AA</option>');
   expect(html).toContain(">3.29</span>");
   expect(html).toContain(">3.50</strong>");
-  const previousSemesterSummaries = [...html.matchAll(/<details class="[^"]*"><summary[^>]*>(.*?)<\/summary>/g)].map(match => match[1].replace(/<[^>]*>/g, ""));
+  const $ = parseMarkup(html);
+  const previousSemesterSummaries = $("details:not([open]) > summary").toArray().map(node => $(node).text());
   expect(previousSemesterSummaries).toHaveLength(2);
   expect(previousSemesterSummaries[0]).toContain(`${translate(language, "semesters.overallGpa")}: 3.29`);
   expect(previousSemesterSummaries[1]).toContain(`${translate(language, "semesters.overallGpa")}: 3.50`);

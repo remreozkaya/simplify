@@ -1,3 +1,4 @@
+import { load as parseMarkup } from "cheerio";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -71,15 +72,16 @@ for (const language of ["tr", "en"] as const) {
       expect(totals.requiredEnglishCredit).toBe(expectedMinimum);
       const expectedLabel = `${language === "tr" ? "Asgari İngilizce kredisi" : "Minimum English credit"}: ${expectedMinimum}.00`;
       const curriculumLabel = renderToStaticMarkup(createElement(MinimumEnglishCredit, { credit: totals.requiredEnglishCredit }));
-      expect(curriculumLabel.replace(/<[^>]*>/g, "")).toContain(expectedLabel);
+      expect(parseMarkup(curriculumLabel).root().text()).toContain(expectedLabel);
       const graduation = renderToStaticMarkup(createElement(ProgramAuditSection, { audit: {
         curriculum, progress, program: null,
         enrollment: { id: `audit-${source.id}`, type: "main", facultyId: source.facultyId, facultyName: "Faculty",
           educationLevel: "undergraduate", planType: "undergraduate", programCode: source.programCode,
           programName: source.programName, curriculumPlanId: source.id, curriculumPlanName: source.title },
       } }));
-      expect(graduation.replace(/<[^>]*>/g, "")).not.toContain(expectedLabel);
-      expect(graduation.replace(/<[^>]*>/g, "")).toContain(`0.00 / ${expectedMinimum}.00`);
+      const graduationText = parseMarkup(graduation).root().text();
+      expect(graduationText).not.toContain(expectedLabel);
+      expect(graduationText).toContain(`0.00 / ${expectedMinimum}.00`);
     },
   );
 }
