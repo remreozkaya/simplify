@@ -38,7 +38,8 @@ export function createCrnBookmarklet(selections: CourseSelection[], catalog: Fac
     }
     crns.push(section.crn);
   }
-  // Only submit after filling inputs; on Simplify the first submit is Sign Out.
-  const script = `(function(){if(window.location.origin!=="https://obs.itu.edu.tr")return;var crns=${JSON.stringify(crns)};var inputs=document.querySelectorAll("input[type='number']");var index=0;function isVisible(element){for(var current=element;current;current=current.parentElement){var style=window.getComputedStyle(current);if(style.display==="none"||style.visibility==="hidden")return false;}return true;}inputs.forEach(function(input){if(!input.disabled&&!input.readOnly&&isVisible(input)&&index<crns.length){input.value=crns[index];input.dispatchEvent(new Event("input",{bubbles:true}));index++;}});})();`;
+  // Embed data only in the Base64 alphabet. Decode as text and preserve leading zeros.
+  const encoded = btoa(crns.join(","));
+  const script = `(function(){if(window.location.origin!=="https://obs.itu.edu.tr")return;var crns=atob("${encoded}").split(",");var inputs=document.querySelectorAll("input[type='number']");var index=0;function isVisible(element){for(var current=element;current;current=current.parentElement){var style=window.getComputedStyle(current);if(style.display==="none"||style.visibility==="hidden")return false;}return true;}inputs.forEach(function(input){if(!input.disabled&&!input.readOnly&&isVisible(input)&&index<crns.length){input.value=crns[index];input.dispatchEvent(new Event("input",{bubbles:true}));index++;}});})();`;
   return { url: `javascript:${script}`, crns, error: null };
 }

@@ -104,7 +104,8 @@ try {
     await dialog.waitFor({ state: "detached" });
   }
   informationState = "available";
-  const crns = async () => JSON.parse((await link.getAttribute("href")).match(/var crns=(\[[^;]+\]);/)[1]);
+  const readCrns = url => atob(url.match(/var crns=atob\("([A-Za-z0-9+/=]+)"\)/)[1]).split(",");
+  const crns = async () => readCrns(await link.getAttribute("href"));
   assert.deepEqual(await crns(), ["00123", "98765"]);
   const snapshot = await link.getAttribute("href");
   await link.click();
@@ -153,7 +154,7 @@ try {
   const sections = field(/^CRN \/ Section$/);
   await sections.nth(1).selectOption("a2");
   assert.deepEqual(await crns(), ["98765", "00456"]);
-  assert.ok(snapshot.includes('["00123","98765"]'));
+  assert.deepEqual(readCrns(snapshot), ["00123", "98765"]);
   await courses.nth(1).selectOption("c");
   await credit("Credits: unavailable").waitFor();
   assert.equal(await link.getAttribute("href"), null);

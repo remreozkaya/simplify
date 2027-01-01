@@ -66,7 +66,7 @@ describe("CRN bookmarklet", () => {
     expect(first.crns).toEqual(["00123", "98765"]);
     expect(first.url).toMatch(/^javascript:/);
     expect(() => new Function(first.url!.slice("javascript:".length))).not.toThrow();
-    expect(JSON.parse(first.url!.match(/var crns=(\[[^;]+\]);/)![1])).toEqual(["00123", "98765"]);
+    expect(atob(first.url!.match(/var crns=atob\("([A-Za-z0-9+/=]+)"\)/)![1]).split(",")).toEqual(["00123", "98765"]);
   });
   it("disables empty plans and rejects incomplete or unsafe CRNs as a whole", () => {
     expect(createCrnBookmarklet([], catalog)).toMatchObject({ url: null, error: null });
