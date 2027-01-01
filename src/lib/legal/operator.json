@@ -6,7 +6,7 @@
   "privacyEmail": null,
   "kepAddress": null,
   "hosting": { "name": null, "locations": null },
-  "authentication": { "name": "Supabase Auth", "locations": null },
+  "authentication": { "name": "Supabase Auth", "locations": "Frankfurt (DE), eu-central-1" },
   "email": { "name": null, "locations": null },
   "retention": { "account": { "tr": null, "en": null }, "logs": { "tr": null, "en": null }, "requests": { "tr": null, "en": null }, "backups": { "tr": null, "en": null } },
   "transferDisclosure": { "tr": null, "en": null },
