@@ -4,11 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/check-legal-readiness.mjs --if-vercel-production",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:obs": "vitest run --mode obs",
+    "test:browser": "node tests/academic/browser/verify.mjs && node tests/auth/browser/verify.mjs && node tests/calendar/browser/verify.mjs",
     "equivalences:import": "node scripts/import-course-equivalences.mjs",
     "equivalences:report": "node scripts/import-course-equivalences.mjs --report",
     "course-information:audit": "node scripts/audit-course-information.mjs",
@@ -16,6 +19,8 @@
     "curricula:import": "node scripts/import-itu-curricula.mjs",
     "curricula:prerequisites": "node scripts/import-itu-curricula.mjs --prerequisites-only",
     "typecheck": "next typegen && tsc --noEmit",
+    "licenses:refresh": "node scripts/dependency-licenses.mjs --write",
+    "licenses:check": "node scripts/dependency-licenses.mjs",
     "legal:check": "node scripts/check-legal-readiness.mjs",
     "build:production": "npm run legal:check && npm run build"
   },
@@ -39,6 +44,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "^16.3.3",
+    "playwright": "1.66.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.9"

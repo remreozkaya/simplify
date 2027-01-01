@@ -1,0 +1,22 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: vars.SIMPLIFY_SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the public application
+        shell: bash
+        env:
+          SITE_URL: ${{ vars.SIMPLIFY_SITE_URL }}
+        run: |
+          curl --proto '=https' --fail --silent --show-error --max-time 15 --retry 2 "${SITE_URL%/}/api/health" | jq -e '.status == "ok"'
+          test "$(curl --proto '=https' --silent --show-error --max-time 15 --retry 2 --output /dev/null --write-out '%{http_code}' "${SITE_URL%/}/login")" = 200

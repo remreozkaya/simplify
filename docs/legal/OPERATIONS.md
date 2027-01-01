@@ -19,7 +19,15 @@ Edit `src/lib/legal/operator.json`, a **public** configuration. Never put creden
 
 Set a review flag to `true` **only after keeping supporting evidence**. These flags are an operational checklist, not legal certification. The gate cannot verify contract signatures, staffing, file permissions or mailbox monitoring.
 
-Run `npm run legal:check`; it exits nonzero while mandatory facts/reviews/credentials are missing, without printing secrets. Configure the actual deployment platform to use **`npm run build:production`**, which gates compilation on this check. Ordinary `npm run build` is for technical verification and can build draft pages; it must not be used as the launch command. No deployment platform configuration exists in the repository to enforce a remote platform's chosen command. Rerun the gate after every relevant change and before deploying.
+Run `npm run legal:check`; it exits nonzero while mandatory facts/reviews/credentials are missing, without printing secrets. Configure the actual deployment platform to use **`npm run build:production`**, which gates compilation on this check. Ordinary `npm run build` is for technical verification and can build draft pages; it must not be used as the launch command. The npm prebuild hook also runs the guard on Vercel production builds. Direct Next.js CLI calls bypass npm hooks. Confirm the actual host build command. Rerun the gate after every relevant change and before deploying.
+
+## Release verification
+
+- Run `npm run licenses:refresh` after dependency changes and review the inventory diff. CI compares the inventory with the lockfile. The inventory does not approve distribution rights.
+- In an isolated test environment, create two disposable accounts. Check signup, password recovery through the real SMTP provider, account separation, two-device saves and conflicts, export and hard deletion. Verify the deleted account's rows are gone and the second account is intact. Retain no credentials or student data in reports. See [account storage](../account-storage.md).
+- Run `npm run test:obs` with network access. Inspect warnings about unidentified prerequisite rows against OBS before relying on the affected recommendations.
+- After deployment, set the GitHub Actions repository variable `SIMPLIFY_SITE_URL` to the public HTTPS origin. Run the Uptime workflow manually once and verify failure notifications. The scheduled job runs twice per hour on the default branch and skips when the variable is unset. It checks the login page and `/api/health`, which intentionally makes no provider requests. Monitor authentication, email and storage separately.
+- Route server log events named `simplify.request_error` to the operator's alerting system. These contain a framework route template and operation type. Check platform logs and retention separately. The application hook cannot redact logs created by the host or by Next.js itself.
 
 ## Request handling runbook
 

@@ -56,9 +56,9 @@ function auditFixture(source: SourcePlan) {
 }
 
 it("covers all bundled mixed-language offerings without silently dropping plans missing from the policy registry", () => {
-  expect(mixedPlans).toHaveLength(228);
+  expect(mixedPlans).toHaveLength(230);
   expect(new Set(mixedPlans.map(source => source.programCode)).size).toBe(43);
-  expect(mixedPlans.map(source => source.id)).toEqual(expect.arrayContaining([2611, 2612, 2296, 1557, 1558]));
+  expect(mixedPlans.map(source => source.id)).toEqual(expect.arrayContaining([2611, 2612, 2296, 1557, 1558, 2683, 2727]));
 });
 
 for (const language of ["tr", "en"] as const) {

@@ -137,6 +137,15 @@ describe("Turkish and English localization", () => {
     );
   });
 
+  it("keeps Turkish day and month padded without overriding explicit formats", () => {
+    const date = new Date(2026, 0, 2, 12);
+    expect(formatDate("tr", date)).toBe("02.01.2026");
+    expect(formatDate("tr", date, { month: "long" })).toBe("Ocak");
+    const options = { dateStyle: "short", timeStyle: "short" } as const;
+    expect(formatDate("tr", date, options)).toBe(new Intl.DateTimeFormat("tr-TR", options).format(date));
+    expect(formatDate("en", date)).toBe(new Intl.DateTimeFormat("en").format(date));
+  });
+
   it.each([
     [0, "0.00"],
     [3, "3.00"],

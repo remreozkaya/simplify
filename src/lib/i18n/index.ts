@@ -77,9 +77,12 @@ export function formatDate(
   value: string | number | Date,
   options?: Intl.DateTimeFormatOptions,
 ) {
-  return new Intl.DateTimeFormat(localeFor(language), options).format(
-    new Date(value),
-  );
+  // ICU versions differ on zero-padding for the default Turkish date.
+  const defaultDate = language === "tr" &&
+    Object.keys(options ?? {}).every((key) => key === "timeZone");
+  return new Intl.DateTimeFormat(localeFor(language), defaultDate
+    ? { ...options, day: "2-digit", month: "2-digit", year: "numeric" }
+    : options).format(new Date(value));
 }
 
 const weekdayIndex: Record<string, number> = {

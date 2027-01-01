@@ -2,6 +2,7 @@ import { load } from "cheerio";
 import { readFile, writeFile, rename } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isValidCourseBranchCode } from "../src/lib/itu/courseCode.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 export const sources = {
@@ -87,6 +88,12 @@ export function buildRegistry(previous, catalog, official, legacy, schedules, se
       unrestrictedSentinels: [] } };
 }
 
+export function validScheduleBranch(branch) {
+  const code = branch?.dersBransKodu;
+  return typeof code === "string" && (isValidCourseBranchCode(code) || /^[A-Z0-9]{2,12}$/.test(code))
+    && Number.isSafeInteger(branch.bransKoduId) && branch.bransKoduId > 0;
+}
+
 async function main() {
   const option = (name) => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
   const fixture = option("source-dir");
@@ -107,7 +114,7 @@ async function main() {
   const legacy = parseProgramTable(await obtain("itu-sis.html", sources.sis), true);
   const branches = JSON.parse(await obtain("itu-branches.json", endpoint("SearchBransKoduByProgramSeviye", { programSeviyeTipiAnahtari: "LS" })));
   const semester = JSON.parse(await obtain("itu-semester.json", endpoint("GetAktifDonemByProgramSeviye", { programSeviyeTipiAnahtari: "LS" }))).aktifDonem;
-  if (!Array.isArray(branches) || !branches.length || branches.some(b => !/^[A-Z0-9]+$/.test(b.dersBransKodu) || !Number.isInteger(b.bransKoduId))) throw new Error("Invalid branches");
+  if (!Array.isArray(branches) || !branches.length || !branches.every(validScheduleBranch)) throw new Error("Invalid branches");
   let english = [];
   const englishHtml = await obtain("itu-programs-en.html", englishSource, true);
   if (englishHtml && /Program Codes/.test(englishHtml)) english = parseProgramTable(englishHtml);

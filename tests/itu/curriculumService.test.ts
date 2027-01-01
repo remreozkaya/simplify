@@ -52,7 +52,7 @@ it("returns empty equivalences without a warning when none are listed for the cu
   vi.mocked(fetchCurriculumDetailPage).mockResolvedValue(fixture("detail.html"));
   vi.mocked(fetchElectiveGroupPage).mockResolvedValue(fixture("elective.html"));
   vi.mocked(fetchPrerequisiteBranchesPage).mockRejectedValue(new Error("Prerequisites unavailable"));
-  const curriculum = await getCurriculum(2611, "FZT_LS");
+  const curriculum = await getCurriculum(2611, "MISSING_LS");
   expect(curriculum.equivalenceRules).toEqual([]);
   expect(curriculum.warnings.filter((warning) => warning.includes("equivalence coverage"))).toEqual([]);
 });

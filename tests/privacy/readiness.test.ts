@@ -16,14 +16,29 @@ function configured() {
   for (const review of Object.keys(config.reviews)) config.reviews[review] = true;
   return config;
 }
-const env = { SUPABASE_SECRET_KEY: 'test-only', NEXT_PUBLIC_SUPABASE_URL: 'https://test.supabase.co', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'test-only', NEXT_PUBLIC_SITE_URL: 'https://test.invalid' };
+const env = { SUPABASE_SECRET_KEY: 'test-only', NEXT_PUBLIC_SUPABASE_URL: 'https://test.supabase.co', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture', NEXT_PUBLIC_SITE_URL: 'https://test.invalid' };
 describe('legal launch guard and translations', () => {
   it('fails closed for unresolved owner facts and credentials', () => {
-    const blockers = legalLaunchBlockers(operator, {});
+    const incomplete = configured();
+    incomplete.controllerName = null;
+    incomplete.privacyEmail = null;
+    incomplete.reviews.internationalTransfers = false;
+    const blockers = legalLaunchBlockers(incomplete, {});
     expect(blockers).toContain('operator.controllerName');
     expect(blockers).toContain('operator.privacyEmail');
     expect(blockers).toContain('operator.reviews.internationalTransfers');
     expect(blockers).toContain('server.SUPABASE_SECRET_KEY (account deletion)');
+  });
+  it.each(['https://', 'https://127.0.0.1', 'https://[::1]', 'https://app.example.com',
+    'https://user:pass@host.com', 'https://host.com/reset', 'https://host.com?code=private',
+  ])('rejects invalid production origins %s', value => {
+    expect(legalLaunchBlockers(configured(), { ...env, NEXT_PUBLIC_SITE_URL: value })).toEqual(['server.NEXT_PUBLIC_SITE_URL']);
+  });
+  it('rejects admin keys in the publishable key slot without logging them', () => {
+    for (const key of ['sb_secret_fixture', env.SUPABASE_SECRET_KEY]) {
+      expect(legalLaunchBlockers(configured(), { ...env, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key }))
+        .toEqual(['public admin credential is forbidden']);
+    }
   });
   it('requires English and Turkish retention and transfer information', () => {
     const config = configured();

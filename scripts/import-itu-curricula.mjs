@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { isValidCourseBranchCode } from "../src/lib/itu/courseCode.mjs";
+import { COURSE_CODE_SOURCE, isValidCourseBranchCode, normalizeCourseCode } from "../src/lib/itu/courseCode.mjs";
 
 const academicLabels = JSON.parse(await readFile(resolve(process.cwd(), "src/data/itu/academic-translations.json"), "utf8")).labels;
 const englishLabel = (name) => academicLabels[name];
@@ -84,13 +84,22 @@ function detailFrom(html, plan) {
   return { ...plan, curriculumPlanName: clean($(".content-area h2").first().text()) || plan.title, associatedPrimaryPrograms, associatedPrimaryProgramIds, primaryProgramIds: associatedPrimaryProgramIds, ...(associatedPrimaryProgramIds.length === 1 ? { primaryProgramId: associatedPrimaryProgramIds[0] } : {}), ...(plan.planType === "cap" ? { capPlanId: plan.id } : {}), notes: $(".content-area p").map((_, p) => clean($(p).text())).get().filter(Boolean), courses, retrievedAt: new Date().toISOString() };
 }
 
+const electiveCode = new RegExp(`^${COURSE_CODE_SOURCE}(?=\\s|$)`, "u");
+
 function electiveGroupFrom(html, groupId) {
   const $ = cheerio.load(html);
   return { id: groupId, title: clean($(".content-area h2").first().text()), courses: $("table tbody tr").map((_, row) => {
     const cells = $(row).find("td");
-    const code = clean($(cells[0]).find("a").first().text() || $(cells[0]).text());
-    const whole = clean($(cells[0]).text());
-    return code ? { code, title: clean(whole.slice(whole.indexOf(code) + code.length)), language: clean($(cells[1]).text()), credit: clean($(cells[2]).text()), ects: clean($(cells[3]).text()) } : null;
+    if (cells.length < 4) return null;
+    const first = $(cells[0]).clone();
+    first.find("br").replaceWith(" ");
+    const whole = clean(first.text());
+    const rawCode = clean(first.find("a").first().text()) || whole.match(electiveCode)?.[0];
+    const title = rawCode && clean(whole.slice(whole.indexOf(rawCode) + rawCode.length));
+    if (!rawCode || !title || rawCode.match(electiveCode)?.[0] !== rawCode) {
+      throw new Error(`Invalid course in elective group ${groupId}`);
+    }
+    return { code: normalizeCourseCode(rawCode), title, language: clean($(cells[1]).text()), credit: clean($(cells[2]).text()), ects: clean($(cells[3]).text()) };
   }).get().filter(Boolean) };
 }
 

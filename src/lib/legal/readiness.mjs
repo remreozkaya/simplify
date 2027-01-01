@@ -1,4 +1,15 @@
-/** Validate public owner facts without reading or printing secret values.
+function isProductionOrigin(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.origin === value.trim().replace(/\/$/, '')
+      && !/(^|\.)(localhost|example|example\.com|example\.net|example\.org)\.?$/i.test(url.hostname)
+      && !/^(127\.|0\.0\.0\.0$|\[::1\]$)/.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** Validate public owner facts without printing secret values.
  * @param {Record<string, any>} config
  * @param {Record<string, string | undefined>} env
  */
@@ -22,9 +33,13 @@ export function legalLaunchBlockers(config, env = process.env) {
     if (config.reviews?.[review] !== true) blockers.push(`operator.reviews.${review}`);
   }
   if (!env.SUPABASE_SECRET_KEY?.trim()) blockers.push('server.SUPABASE_SECRET_KEY (account deletion)');
-  if (!env.NEXT_PUBLIC_SUPABASE_URL?.startsWith('https://') || /your-project|example/.test(env.NEXT_PUBLIC_SUPABASE_URL)) blockers.push('server.NEXT_PUBLIC_SUPABASE_URL');
+  if (!isProductionOrigin(env.NEXT_PUBLIC_SUPABASE_URL) || /your-project/.test(env.NEXT_PUBLIC_SUPABASE_URL)) blockers.push('server.NEXT_PUBLIC_SUPABASE_URL');
   if (!env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || /your_key/.test(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)) blockers.push('server.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
-  if (!env.NEXT_PUBLIC_SITE_URL?.startsWith('https://') || /localhost|\.example/.test(env.NEXT_PUBLIC_SITE_URL)) blockers.push('server.NEXT_PUBLIC_SITE_URL');
-  if (env.NEXT_PUBLIC_SUPABASE_SECRET_KEY || env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY) blockers.push('public admin credential is forbidden');
+  if (!isProductionOrigin(env.NEXT_PUBLIC_SITE_URL)) blockers.push('server.NEXT_PUBLIC_SITE_URL');
+  const publicKey = env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
+  if (env.NEXT_PUBLIC_SUPABASE_SECRET_KEY || env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY ||
+    publicKey?.startsWith('sb_secret_') || (publicKey && publicKey === env.SUPABASE_SECRET_KEY?.trim())) {
+    blockers.push('public admin credential is forbidden');
+  }
   return blockers;
 }

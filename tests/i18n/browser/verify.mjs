@@ -7,6 +7,15 @@ const baseUrl = process.env.BROWSER_BASE_URL || 'http://127.0.0.1:3122';
  const browser = await chromium.launch({headless:true, channel:'chrome'});
  try {
   const page = await browser.newPage();
+  const health = await page.request.get(`${baseUrl}/api/health`, { maxRedirects: 0 });
+  assert.equal(health.status(), 200);
+  assert.deepEqual(await health.json(), { status: 'ok' });
+  assert.match(health.headers()['cache-control'], /no-store/);
+  const protectedApi = await page.request.get(`${baseUrl}/api/academic-records`, { maxRedirects: 0 });
+  assert.equal(protectedApi.status(), 401);
+  await page.goto(`${baseUrl}/settings`);
+  assert.equal(new URL(page.url()).pathname, '/login');
+  assert.equal(new URL(page.url()).searchParams.get('next'), '/settings');
   await page.goto(`${baseUrl}/login`);
   await page.getByRole('button', {name:'Dili İngilizce olarak değiştir'}).first().click();
   await page.waitForFunction(()=>document.title==='Simplify · ITU Student Planner');

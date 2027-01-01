@@ -4,9 +4,16 @@ import catalog from "../../src/data/itu/curriculum-catalog.json";
 import fixtures from "./fixtures/official-sections.json";
 // The importer is also exercised directly by the offline CLI; the exports keep
 // source parsing and evidence retention independently testable.
-import { buildRegistry, parseSchedule, parseProgramTable } from "../../scripts/import-program-restrictions.mjs";
+import { buildRegistry, parseSchedule, parseProgramTable, validScheduleBranch } from "../../scripts/import-program-restrictions.mjs";
 
 describe("official program restriction registry", () => {
+  it("allows OBS separators and numeric branch codes but rejects unsafe fixture paths", () => {
+    const valid = (dersBransKodu: string) => validScheduleBranch({ dersBransKodu, bransKoduId: 1 });
+    expect(["U_ARCH", "U_IPFS-B", "X100", "BLG"].every(valid)).toBe(true);
+    expect(["../BLG", "U__AC", "U-", ""].some(valid)).toBe(false);
+    expect(validScheduleBranch({ dersBransKodu: "BLG", bransKoduId: 0 })).toBe(false);
+  });
+
   it("represents every catalog minor with literal evidence for verified identities", () => {
     const minors = catalog.programs.filter(p => p.planType === "yandal");
     expect(registry.minorMappings.map(m => m.curriculumCode).sort()).toEqual(minors.map(m => m.code).sort());
