@@ -406,7 +406,7 @@
     },
     {
       "name": "@isaacs/nonrecursive-glob-match",
-      "version": "1.1.0",
+      "version": "1.1.15",
       "license": "BlueOak-1.0.0",
       "path": "node_modules/@isaacs/nonrecursive-glob-match"
     },
@@ -982,13 +982,13 @@
     },
     {
       "name": "brace-expansion",
-      "version": "5.1.4",
+      "version": "5.1.6",
       "license": "MIT",
       "path": "node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion"
     },
     {
       "name": "minimatch",
-      "version": "11.0.13",
+      "version": "11.0.33",
       "license": "BlueOak-1.0.0",
       "path": "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch"
     },
@@ -1456,7 +1456,7 @@
     },
     {
       "name": "css-what",
-      "version": "6.2.2",
+      "version": "8.1.0",
       "license": "BSD-2-Clause",
       "path": "node_modules/css-what"
     },
@@ -1546,9 +1546,38 @@
     },
     {
       "name": "domutils",
-      "version": "3.2.2",
-      "license": "BSD-2-Clause",
+      "license": "UNKNOWN",
       "path": "node_modules/domutils"
+    },
+    {
+      "name": "domutils",
+      "version": "4.2.0",
+      "license": "BSD-2-Clause",
+      "path": "node_modules/domutils-upstream"
+    },
+    {
+      "name": "dom-serializer",
+      "version": "3.2.0",
+      "license": "MIT",
+      "path": "node_modules/domutils-upstream/node_modules/dom-serializer"
+    },
+    {
+      "name": "domelementtype",
+      "version": "3.0.0",
+      "license": "BSD-2-Clause",
+      "path": "node_modules/domutils-upstream/node_modules/domelementtype"
+    },
+    {
+      "name": "domhandler",
+      "version": "6.0.2",
+      "license": "BSD-2-Clause",
+      "path": "node_modules/domutils-upstream/node_modules/domhandler"
+    },
+    {
+      "name": "entities",
+      "version": "9.0.1",
+      "license": "BSD-2-Clause",
+      "path": "node_modules/domutils-upstream/node_modules/entities"
     },
     {
       "name": "dunder-proto",
@@ -2235,6 +2264,12 @@
       "path": "node_modules/jiti"
     },
     {
+      "name": "jose",
+      "version": "6.3.1",
+      "license": "MIT",
+      "path": "node_modules/jose"
+    },
+    {
       "name": "js-tokens",
       "version": "4.0.0",
       "license": "MIT",
@@ -2242,7 +2277,7 @@
     },
     {
       "name": "js-yaml",
-      "version": "4.3.2",
+      "version": "4.3.3",
       "license": "MIT",
       "path": "node_modules/js-yaml"
     },
@@ -2578,7 +2613,7 @@
     },
     {
       "name": "parse5",
-      "version": "7.3.0",
+      "version": "8.1.1",
       "license": "MIT",
       "path": "node_modules/parse5"
     },
@@ -2596,7 +2631,7 @@
     },
     {
       "name": "entities",
-      "version": "6.0.1",
+      "version": "9.0.1",
       "license": "BSD-2-Clause",
       "path": "node_modules/parse5/node_modules/entities"
     },
@@ -3289,6 +3324,24 @@
       "version": "4.0.2",
       "license": "MIT",
       "path": "node_modules/zod-validation-error"
+    },
+    {
+      "name": "domutils",
+      "version": "4.2.0-simplify.1",
+      "license": "UNKNOWN",
+      "path": "packages/domutils-adapter"
+    },
+    {
+      "name": "domelementtype",
+      "version": "3.0.0",
+      "license": "BSD-2-Clause",
+      "path": "packages/domutils-adapter/node_modules/domelementtype"
+    },
+    {
+      "name": "domhandler",
+      "version": "6.0.2",
+      "license": "BSD-2-Clause",
+      "path": "packages/domutils-adapter/node_modules/domhandler"
     }
   ]
 }

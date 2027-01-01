@@ -1,0 +1,11 @@
+{
+  "name": "domutils",
+  "version": "4.2.0-simplify.1",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "dependencies": {
+    "domhandler": "^6.0.1",
+    "domutils-upstream": "npm:domutils@4.2.0"
+  }
+}
