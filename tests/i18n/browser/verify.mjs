@@ -7,6 +7,19 @@ const baseUrl = process.env.BROWSER_BASE_URL || 'http://127.0.0.1:3122';
  const browser = await chromium.launch({headless:true, channel:'chrome'});
  try {
   const page = await browser.newPage();
+  const violations = [];
+  page.on("console", msg => { if (/Content Security Policy/i.test(msg.text())) violations.push(msg.text()); });
+  const first = await page.request.get(baseUrl + "/login");
+  const second = await page.request.get(baseUrl + "/login");
+  const policy = first.headers()["content-security-policy"];
+  assert.match(policy, /frame-ancestors 'none'/);
+  assert.match(policy, /script-src [^;]*'nonce-/);
+  assert.doesNotMatch(policy, /script-src [^;]*unsafe/);
+  assert.notEqual(policy, second.headers()["content-security-policy"]);
+  assert.ok((await first.text()).includes('nonce="' + policy.match(/'nonce-([^']+)'/)[1] + '"'));
+  assert.equal(first.headers()["x-frame-options"], "DENY");
+  assert.match(first.headers()["cache-control"], /no-store/);
+  assert.equal((await page.request.put(baseUrl + "/api/academic-records", {headers:{Origin:"https://foreign.invalid"}})).status(), 403);
   const health = await page.request.get(`${baseUrl}/api/health`, { maxRedirects: 0 });
   assert.equal(health.status(), 200);
   assert.deepEqual(await health.json(), { status: 'ok' });
@@ -42,6 +55,7 @@ const baseUrl = process.env.BROWSER_BASE_URL || 'http://127.0.0.1:3122';
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.equal(await page.locator('html').evaluate(element => element.classList.contains('dark')), true);
   assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), 'Page not found');
+  assert.deepEqual(violations, []);
   console.log('PASS: saved language/theme on 404, production metadata, client navigation, refresh, back navigation, saved EN, legal TR switch');
  } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

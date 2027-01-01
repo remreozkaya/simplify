@@ -22,8 +22,17 @@ const weeklySchema = z.array(z.object({
   }).passthrough()),
 }));
 
+// Bound recursive validation and reject object keys unsafe for subsequent merges.
+function hasSafeShape(value: unknown, depth = 0): boolean {
+  if (depth > 32) return false;
+  if (!value || typeof value !== "object") return true;
+  if (Array.isArray(value)) return value.every(item => hasSafeShape(item, depth + 1));
+  return Object.entries(value).every(([key, item]) =>
+    key !== "__proto__" && key !== "constructor" && key !== "prototype" && hasSafeShape(item, depth + 1));
+}
+
 export function validateRecord(key: string, payload: unknown): boolean {
-  if (!isAcademicKey(key)) return false;
+  if (!isAcademicKey(key) || !hasSafeShape(payload)) return false;
   try {
     const serialized = JSON.stringify(payload);
     if (serialized === undefined || new TextEncoder().encode(serialized).byteLength > MAX_DOCUMENT_BYTES) return false;

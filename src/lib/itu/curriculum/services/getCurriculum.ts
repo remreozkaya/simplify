@@ -73,6 +73,7 @@ export async function getCurriculum(
     : "Official equivalence coverage is incomplete for this curriculum."];
 
   const groupIds = collectElectiveGroupIds(parsed);
+  if (groupIds.length > 128) throw new Error("Unexpected elective group count.");
   const storedCatalog = groupIds.length ? await readStoredCurriculumCatalog() : null;
   const groupEntries = await Promise.all(
     groupIds.map(async (groupId) => {
@@ -109,6 +110,7 @@ export async function getCurriculum(
   );
   const allKnownCourseCodes = new Set([...courseCodes, ...electiveCourseCodes].flatMap(courseLanguageVariants));
   const neededBranches = collectPrerequisiteBranchCodes(parsed);
+  if (neededBranches.length > 128) throw new Error("Unexpected prerequisite branch count.");
   const prerequisites: Record<string, ItuCoursePrerequisite> = {};
   const prerequisiteBranchesLoaded = new Set<string>();
   const prerequisiteCoursesVerified = new Set<string>();

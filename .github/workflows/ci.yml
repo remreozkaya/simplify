@@ -5,6 +5,8 @@ on:
     branches: [main, "feature/**"]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "32 5 * * 1"
 
 permissions:
   contents: read
@@ -20,14 +22,21 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
+      - run: npm run security:dependencies
+      - run: npm sbom --package-lock-only --sbom-format=cyclonedx > sbom.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-sbom
+          path: sbom.json
+          retention-days: 14
       - run: npm run licenses:check
       - run: npm run lint
       - run: npm run typecheck
@@ -41,3 +50,43 @@ jobs:
           trap 'kill "$server" || true' EXIT
           curl --fail --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:3122/api/health
           node tests/i18n/browser/verify.mjs
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan history with verified Gitleaks
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 90 \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o scan.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  scan.tar.gz" | sha256sum --check
+          tar -xzf scan.tar.gz gitleaks
+          cd "$GITHUB_WORKSPACE"
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact=100 --log-opts="--all" .
+
+  codeql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@1ae25a2e63a270ed588caaa7e9f2d4e9e29179c2 # v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
+      - uses: github/codeql-action/analyze@1ae25a2e63a270ed588caaa7e9f2d4e9e29179c2 # v4
+        with:
+          output: ${{ runner.temp }}/results
+      - name: Block high and critical CodeQL results
+        run: node scripts/check-codeql.mjs "$RUNNER_TEMP/results"

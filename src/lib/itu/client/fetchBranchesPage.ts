@@ -1,5 +1,5 @@
+import { requestItu } from "@/lib/itu/request.mjs";
 import {
-  ITU_CACHE_REVALIDATE_SECONDS,
   ITU_OBS_ORIGIN,
   ITU_OBS_PATHS,
   ITU_PROGRAM_LEVELS,
@@ -23,13 +23,9 @@ export async function fetchBranchesPage(): Promise<unknown> {
   let response: Response;
 
   try {
-    response = await fetch(url, {
+    response = await requestItu(url, {
       method: "GET",
       headers: ITU_REQUEST_HEADERS,
-      next: {
-        revalidate:
-          ITU_CACHE_REVALIDATE_SECONDS,
-      },
       signal: AbortSignal.timeout(
         ITU_REQUEST_TIMEOUT_MS,
       ),

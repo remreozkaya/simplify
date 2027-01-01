@@ -1,5 +1,7 @@
 "use server";
 
+import { validRecovery } from "@/lib/auth/recovery";
+import { createBudget, securityEvent } from "@/lib/security/budget";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -25,6 +27,15 @@ import {
   signupSchema,
 } from "@/lib/auth/validation";
 import { createClient } from "@/lib/supabase/server";
+
+const allowLogin = createBudget(12);
+const allowSignup = createBudget(5);
+const allowReset = createBudget(4);
+
+function limited() {
+  securityEvent("limited");
+  return { status: "error" as const, message: "Too many requests. Please wait before trying again." };
+}
 
 function unexpectedMessage(action: string) {
   return `Unable to ${action} right now. Try again.`;
@@ -59,6 +70,7 @@ export async function loginAction(
   }
 
   const { email, password, remember, next } = parsed.data;
+  if (!allowLogin(email.toLowerCase())) return limited();
   let result;
 
   try {
@@ -74,6 +86,7 @@ export async function loginAction(
   }
 
   if (result.error) {
+    securityEvent("auth_failure");
     return { status: "error", message: getLoginErrorMessage(classifyAuthError(result.error)) };
   }
 
@@ -111,10 +124,13 @@ export async function signupAction(
   }
 
   const { email, password } = parsed.data;
+  if (!allowSignup(email.toLowerCase())) return limited();
 
   try {
     const supabase = await createClient({ remember: false });
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({
+      email, password, options: { emailRedirectTo: createAuthCallbackUrl("/login") },
+    });
 
     if (error && classifyAuthError(error) === "rate_limited") {
       return {
@@ -123,8 +139,11 @@ export async function signupAction(
       };
     }
 
-    // Only a provider-issued session authenticates the new account.
-    if (error || !data.session) {
+    if ((!error && !data.session) || error?.code === "user_already_exists" || error?.code === "email_exists") {
+      return { status: "success", message: "Check your inbox for a confirmation link or sign in if you already have an account." };
+    }
+    if (error || !data.session?.user.email_confirmed_at) {
+      if (data.session) await supabase.auth.signOut({ scope: "local" });
       return { status: "error", message: unexpectedMessage("create your account") };
     }
   } catch {
@@ -147,6 +166,7 @@ export async function forgotPasswordAction(
     };
   }
 
+  if (!allowReset(parsed.data.email.toLowerCase())) return limited();
   try {
     const supabase = await createClient({ remember: false });
     const { error } = await supabase.auth.resetPasswordForEmail(
@@ -190,8 +210,8 @@ export async function resetPasswordAction(
   }
 
   const cookieStore = await cookies();
-  const recoveryUserId = cookieStore.get(RECOVERY_COOKIE)?.value;
-  if (!recoveryUserId) {
+  const proof = cookieStore.get(RECOVERY_COOKIE)?.value;
+  if (!proof) {
     return {
       status: "error",
       message: "This password reset link is invalid or has expired.",
@@ -201,7 +221,10 @@ export async function resetPasswordAction(
   try {
     const supabase = await createClient({ remember: false });
     const { data: userData, error: userError } = await supabase.auth.getUser();
-    if (userError || userData.user?.id !== recoveryUserId) {
+    const claims = userData.user && !userError ? (await supabase.auth.getClaims()).data?.claims : null;
+    if (!userData.user || claims?.sub !== userData.user.id ||
+        !await validRecovery(proof, userData.user.id, claims.session_id)) {
+      cookieStore.delete(RECOVERY_COOKIE);
       return {
         status: "error",
         message: "This password reset link is invalid or has expired.",
@@ -222,7 +245,7 @@ export async function resetPasswordAction(
       };
     }
 
-    await supabase.auth.signOut();
+    await revoke(supabase);
   } catch {
     return {
       status: "error",
@@ -230,6 +253,7 @@ export async function resetPasswordAction(
     };
   }
 
+  securityEvent("password_changed");
   cookieStore.delete(RECOVERY_COOKIE);
   cookieStore.delete(REMEMBER_COOKIE);
   clearLocalAuthCookies(cookieStore);
@@ -237,10 +261,18 @@ export async function resetPasswordAction(
   redirect("/reset-password?updated=1");
 }
 
+async function revoke(supabase: Awaited<ReturnType<typeof createClient>>) {
+  try {
+    if ((await supabase.auth.signOut()).error) securityEvent("revocation_failed");
+  } catch {
+    securityEvent("revocation_failed");
+  }
+}
+
 export async function logoutAction() {
   try {
     const supabase = await createClient();
-    await supabase.auth.signOut();
+    await revoke(supabase);
   } catch {
     // Provider availability must not prevent local logout and its redirect.
     // Auth cookies are removed below even when remote session revocation fails.

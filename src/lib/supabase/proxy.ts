@@ -1,3 +1,4 @@
+import { createBudget, securityEvent } from "@/lib/security/budget";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -7,6 +8,10 @@ import {
   REMEMBER_COOKIE,
 } from "@/lib/auth/cookies";
 import { getRouteDecision } from "@/lib/auth/redirects";
+
+const allowRead = createBudget(600);
+const allowWrite = createBudget(120);
+const allowCurriculum = createBudget(90);
 
 export async function updateSession(request: NextRequest) {
   // The liveness probe must work even during an auth provider outage.
@@ -45,10 +50,22 @@ export async function updateSession(request: NextRequest) {
     const { data, error } = await supabase.auth.getClaims();
     isAuthenticated = !error && Boolean(data?.claims?.sub);
 
+    const userId = data?.claims?.sub;
+    if (isAuthenticated && userId && pathname.startsWith("/api/")) {
+      const allow = request.method === "PUT" ? allowWrite :
+        pathname.startsWith("/api/itu/curriculum/") ? allowCurriculum : allowRead;
+      if (!allow(userId)) {
+        securityEvent("limited");
+        const limited = NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": "60" } });
+        response.cookies.getAll().forEach(cookie => limited.cookies.set(cookie));
+        return limited;
+      }
+    }
+
     if (
       isAuthenticated &&
       (request.nextUrl.pathname === "/login" ||
-        request.nextUrl.pathname === "/signup")
+        request.nextUrl.pathname === "/signup" || pathname.startsWith("/api/itu/"))
     ) {
       const { data: userData, error: userError } =
         await supabase.auth.getUser();
@@ -73,6 +90,7 @@ export async function updateSession(request: NextRequest) {
 
   if (decision.type === "login") {
     if (request.nextUrl.pathname.startsWith("/api/")) {
+      securityEvent("access_denied");
       return NextResponse.json(
         { error: "Authentication required." },
         { status: 401 },

@@ -12,7 +12,7 @@ const runtimeMessages: Record<string, string> = {
   "Passwords do not match.": "Parolalar eşleşmiyor.",
   "Current password is required.": "Mevcut parola gereklidir.",
   "Current password is incorrect.": "Mevcut parola yanlış.",
-  "Use at least 8 characters.": "En az 8 karakter kullanın.",
+  "Use at least 15 characters.": "En az 15 karakter kullanın.",
   "Check the highlighted fields and try again.":
     "Vurgulanan alanları kontrol edip yeniden deneyin.",
   "Check the highlighted password fields.":
@@ -30,6 +30,8 @@ const runtimeMessages: Record<string, string> = {
   "Profile saved.": "Profil kaydedildi.",
   "Eligibility for the selected secondary curriculum could not be verified. Review the official main-program associations.":
     "Seçilen ikincil ders planı için uygunluk doğrulanamadı. Resmî anadal programı ilişkilerini inceleyin.",
+  "Check your inbox for a confirmation link or sign in if you already have an account.": "Onay bağlantısı için e-postanızı kontrol edin. Zaten hesabınız varsa giriş yapın.",
+  "Password changed. Sign out on your other devices.": "Parola değiştirildi. Diğer cihazlarınızdaki oturumları kapatın.",
   "Password changed.": "Parola değiştirildi.",
   "The request failed.": "İstek başarısız oldu.",
   "Faculties could not be loaded.": "Fakülteler yüklenemedi.",
@@ -52,8 +54,8 @@ const runtimeMessages: Record<string, string> = {
     "Ders satırı tanınan bir bölümün dışında görünüyor.",
   "Incomplete semester course row.": "Yarıyıl ders satırı eksik.",
   "Invalid email or password.": "E-posta veya parola yanlış.",
-  "Password must contain at least 8 characters.":
-    "Parola en az 8 karakter olmalıdır.",
+  "Password must contain at least 15 characters.":
+    "Parola en az 15 karakter olmalıdır.",
   "Password must contain no more than 128 characters.":
     "Parola en fazla 128 karakter olabilir.",
   "New password must be different from your current password.":

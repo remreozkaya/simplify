@@ -115,7 +115,7 @@ describe("student scheduling generality", () => {
     const reordered = [...program.courseSelections].reverse();
     const bookmark = createCrnBookmarklet(reordered, catalog);
     expect(bookmark.crns).toEqual(["00333", "00111"]);
-    expect(bookmark.url).toContain('var crns=["00333","00111"]');
+    expect(bookmark.url).toContain('atob("' + btoa("00333,00111") + '")');
     const currentCatalog = catalog.map((branch) => ({ ...branch, courses: branch.courses.map((value) => ({
       ...value, sections: value.sections.map((section) => ({ ...section, crn: branch.facultyCode === "KIM" ? "00999" : section.crn })),
     })) }));

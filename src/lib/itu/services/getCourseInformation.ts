@@ -1,3 +1,4 @@
+import { requestItu } from "@/lib/itu/request.mjs";
 import { ITU_OBS_ORIGIN, ITU_REQUEST_HEADERS, ITU_REQUEST_TIMEOUT_MS } from "@/lib/itu/constants";
 import { courseInformationQuery } from "@/lib/itu/courseInformation.mjs";
 import { parseCourseInformation } from "@/lib/itu/parsers/parseCourseInformation.mjs";
@@ -18,7 +19,7 @@ export async function getCourseInformation(code: string): Promise<Availability> 
     const url = new URL("/public/DersBilgi/DersBilgiSearch", ITU_OBS_ORIGIN);
     url.searchParams.set("bransKodu", query.branch);
     url.searchParams.set("dersNo", query.number);
-    const response = await fetch(url, { headers: ITU_REQUEST_HEADERS, cache: "no-store",
+    const response = await requestItu(url, { headers: ITU_REQUEST_HEADERS, cache: "no-store",
       signal: AbortSignal.timeout(ITU_REQUEST_TIMEOUT_MS) });
     if (!response.ok) throw new Error("ITU course information could not be verified.");
     const state = parseCourseInformation(await response.text(), code);

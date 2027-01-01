@@ -1,5 +1,6 @@
 'use server';
 
+import { createBudget, securityEvent } from '@/lib/security/budget';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
@@ -26,14 +27,17 @@ export async function exportAccountAction() {
   }
 }
 
+const allowDeletion = createBudget(6);
+
 export async function deleteAccountAction(input: unknown) {
-  const parsed = z.object({ password: z.string().min(1).max(1024), confirm: z.literal(true) }).safeParse(input);
+  const parsed = z.object({ password: z.string().min(1).max(128), confirm: z.literal(true) }).safeParse(input);
   if (!parsed.success) return { status: 'invalid' as const };
   try {
     const client = await createClient();
     const { data, error } = await client.auth.getUser();
     const user = data.user;
     if (error || !user?.email || !user.email_confirmed_at) return { status: 'unauthorized' as const };
+    if (!allowDeletion(user.id)) return { status: 'unavailable' as const };
     const admin = createDeletionClient();
     if (!admin) return { status: 'unavailable' as const };
     const verification = await client.auth.signInWithPassword({ email: user.email, password: parsed.data.password });
@@ -44,6 +48,7 @@ export async function deleteAccountAction(input: unknown) {
     // Hard deletion removes this user’s cloud work atomically; never accept a target ID.
     const deletion = await admin.auth.admin.deleteUser(user.id, false);
     if (deletion.error) return { status: 'error' as const };
+    securityEvent('account_deleted');
     // Deletion may already invalidate the session; local cookies must still be cleared.
     try { await client.auth.signOut({ scope: 'global' }); } catch { /* User is already deleted. */ }
     const cookieStore = await cookies();

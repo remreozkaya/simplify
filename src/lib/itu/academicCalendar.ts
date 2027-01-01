@@ -1,3 +1,4 @@
+import { requestItu } from "@/lib/itu/request.mjs";
 import { load } from "cheerio";
 import { z } from "zod";
 import {
@@ -125,7 +126,7 @@ function cachedLookup<Key, Value>(loadValue: (key: Key) => Promise<Value>) {
 }
 
 async function fetchCalendarHtml(url: string) {
-  const response = await fetch(url, {
+  const response = await requestItu(url, {
     headers: ITU_REQUEST_HEADERS,
     cache: "no-store",
     signal: AbortSignal.timeout(ITU_REQUEST_TIMEOUT_MS),

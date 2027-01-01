@@ -1,3 +1,4 @@
+import { requestItu } from "@/lib/itu/request.mjs";
 import {
   ITU_OBS_ORIGIN,
   ITU_REQUEST_HEADERS,
@@ -5,7 +6,6 @@ import {
 } from "@/lib/itu/constants";
 import { ItuObsUpstreamError } from "@/lib/itu/errors";
 
-const CURRICULUM_REVALIDATE_SECONDS = 6 * 60 * 60;
 
 export async function requestCurriculumPage(
   pathname: string,
@@ -15,9 +15,8 @@ export async function requestCurriculumPage(
   Object.entries(searchParams ?? {}).forEach(([key, value]) => url.searchParams.set(key, value));
   let response: Response;
   try {
-    response = await fetch(url, {
+    response = await requestItu(url, {
       headers: ITU_REQUEST_HEADERS,
-      next: { revalidate: CURRICULUM_REVALIDATE_SECONDS },
       signal: AbortSignal.timeout(ITU_REQUEST_TIMEOUT_MS),
     });
   } catch (error: unknown) {

@@ -19,6 +19,15 @@ describe('academic document validation', () => {
       expect(validateRecord(key, null)).toBe(true);
     }
   });
+  it('bounds nesting and rejects reserved keys in otherwise valid documents', () => {
+    const payload = { version: 1, courses: [] };
+    for (const key of ["__proto__", "constructor", "prototype"]) {
+      expect(validateRecord("simplify-current-semester-v1", { ...payload, [key]: {} })).toBe(false);
+    }
+    let extra: unknown = {};
+    for (let i=0; i<40; i++) extra = [extra];
+    expect(validateRecord("simplify-current-semester-v1", { ...payload, extra })).toBe(false);
+  });
   it('rejects unknown keys, malformed grades, incomplete plans and oversized UTF-8 payloads', () => {
     expect(validateRecord('simplify-theme', 'dark')).toBe(false);
     expect(validateRecord('simplify-weekly-programs', [{ id: 'x', name: 'bad', courseBlocks: [{ id: 'bad' }], courseSelections: [] }])).toBe(false);

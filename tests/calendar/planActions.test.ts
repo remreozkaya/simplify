@@ -66,12 +66,12 @@ describe("CRN bookmarklet", () => {
     expect(first.crns).toEqual(["00123", "98765"]);
     expect(first.url).toMatch(/^javascript:/);
     expect(() => new Function(first.url!.slice("javascript:".length))).not.toThrow();
-    expect(JSON.parse(first.url!.match(/var crns=(\[[^;]+\]);/)![1])).toEqual(["00123", "98765"]);
+    expect(atob(first.url!.match(/var crns=atob\("([A-Za-z0-9+/=]+)"\)/)![1]).split(",")).toEqual(["00123", "98765"]);
   });
   it("disables empty plans and rejects incomplete or unsafe CRNs as a whole", () => {
     expect(createCrnBookmarklet([], catalog)).toMatchObject({ url: null, error: null });
     expect(createCrnBookmarklet([selection("")], catalog).url).toBeNull();
-    for (const crn of ["", "12x", " 123", "123 ", "1;alert(1)", "123\n"]) {
+    for (const crn of ["", "12x", "1".repeat(11), " 123", "123 ", "1;alert(1)", "123\n"]) {
       const invalid = [{ ...catalog[0], courses: [{ ...catalog[0].courses[0], sections: [{ id: "a:section", crn, meetings: [] }] }] }];
       expect(createCrnBookmarklet([selection("a")], invalid)).toMatchObject({ url: null, error: "invalidCrn" });
     }
@@ -82,12 +82,12 @@ describe("CRN bookmarklet", () => {
   function input(parentElement: object | null = null, style = {}) {
     return { parentElement, style, value: "unchanged", dispatchEvent: vi.fn() };
   }
-  function execute(inputs: ReturnType<typeof input>[], submit: object | null = null, footer: object | null = null) {
+  function execute(inputs: ReturnType<typeof input>[], submit: object | null = null, footer: object | null = null, origin = "https://obs.itu.edu.tr") {
     const url = createCrnBookmarklet([selection("a"), selection("b")], catalog).url!;
     const querySelector = vi.fn((selector: string) => selector.startsWith("button") ? submit : footer);
     new Function("document", "window", "Event", "setTimeout", url.slice(11))(
       { querySelectorAll: () => inputs, querySelector },
-      { getComputedStyle: (element: { style: object }) => ({ display: "block", visibility: "visible", ...element.style }) },
+      { location: { origin }, getComputedStyle: (element: { style: object }) => ({ display: "block", visibility: "visible", ...element.style }) },
       Event, setTimeout,
     );
     return querySelector;
@@ -126,21 +126,18 @@ describe("CRN bookmarklet", () => {
       expect(vi.getTimerCount()).toBe(0);
     }
   });
-  it("preserves the submit then second-footer-button sequence at 50ms intervals", () => {
+  it("requires students to review and submit on the official origin", () => {
     vi.useFakeTimers();
     const clicks: string[] = [];
     const submit = { click: () => clicks.push("submit") };
     const buttons = [{ click: () => clicks.push("first") }, { click: () => clicks.push("second") }];
     execute([input()], submit, { getElementsByTagName: () => buttons });
     expect(clicks).toEqual([]);
-    vi.advanceTimersByTime(49);
+    vi.runAllTimers();
     expect(clicks).toEqual([]);
-    vi.advanceTimersByTime(1);
-    expect(clicks).toEqual(["submit"]);
-    vi.advanceTimersByTime(49);
-    expect(clicks).toEqual(["submit"]);
-    vi.advanceTimersByTime(1);
-    expect(clicks).toEqual(["submit", "second"]);
+    const wrongSite = input();
+    execute([wrongSite], null, null, "https://example.org");
+    expect(wrongSite.value).toBe("unchanged");
   });
   it("tolerates missing submit/footer and a footer with only one button", () => {
     vi.useFakeTimers();

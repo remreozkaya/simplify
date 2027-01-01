@@ -32,6 +32,11 @@ export function legalLaunchBlockers(config, env = process.env) {
   for (const review of ['legalBases', 'providerContracts', 'internationalTransfers', 'verbis', 'law5651', 'requestChannelTested', 'requestOwnerAssigned', 'incidentResponse', 'retentionAndDeletion', 'universityPermissions', 'dependencyLicenses']) {
     if (config.reviews?.[review] !== true) blockers.push(`operator.reviews.${review}`);
   }
+  const recoveryKey = env.RECOVERY_SIGNING_KEY?.trim();
+  if (!recoveryKey || recoveryKey.length < 43 || recoveryKey === env.SUPABASE_SECRET_KEY?.trim()
+    || Object.entries(env).some(([key, value]) => key.startsWith("NEXT_PUBLIC_") && value?.trim() === recoveryKey)) {
+    blockers.push("server.RECOVERY_SIGNING_KEY");
+  }
   if (!env.SUPABASE_SECRET_KEY?.trim()) blockers.push('server.SUPABASE_SECRET_KEY (account deletion)');
   if (!isProductionOrigin(env.NEXT_PUBLIC_SUPABASE_URL) || /your-project/.test(env.NEXT_PUBLIC_SUPABASE_URL)) blockers.push('server.NEXT_PUBLIC_SUPABASE_URL');
   if (!env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() || /your_key/.test(env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)) blockers.push('server.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');

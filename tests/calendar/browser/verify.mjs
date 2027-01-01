@@ -104,7 +104,8 @@ try {
     await dialog.waitFor({ state: "detached" });
   }
   informationState = "available";
-  const crns = async () => JSON.parse((await link.getAttribute("href")).match(/var crns=(\[[^;]+\]);/)[1]);
+  const readCrns = url => atob(url.match(/var crns=atob\("([A-Za-z0-9+/=]+)"\)/)[1]).split(",");
+  const crns = async () => readCrns(await link.getAttribute("href"));
   assert.deepEqual(await crns(), ["00123", "98765"]);
   const snapshot = await link.getAttribute("href");
   await link.click();
@@ -153,7 +154,7 @@ try {
   const sections = field(/^CRN \/ Section$/);
   await sections.nth(1).selectOption("a2");
   assert.deepEqual(await crns(), ["98765", "00456"]);
-  assert.ok(snapshot.includes('["00123","98765"]'));
+  assert.deepEqual(readCrns(snapshot), ["00123", "98765"]);
   await courses.nth(1).selectOption("c");
   await credit("Credits: unavailable").waitFor();
   assert.equal(await link.getAttribute("href"), null);
@@ -263,10 +264,11 @@ try {
     document.addEventListener("input", (event) => window.fixtureEvents.push(`input:${event.target.id}:${event.bubbles}`));
     document.getElementById("submit").onclick = () => window.fixtureEvents.push("submit");
     document.getElementById("confirm").onclick = () => window.fixtureEvents.push("confirm");
-    new Function(bookmarklet.slice(11))();
+    new Function("window", bookmarklet.slice(11))({
+      location: { origin: "https://obs.itu.edu.tr" }, getComputedStyle: window.getComputedStyle.bind(window),
+    });
   }, snapshot);
-  await registration.waitForFunction(() => window.fixtureEvents.includes("confirm"));
-  assert.deepEqual(await registration.evaluate(() => window.fixtureEvents), ["input:first:true", "input:second:true", "submit", "confirm"]);
+  assert.deepEqual(await registration.evaluate(() => window.fixtureEvents), ["input:first:true", "input:second:true"]);
   assert.deepEqual(await registration.locator('input[type="number"]').evaluateAll((inputs) => inputs.map((input) => input.value)), ["", "", "00123", "", "98765", ""]);
   assert.deepEqual(errors, []);
   console.log("PASS: course information links, missing/error states, mobile popup, planner selection changes, plan switching, reordering, CRNs, native drag data, click suppression, JPEG and calendar export, English/Turkish and 4 viewport widths.");
