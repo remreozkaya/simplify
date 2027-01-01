@@ -68,6 +68,9 @@ export default function LegalPage({ document, sourceDates }: { document: LegalDo
           <PrivacyControls />
         </>}
         {document === 'terms' && <p className="text-sm leading-7">{tr ? 'Program seçici görüntüsü' : 'Program selector snapshot'}: {sourceDates.catalog} · {tr ? 'Denklik görüntüsü' : 'Equivalence snapshot'}: {sourceDates.equivalences}. <a href="https://obs.itu.edu.tr/public/DersPlan/" rel="noreferrer" className="text-blue-700 underline dark:text-blue-300">İTÜ OBS</a></p>}
+        {document === 'terms' && <a className="block text-sm underline" href="/legal/third-party-notices.txt">
+          {tr ? 'Üçüncü taraf yazılım ve yazı tipi lisansları' : 'Third-party software and font licenses'}
+        </a>}
         <nav className="flex flex-wrap gap-4 border-t border-slate-200 pt-4 text-sm dark:border-slate-700" aria-label={copy.settings}>{(['privacy', 'storage', 'terms', 'requests'] as const).filter(key => key !== document).map(key => <Link key={key} href={`/legal/${key}`} className="inline-flex min-h-11 items-center text-blue-700 underline decoration-blue-300 underline-offset-4 hover:decoration-current dark:text-blue-300">{copy.titles[key]}</Link>)}</nav>
       </article>
     </PageShell>

@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "npm run licenses:publish",
     "dev": "next dev",
-    "prebuild": "node scripts/check-legal-readiness.mjs --if-vercel-production",
+    "prebuild": "node scripts/check-legal-readiness.mjs --if-vercel-production && npm run licenses:publish",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
@@ -20,6 +21,7 @@
     "curricula:prerequisites": "node scripts/import-itu-curricula.mjs --prerequisites-only",
     "typecheck": "next typegen && tsc --noEmit",
     "licenses:refresh": "node scripts/dependency-licenses.mjs --write",
+    "licenses:publish": "node scripts/publish-notices.mjs",
     "licenses:check": "node scripts/dependency-licenses.mjs",
     "legal:check": "node scripts/check-legal-readiness.mjs",
     "security:dependencies": "npm audit --audit-level=high",

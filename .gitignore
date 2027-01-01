@@ -50,6 +50,7 @@ temp/
 # generated screenshots, verification reports, and audit artifacts
 /docs/quality/evidence/
 /artifacts/
+/public/legal/third-party-notices.txt
 /screenshots/
 /audit-logs/
 /test-results/

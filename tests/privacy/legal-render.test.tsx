@@ -21,6 +21,10 @@ describe('bilingual public legal markup', () => {
       expect(html).toContain(legalCopy[language].draft);
       expect(html).toContain('href="#main-content"');
       expect(html).not.toMatch(/<iframe|<script[^>]*src=["']https?:/);
+      if (document === 'terms') {
+        expect(html).toContain('href="/legal/third-party-notices.txt"');
+        expect(html).toContain(language === 'tr' ? 'yazı tipi lisansları' : 'font licenses');
+      }
       if (document === 'privacy') {
         expect(html).toContain('Frankfurt (DE), eu-central-1');
         expect(html).toContain(language === 'tr' ? 'Almanya' : 'Germany');
