@@ -41,24 +41,24 @@ the curriculum catalog, plus observation of the corresponding full code in a
 schedule. The SIS code `MKN` occurs twice and remains ambiguous. Distinct SIS
 names are not silently equated to renamed curriculum programs.
 
-The October 5, 2026 snapshot scanned all 178 branches for 2026–2027 fall and
-3,959 section rows. All 76 minor identities present in the bundled September 2
+The January 1, 2027 snapshot scanned all 274 branches for 2026–2027 fall and
+3,741 section rows. All 76 minor identities present in the bundled
 curriculum catalog appeared literally. This does not establish completeness for
 historical or future minor programs. Seventeen legacy minor aliases meet the
 exact-name criterion; `MKN`, `PETM`, `GEMM`, and `SORM` remain unresolved.
 All bundled main/second-major curriculum codes resolve to an official OBS identity.
-Other unmatched SIS legacy identifiers remain unresolved: `JDF`, `SCE`, `ICME`,
-`ELH`, `TEHB`, `TISL`, `UCKE`, `TEB`, `MUZE`, and `SAO` (the latter is listed
+Other unmatched SIS legacy identifiers include `JDF`, `ICME`,
+`ELH`, `TEHB`, `TISL`, `UCKE`, `TEB`, and `SAO` (the latter is listed
 under associate education on SIS). These are preserved with their source names;
 no renamed, language-variant, or degree-level equivalence is guessed.
-The 129 OBS identities have official English labels. The OBS undergraduate
+Of 131 OBS identities, 129 have official English labels. The OBS undergraduate
 identity table does not supply English names for curriculum minors; their
 Turkish names are preserved.
 
-The snapshot has 564 distinct observed tokens, including 360 outside the
+The snapshot has 565 distinct observed tokens, including 360 outside the
 undergraduate registry (many graduate and associate identities). They remain in
 `observationSummary.unknownTokens` rather than becoming guessed identities.
-There were 137 restriction cells containing `-` and no blank cells. The source
+There were 200 restriction cells containing `-` and no blank cells. The source
 does not establish that either value means unrestricted enrollment: both are
 unknown. `unrestrictedSentinels` is empty. The observations are not a substitute
 for registration-system authorization.

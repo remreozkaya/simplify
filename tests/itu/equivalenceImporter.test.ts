@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { mergeVerifiedScope } from "@/lib/itu/equivalence/importState.mjs";
 import { parseOfficialEquivalenceTable } from "@/lib/itu/equivalence/parser.mjs";
-import { getEquivalenceStore } from "@/lib/curriculum/equivalenceStore";
+import { getEquivalenceStore, getStoredEquivalenceRules } from "@/lib/curriculum/equivalenceStore";
 
 const html = readFileSync("tests/fixtures/itu/equivalence.html", "utf8");
 
@@ -63,6 +63,17 @@ describe("official equivalence importer", () => {
     expect(parsed.records.map(record => record.target.normalized)).toEqual(["BLG 113E", "FIZ 101L"]);
   });
 
+  it("separates acronym titles using the exact catalog label", () => {
+    const table = html.replace("BLG 113EIntroduction to Computer Engineering", "SBP 126CBS ve Planlama");
+    const parsed = parseOfficialEquivalenceTable(table, ["SBP 126E", "FIZ 101L"], new Map([["SBP 126CBS ve Planlama", "SBP 126"]]));
+    expect(parsed.records[0].target.normalized).toBe("SBP 126");
+  });
+  it("recognizes an OBS target joined to a title when the plan lists its English counterpart", () => {
+    const table = html.replace("BLG 113EIntroduction to Computer Engineering", "PEM 251CBSe giriş");
+    const parsed = parseOfficialEquivalenceTable(table, ["PEM 251E", "FIZ 101L"]);
+    expect(parsed.records[0].target.normalized).toBe("PEM 251");
+  });
+
   it("stores unique, verified official records with source metadata", () => {
     const store = getEquivalenceStore();
     expect(store.rules.length).toBeGreaterThan(0);
@@ -70,12 +81,19 @@ describe("official equivalence importer", () => {
     expect(store.rules.filter((rule) => rule.active).every((rule) => rule.verified && rule.sourceUrl.startsWith("https://obs.itu.edu.tr/"))).toBe(true);
     expect(store.failures).toEqual([]);
   });
+  it("uses newly verified rules only for the selected program and plan", () => {
+    const rules = getStoredEquivalenceRules("FZT_LS", 2611);
+    expect(rules.find(rule => rule.targetCourseCode === "ATA 121")?.alternatives)
+      .toContainEqual(expect.objectContaining({ allOf: ["ATA 101"] }));
+    expect(getStoredEquivalenceRules("BLG_LS", 2611)).toEqual([]);
+    expect(getStoredEquivalenceRules("PEM_LS", 194).some(r => r.targetCourseCode === "PEM 251")).toBe(true);
+  });
 });
 
 it("treats missing stored equivalences as empty without a coverage warning", async () => {
   const { getStoredEquivalenceCoverage } = await import("@/lib/curriculum/equivalenceStore");
   expect(typeof getStoredEquivalenceCoverage).toBe("function");
-  expect(getStoredEquivalenceCoverage("FZT_LS", 2611)).toBe("available");
+  expect(getStoredEquivalenceCoverage("MISSING_LS", 2611)).toBe("available");
   expect(getStoredEquivalenceCoverage("BLGE_LS", 1562)).toBe("available");
 });
 
@@ -84,10 +102,10 @@ it("keeps coverage warnings for actual failures scoped to the selected curriculu
   const store = getEquivalenceStore();
   const original = [...store.failures];
   try {
-    store.failures.push(...[ ["FZT_LS", 2611], ["BLGE_LS", 1562] ].map(([programCode, planId]) => ({
+    store.failures.push(...[ ["MISSING_LS", 2611], ["BLGE_LS", 1562] ].map(([programCode, planId]) => ({
       programCode: String(programCode), planId: Number(planId), sourceUrl: "https://obs.itu.edu.tr/", attemptedAt: "2026-10-26T00:00:00Z", reason: "HTTP 500",
     })));
-    expect(getStoredEquivalenceCoverage("FZT_LS", 2611)).toBe("unavailable");
+    expect(getStoredEquivalenceCoverage("MISSING_LS", 2611)).toBe("unavailable");
     expect(getStoredEquivalenceCoverage("BLGE_LS", 1562)).toBe("incomplete");
     expect(getStoredEquivalenceCoverage("OTHER_LS", 1562)).toBe("available");
     expect(getStoredEquivalenceCoverage("BLGE_LS", 9999)).toBe("available");

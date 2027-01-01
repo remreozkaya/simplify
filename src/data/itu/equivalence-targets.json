@@ -1,10 +1,507 @@
 [
   {
+    "programId": 1,
+    "programCode": "BIO_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 3
+  },
+  {
+    "programId": 9,
+    "programCode": "BIOE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 17
+  },
+  {
+    "programId": 17,
+    "programCode": "FIZ_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 31
+  },
+  {
+    "programId": 31,
+    "programCode": "FIZE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 52
+  },
+  {
+    "programId": 40,
+    "programCode": "KIM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 68
+  },
+  {
+    "programId": 46,
+    "programCode": "KIME_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 75
+  },
+  {
+    "programId": 63,
+    "programCode": "MAT_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 109
+  },
+  {
+    "programId": 70,
+    "programCode": "MATE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 114
+  },
+  {
+    "programId": 84,
+    "programCode": "EUT_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 121
+  },
+  {
+    "programId": 92,
+    "programCode": "EUTE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 135
+  },
+  {
+    "programId": 96,
+    "programCode": "ICM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 144
+  },
+  {
+    "programId": 106,
+    "programCode": "MIM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 173
+  },
+  {
+    "programId": 111,
+    "programCode": "MIME_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 184
+  },
+  {
+    "programId": 116,
+    "programCode": "PEM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 194
+  },
+  {
+    "programId": 119,
+    "programCode": "PEME_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 202
+  },
+  {
+    "programId": 126,
+    "programCode": "SBP_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 212
+  },
+  {
+    "programId": 129,
+    "programCode": "SBPE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 216
+  },
+  {
+    "programId": 140,
+    "programCode": "EHB_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 233
+  },
+  {
+    "programId": 148,
+    "programCode": "EHBE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 247
+  },
+  {
+    "programId": 153,
+    "programCode": "ELE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 255
+  },
+  {
+    "programId": 168,
+    "programCode": "ELK_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 275
+  },
+  {
+    "programId": 184,
+    "programCode": "ELKE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 298
+  },
+  {
+    "programId": 193,
+    "programCode": "KOM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 312
+  },
+  {
+    "programId": 199,
+    "programCode": "KOME_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 321
+  },
+  {
+    "programId": 220,
+    "programCode": "TEL_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 350
+  },
+  {
+    "programId": 227,
+    "programCode": "CEV_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 357
+  },
+  {
+    "programId": 239,
+    "programCode": "CEVE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 385
+  },
+  {
+    "programId": 242,
+    "programCode": "GEO_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 392
+  },
+  {
+    "programId": 248,
+    "programCode": "GEOE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 402
+  },
+  {
+    "programId": 258,
+    "programCode": "INS_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 427
+  },
+  {
+    "programId": 270,
+    "programCode": "INSE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 453
+  },
+  {
+    "programId": 281,
+    "programCode": "IML_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 470
+  },
+  {
+    "programId": 291,
+    "programCode": "IMLE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 481
+  },
+  {
+    "programId": 315,
+    "programCode": "MAK_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 523
+  },
+  {
+    "programId": 327,
+    "programCode": "MAKE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 541
+  },
+  {
+    "programId": 332,
+    "programCode": "CHZ_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 545
+  },
+  {
+    "programId": 340,
+    "programCode": "CHZE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 557
+  },
+  {
+    "programId": 344,
+    "programCode": "JEF_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 565
+  },
+  {
+    "programId": 349,
+    "programCode": "JEFE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 571
+  },
+  {
+    "programId": 358,
+    "programCode": "JEO_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 589
+  },
+  {
+    "programId": 365,
+    "programCode": "JEOE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 600
+  },
+  {
+    "programId": 368,
+    "programCode": "MAD_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 607
+  },
+  {
+    "programId": 372,
+    "programCode": "MADE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 611
+  },
+  {
+    "programId": 378,
+    "programCode": "PET_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 617
+  },
+  {
+    "programId": 383,
+    "programCode": "PETE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 623
+  },
+  {
+    "programId": 391,
+    "programCode": "GID_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 635
+  },
+  {
+    "programId": 396,
+    "programCode": "GIDE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 643
+  },
+  {
+    "programId": 409,
+    "programCode": "KMM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 676
+  },
+  {
+    "programId": 415,
+    "programCode": "KMME_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 685
+  },
+  {
+    "programId": 449,
+    "programCode": "MET_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 735
+  },
+  {
+    "programId": 456,
+    "programCode": "METE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 742
+  },
+  {
+    "programId": 458,
+    "programCode": "DEN_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 748
+  },
+  {
+    "programId": 463,
+    "programCode": "DENE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 752
+  },
+  {
+    "programId": 469,
+    "programCode": "GEM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 760
+  },
+  {
+    "programId": 475,
+    "programCode": "GEME_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 765
+  },
+  {
+    "programId": 481,
+    "programCode": "ECNE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 768
+  },
+  {
+    "programId": 507,
+    "programCode": "END_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 804
+  },
+  {
+    "programId": 554,
+    "programCode": "ENDE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 869
+  },
+  {
+    "programId": 559,
+    "programCode": "ISL_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 882
+  },
+  {
+    "programId": 564,
+    "programCode": "ISLE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 891
+  },
+  {
+    "programId": 577,
+    "programCode": "MTO_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 909
+  },
+  {
+    "programId": 602,
+    "programCode": "UCK_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 942
+  },
+  {
+    "programId": 621,
+    "programCode": "UZB_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 967
+  },
+  {
+    "programId": 624,
+    "programCode": "UZBE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 970
+  },
+  {
+    "programId": 735,
+    "programCode": "DUI_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 997
+  },
+  {
+    "programId": 738,
+    "programCode": "DUIE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1000
+  },
+  {
+    "programId": 740,
+    "programCode": "GMI_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1005
+  },
+  {
+    "programId": 742,
+    "programCode": "GMIE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1007
+  },
+  {
+    "programId": 809,
+    "programCode": "MUZE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1087
+  },
+  {
+    "programId": 847,
+    "programCode": "TEK_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1133
+  },
+  {
+    "programId": 850,
+    "programCode": "TEKE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1136
+  },
+  {
     "programId": 871,
     "programCode": "BLG_LS",
     "planTypeId": 2,
     "planType": "Lisans",
-    "planId": 1561
+    "planId": 1149
   },
   {
     "programId": 907,
@@ -28,6 +525,349 @@
     "planId": 1194
   },
   {
+    "programId": 921,
+    "programCode": "MEN_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1204
+  },
+  {
+    "programId": 924,
+    "programCode": "MTM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1206
+  },
+  {
+    "programId": 927,
+    "programCode": "NAE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1207
+  },
+  {
+    "programId": 9,
+    "programCode": "BIOE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1437
+  },
+  {
+    "programId": 17,
+    "programCode": "FIZ_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1438
+  },
+  {
+    "programId": 40,
+    "programCode": "KIM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1439
+  },
+  {
+    "programId": 63,
+    "programCode": "MAT_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1440
+  },
+  {
+    "programId": 80,
+    "programCode": "ENTE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1442
+  },
+  {
+    "programId": 96,
+    "programCode": "ICM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1443
+  },
+  {
+    "programId": 106,
+    "programCode": "MIM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1445
+  },
+  {
+    "programId": 111,
+    "programCode": "MIME_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1446
+  },
+  {
+    "programId": 119,
+    "programCode": "PEME_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1447
+  },
+  {
+    "programId": 126,
+    "programCode": "SBP_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1448
+  },
+  {
+    "programId": 129,
+    "programCode": "SBPE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1449
+  },
+  {
+    "programId": 140,
+    "programCode": "EHB_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1452
+  },
+  {
+    "programId": 148,
+    "programCode": "EHBE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1454
+  },
+  {
+    "programId": 168,
+    "programCode": "ELK_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1456
+  },
+  {
+    "programId": 184,
+    "programCode": "ELKE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1463
+  },
+  {
+    "programId": 193,
+    "programCode": "KOM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1464
+  },
+  {
+    "programId": 199,
+    "programCode": "KOME_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1467
+  },
+  {
+    "programId": 227,
+    "programCode": "CEV_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1469
+  },
+  {
+    "programId": 239,
+    "programCode": "CEVE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1470
+  },
+  {
+    "programId": 242,
+    "programCode": "GEO_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1471
+  },
+  {
+    "programId": 248,
+    "programCode": "GEOE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1473
+  },
+  {
+    "programId": 258,
+    "programCode": "INS_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1474
+  },
+  {
+    "programId": 270,
+    "programCode": "INSE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1475
+  },
+  {
+    "programId": 315,
+    "programCode": "MAK_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1477
+  },
+  {
+    "programId": 332,
+    "programCode": "CHZ_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1479
+  },
+  {
+    "programId": 344,
+    "programCode": "JEF_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1480
+  },
+  {
+    "programId": 358,
+    "programCode": "JEO_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1481
+  },
+  {
+    "programId": 368,
+    "programCode": "MAD_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1482
+  },
+  {
+    "programId": 383,
+    "programCode": "PETE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1483
+  },
+  {
+    "programId": 391,
+    "programCode": "GID_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1484
+  },
+  {
+    "programId": 409,
+    "programCode": "KMM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1485
+  },
+  {
+    "programId": 449,
+    "programCode": "MET_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1489
+  },
+  {
+    "programId": 456,
+    "programCode": "METE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1490
+  },
+  {
+    "programId": 458,
+    "programCode": "DEN_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1491
+  },
+  {
+    "programId": 469,
+    "programCode": "GEM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1492
+  },
+  {
+    "programId": 481,
+    "programCode": "ECNE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1494
+  },
+  {
+    "programId": 507,
+    "programCode": "END_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1510
+  },
+  {
+    "programId": 554,
+    "programCode": "ENDE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1551
+  },
+  {
+    "programId": 564,
+    "programCode": "ISLE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1553
+  },
+  {
+    "programId": 577,
+    "programCode": "MTO_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1554
+  },
+  {
+    "programId": 602,
+    "programCode": "UCK_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1555
+  },
+  {
+    "programId": 624,
+    "programCode": "UZBE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1556
+  },
+  {
+    "programId": 735,
+    "programCode": "DUI_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1557
+  },
+  {
+    "programId": 740,
+    "programCode": "GMI_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1558
+  },
+  {
+    "programId": 850,
+    "programCode": "TEKE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1560
+  },
+  {
+    "programId": 871,
+    "programCode": "BLG_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1561
+  },
+  {
     "programId": 907,
     "programCode": "BLGE_LS",
     "planTypeId": 2,
@@ -35,10 +875,241 @@
     "planId": 1562
   },
   {
+    "programId": 911,
+    "programCode": "YZVE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1563
+  },
+  {
+    "programId": 1149,
+    "programCode": "MMD_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1634
+  },
+  {
+    "programId": 1150,
+    "programCode": "CEN_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1635
+  },
+  {
+    "programId": 1151,
+    "programCode": "EEE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1636
+  },
+  {
+    "programId": 1152,
+    "programCode": "EFN_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1637
+  },
+  {
+    "programId": 1154,
+    "programCode": "ARC_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1638
+  },
+  {
+    "programId": 1168,
+    "programCode": "IAD_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1728
+  },
+  {
+    "programId": 927,
+    "programCode": "NAE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1755
+  },
+  {
+    "programId": 924,
+    "programCode": "MTM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1762
+  },
+  {
+    "programId": 1169,
+    "programCode": "IND_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1781
+  },
+  {
+    "programId": 921,
+    "programCode": "MEN_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1808
+  },
+  {
+    "programId": 315,
+    "programCode": "MAK_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 1918
+  },
+  {
+    "programId": 1246,
+    "programCode": "VBAE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2293
+  },
+  {
+    "programId": 1247,
+    "programCode": "HTA_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2294
+  },
+  {
+    "programId": 1248,
+    "programCode": "HTAE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2295
+  },
+  {
+    "programId": 1249,
+    "programCode": "ROS_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2296
+  },
+  {
+    "programId": 1250,
+    "programCode": "ROSE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2297
+  },
+  {
+    "programId": 1252,
+    "programCode": "SECE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2299
+  },
+  {
     "programId": 907,
     "programCode": "BLGE_LS",
     "planTypeId": 2,
     "planType": "Lisans",
     "planId": 2340
+  },
+  {
+    "programId": 911,
+    "programCode": "YZVE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2354
+  },
+  {
+    "programId": 1259,
+    "programCode": "IEBE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2389
+  },
+  {
+    "programId": 469,
+    "programCode": "GEM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2399
+  },
+  {
+    "programId": 63,
+    "programCode": "MAT_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2534
+  },
+  {
+    "programId": 193,
+    "programCode": "KOM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2580
+  },
+  {
+    "programId": 199,
+    "programCode": "KOME_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2581
+  },
+  {
+    "programId": 1329,
+    "programCode": "FZT_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2611
+  },
+  {
+    "programId": 1330,
+    "programCode": "MTT_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2612
+  },
+  {
+    "programId": 281,
+    "programCode": "IML_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2683
+  },
+  {
+    "programId": 458,
+    "programCode": "DEN_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2685
+  },
+  {
+    "programId": 1251,
+    "programCode": "IBM_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2712
+  },
+  {
+    "programId": 624,
+    "programCode": "UZBE_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2713
+  },
+  {
+    "programId": 602,
+    "programCode": "UCK_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2727
+  },
+  {
+    "programId": 1149,
+    "programCode": "MMD_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2728
+  },
+  {
+    "programId": 1150,
+    "programCode": "CEN_LS",
+    "planTypeId": 2,
+    "planType": "Lisans",
+    "planId": 2729
   }
 ]

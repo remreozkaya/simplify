@@ -1,6 +1,6 @@
 import * as cheerio from "cheerio";
 
-import { COURSE_BRANCH_SOURCE, COURSE_CODE_SOURCE, normalizeCourseCode } from "../courseCode.mjs";
+import { COURSE_BRANCH_SOURCE, COURSE_CODE_SOURCE, courseLanguageVariants, normalizeCourseCode } from "../courseCode.mjs";
 
 const spacedBranch = new RegExp(String.raw`^(${COURSE_BRANCH_SOURCE})\s+`, "u");
 const leadingCode = new RegExp(String.raw`^${COURSE_CODE_SOURCE}(?=\s|[A-ZÇĞİÖŞÜ]|$)`, "u");
@@ -36,10 +36,10 @@ function cellLines($, cell) {
  * Parse the official "Plandaki Ders / Denk Dersler" response. Each listed
  * equivalent is an OR alternative; no reverse or transitive rule is created.
  */
-export function parseOfficialEquivalenceTable(html, knownTargetCourseCodes = []) {
+export function parseOfficialEquivalenceTable(html, knownTargetCourseCodes = [], joinedTitles = new Map()) {
   const $ = cheerio.load(html);
   const targets = knownTargetCourseCodes
-    .map(normalizeCourseCode)
+    .flatMap(code => code.endsWith("E") ? courseLanguageVariants(code) : [normalizeCourseCode(code)])
     .map(normalized => ({ normalized, compact: normalized.replace(/\s+/g, "") }))
     .sort((first, second) => second.compact.length - first.compact.length);
   const records = [];
@@ -52,7 +52,11 @@ export function parseOfficialEquivalenceTable(html, knownTargetCourseCodes = [])
   tables.find("tbody tr").each((rowIndex, row) => {
     const cells = $(row).find("td");
     if (cells.length < 2) return;
-    const target = leadingCourseCode($(cells[0]).text(), targets);
+    // OBS concatenates codes with titles, including acronyms such as "CBS".
+    // Only split an ambiguous suffix when the complete catalog label matches.
+    const label = clean($(cells[0]).text());
+    const exactCode = joinedTitles.get(label);
+    const target = exactCode ? { normalized: exactCode, official: exactCode } : leadingCourseCode(label, targets);
     if (!target) {
       failures.push({ row: rowIndex + 1, reason: "Target course code could not be parsed.", raw: clean($(cells[0]).text()) });
       return;

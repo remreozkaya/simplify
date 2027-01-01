@@ -17,6 +17,10 @@ describe("official academic labels", () => {
     for (const plan of catalog.plans) expect(labels[plan.title], plan.title).toBeTruthy();
     expect(registry.failures).toEqual([]);
   });
+  it("does not relabel a historical plan with a different official period", () => {
+    const plan = catalog.plans.find(p => p.id === 1635)!;
+    expect(localizedAcademicName({ title: plan.title }, "en")).toContain("2021-2022");
+  });
   it("translates elective placeholders in both directions", () => {
     expect(localizedElectiveTitle({ title: "4.yy Seçime Bağlı Ders (ITB)" }, "en")).toBe("4th Semester Elective Course (ITB)");
     expect(localizedElectiveTitle({ title: "4th Semester Elective Course (ITB)" }, "tr")).toBe("4. Dönem Seçmeli Ders (ITB)");

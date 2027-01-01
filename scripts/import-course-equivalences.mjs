@@ -148,6 +148,17 @@ async function main() {
   const allTargets = JSON.parse(await readFile(targetsPath, "utf8"));
   const onlyPlan = option("plan");
   const targets = allTargets.filter((target) => !onlyPlan || String(target.planId) === onlyPlan);
+  const joinedTitles = new Map();
+  if (targets.length) {
+    const catalog = JSON.parse(await readFile(resolve(projectRoot, "src/data/itu/curriculum-catalog.json"), "utf8"));
+    for (const plan of catalog.plans) {
+      for (const course of plan.courses) {
+        if (course.kind !== "course" || !course.code || !course.title) continue;
+        const label = course.code + course.title;
+        joinedTitles.set(label, normalizeCourseCode(course.code));
+      }
+    }
+  }
   let nextRules = store.rules;
   const previousFailures = store.failures.filter(failure => !targets.some(target =>
     target.planId === failure.planId && target.programCode === failure.programCode));
@@ -172,7 +183,7 @@ async function main() {
       try {
         const html = await throttledFetch(url);
         if (!/<table\b/i.test(html) || !/(Plandaki Ders|Course in Plan)/i.test(html)) throw new Error("OBS returned an unrecognized or empty response.");
-        const parsed = parseOfficialEquivalenceTable(html, planCourseCodes);
+        const parsed = parseOfficialEquivalenceTable(html, planCourseCodes, joinedTitles);
         if (parsed.failures.length) throw new Error(`${parsed.failures.length} row(s) could not be validated.`);
         const incoming = parsed.records.map((record) => toRule(target, branch, record, retrievedAt));
         const merged = mergeVerifiedScope(nextRules, incoming, { programCode: target.programCode, planId: target.planId, branchCode: branch.dersBransKodu }, retrievedAt);

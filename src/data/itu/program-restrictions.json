@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "retrievedAt": "2026-10-05T08:38:18.906Z",
+  "retrievedAt": "2027-01-01T17:36:12.366Z",
   "sources": {
     "obs": "https://obs.itu.edu.tr/public/GenelTanimlamalar/ProgramKodlariList?programSeviyeTipiId=2",
     "sis": "https://www.sis.itu.edu.tr/TR/obs-hakkinda/lisans-program-kodlari.php"
@@ -536,6 +536,15 @@
       "verified": true,
       "nameEn": "Civil Engineering (English) Undergraduate",
       "nameEnSource": "https://obs.itu.edu.tr/public/Home/SetLanguageSettings?culture=en-US&returnUrl=~%2FGenelTanimlamalar%2FProgramKodlariList%3FprogramSeviyeTipiId%3D2"
+    },
+    {
+      "code": "SCE_LS",
+      "nameTr": "Çevre Mühendisliği (İngilizce) UOLP (SUNY-University at Buffalo)",
+      "legacyCodes": [
+        "SCE"
+      ],
+      "source": "https://obs.itu.edu.tr/public/GenelTanimlamalar/ProgramKodlariList?programSeviyeTipiId=2",
+      "verified": true
     },
     {
       "code": "SIN_LS",
@@ -1289,6 +1298,15 @@
       "verified": true,
       "nameEn": "Musicology Undergraduate",
       "nameEnSource": "https://obs.itu.edu.tr/public/Home/SetLanguageSettings?culture=en-US&returnUrl=~%2FGenelTanimlamalar%2FProgramKodlariList%3FprogramSeviyeTipiId%3D2"
+    },
+    {
+      "code": "MUZE_LS",
+      "nameTr": "Müzikoloji (İngilizce) Lisans",
+      "legacyCodes": [
+        "MUZE"
+      ],
+      "source": "https://obs.itu.edu.tr/public/GenelTanimlamalar/ProgramKodlariList?programSeviyeTipiId=2",
+      "verified": true
     },
     {
       "code": "MZT_LS",
@@ -2238,12 +2256,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "13552",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10510",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -2394,18 +2406,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "10552",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10554",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10555",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -2443,12 +2443,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
           "crn": "10562",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10564",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
         {
@@ -2766,12 +2760,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "10648",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10649",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -2929,12 +2917,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
           "crn": "13883",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "13884",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
         {
@@ -3244,12 +3226,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "KIM",
-          "crn": "10808",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=27"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "KIM",
           "crn": "10811",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=27"
         },
@@ -3286,19 +3262,7 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "KIM",
-          "crn": "10873",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=27"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "KIM",
           "crn": "10876",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=27"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "KIM",
-          "crn": "11883",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=27"
         },
         {
@@ -4285,12 +4249,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "SBP",
-          "crn": "14348",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=21"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "SBP",
           "crn": "15827",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=21"
         },
@@ -4310,12 +4268,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "SBP",
           "crn": "14369",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=21"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "SBP",
-          "crn": "14989",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=21"
         },
         {
@@ -4479,12 +4431,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "KON",
-          "crn": "15411",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=58"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "KON",
           "crn": "13114",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=58"
         },
@@ -4631,12 +4577,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
           "crn": "10483",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "13552",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
         {
@@ -4792,18 +4732,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "10552",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10554",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10555",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -4841,12 +4769,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
           "crn": "10562",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10564",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
         {
@@ -5164,12 +5086,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "10648",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10649",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -5326,12 +5242,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "MAK",
-          "crn": "14880",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=12"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "MAK",
           "crn": "14881",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=12"
         },
@@ -5399,12 +5309,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "MAK",
           "crn": "14957",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=12"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "MAK",
-          "crn": "14896",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=12"
         },
         {
@@ -5523,12 +5427,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "MAK",
-          "crn": "14880",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=12"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "MAK",
           "crn": "14881",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=12"
         },
@@ -5566,12 +5464,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "MAK",
           "crn": "14889",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=12"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "MAK",
-          "crn": "14896",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=12"
         },
         {
@@ -5774,19 +5666,7 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "JEF",
-          "crn": "11212",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=19"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "JEF",
           "crn": "11205",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=19"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "JEF",
-          "crn": "11209",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=19"
         },
         {
@@ -5946,12 +5826,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "JEO",
           "crn": "11431",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=18"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "JEO",
-          "crn": "11432",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=18"
         },
         {
@@ -6501,12 +6375,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "13552",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10510",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -6657,18 +6525,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "10552",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10554",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10555",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -6706,12 +6562,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
           "crn": "10562",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10564",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
         {
@@ -7029,12 +6879,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "10648",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10649",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -7293,12 +7137,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "KMM",
-          "crn": "10944",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=6"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "KMM",
           "crn": "10945",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=6"
         },
@@ -7396,12 +7234,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "KMM",
           "crn": "10963",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=6"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "KMM",
-          "crn": "10964",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=6"
         },
         {
@@ -7538,12 +7370,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "DEN",
-          "crn": "11997",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=10"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "DEN",
           "crn": "12002",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=10"
         },
@@ -7668,12 +7494,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "BHB",
           "crn": "12085",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=321"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "BHB",
-          "crn": "12086",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=321"
         },
         {
@@ -8033,12 +7853,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "ELK",
-          "crn": "14652",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=1"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "ELK",
           "crn": "14653",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=1"
         },
@@ -8058,12 +7872,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "ELK",
           "crn": "14656",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=1"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "ELK",
-          "crn": "14657",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=1"
         },
         {
@@ -8184,12 +7992,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
           "crn": "10483",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "13552",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
         {
@@ -8345,18 +8147,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "10552",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10554",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10555",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -8394,12 +8184,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
           "crn": "10562",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10564",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
         {
@@ -8712,12 +8496,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
           "crn": "10647",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10648",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
         {
@@ -9178,12 +8956,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "13552",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10510",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -9334,18 +9106,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
-          "crn": "10552",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10554",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
           "crn": "10555",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
@@ -9383,12 +9143,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
           "crn": "10562",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10564",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
         {
@@ -9701,12 +9455,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "FIZ",
           "crn": "10647",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "FIZ",
-          "crn": "10648",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=28"
         },
         {
@@ -10419,12 +10167,6 @@
           "branch": "SMK",
           "crn": "15440",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=329"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "SMK",
-          "crn": "15442",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=329"
         }
       ]
     },
@@ -10708,18 +10450,6 @@
         {
           "semester": "2026-2027 Güz Dönemi",
           "branch": "TMK",
-          "crn": "11819",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=327"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "TMK",
-          "crn": "11723",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=327"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "TMK",
           "crn": "11820",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=327"
         },
@@ -10727,18 +10457,6 @@
           "semester": "2026-2027 Güz Dönemi",
           "branch": "TMK",
           "crn": "11821",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=327"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "TMK",
-          "crn": "11822",
-          "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=327"
-        },
-        {
-          "semester": "2026-2027 Güz Dönemi",
-          "branch": "TMK",
-          "crn": "11823",
           "sourceUrl": "https://obs.itu.edu.tr/public/DersProgram/DersProgramSearch?programSeviyeTipiAnahtari=LS&dersBransKoduId=327"
         }
       ]
@@ -11323,12 +11041,12 @@
   },
   "observationSummary": {
     "semester": "2026-2027 Güz Dönemi",
-    "branchCount": 178,
-    "rowCount": 3959,
+    "branchCount": 274,
+    "rowCount": 3741,
     "unknownValues": [
       {
         "value": "-",
-        "count": 137,
+        "count": 200,
         "meaning": "unknown"
       }
     ],
@@ -11755,6 +11473,7 @@
       "MUH_SA_DR",
       "MUH_SA_YL",
       "MUT_LS",
+      "MUZE_LS",
       "MUZ_LS",
       "MUZ_MU_YL",
       "MZJ_MJ_YL",
@@ -12260,29 +11979,27 @@
       "YTB_OL",
       "YTI_OL"
     ],
-    "unresolvedLegacyMinorCodes": [
-      "MKN",
-      "PETM",
-      "GEMM",
-      "SORM"
-    ],
-    "unrestrictedSentinels": [],
     "unresolvedLegacyProgramCodes": [
       "JDF",
-      "SCE",
       "ICME",
       "ELH",
       "TEHB",
       "TISL",
       "UCKE",
       "TEB",
-      "MUZE",
       "SAO"
-    ]
+    ],
+    "unresolvedLegacyMinorCodes": [
+      "MKN",
+      "PETM",
+      "GEMM",
+      "SORM"
+    ],
+    "unrestrictedSentinels": []
   },
   "refresh": {
     "complete": true,
     "failures": [],
-    "expectedBranches": 178
+    "expectedBranches": 274
   }
 }
