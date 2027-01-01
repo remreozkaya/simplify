@@ -1,3 +1,4 @@
+import { requestItu } from "../src/lib/itu/request.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -38,7 +39,7 @@ async function throttledFetch(url, init = {}) {
     for (let attempt = 0; attempt < 3; attempt += 1) {
       try {
         lastRequestAt = Date.now();
-        const response = await fetch(url, {
+        const response = await requestItu(url, {
           ...init,
           headers: { "user-agent": "simplify-itu-equivalence-import/1.0", ...(init.headers ?? {}) },
           signal: AbortSignal.timeout(20_000),

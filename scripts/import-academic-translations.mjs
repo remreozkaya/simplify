@@ -1,3 +1,4 @@
+import { requestItu } from "../src/lib/itu/request.mjs";
 import * as cheerio from 'cheerio';
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -34,7 +35,7 @@ async function request(path, options = {}, language = "en-US") {
   try { return await readFile(cached, 'utf8'); } catch {}
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const response = await fetch(origin + path, { ...options, headers: {
+      const response = await requestItu(origin + path, { ...options, headers: {
         cookie: `.AspNetCore.Culture=c%3D${language}%7Cuic%3D${language}`,
         'user-agent': 'Simplify academic metadata importer', ...options.headers,
       }, signal: AbortSignal.timeout(20000) });

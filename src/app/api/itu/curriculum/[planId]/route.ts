@@ -4,10 +4,14 @@ import {
   curriculumPlanIdSchema,
   curriculumProgramCodeSchema,
 } from "@/lib/itu/curriculum/schemas";
+import { publicCache } from "@/lib/itu/services/publicCache";
 import { getCurriculum } from "@/lib/itu/curriculum/services/getCurriculum";
 import { getCurriculumPlans } from "@/lib/itu/curriculum/services/getCurriculumPlans";
 import { ItuObsUpstreamError } from "@/lib/itu/errors";
 import type { ItuPlanType } from "@/lib/itu/curriculum/types";
+
+// Cache only complete, parsed public data. Eligibility is checked on every request.
+const curriculum = publicCache<Awaited<ReturnType<typeof getCurriculum>>>(6 * 60 * 60, value => !value.warnings.length);
 
 export async function GET(
   request: NextRequest,
@@ -40,7 +44,8 @@ export async function GET(
       );
     }
     return NextResponse.json({
-      curriculum: await getCurriculum(planId.data, programCode.data, planType),
+      curriculum: await curriculum(JSON.stringify([planId.data, programCode.data, planType]),
+        () => getCurriculum(planId.data, programCode.data, planType)),
     });
   } catch (error: unknown) {
     const upstream = error instanceof ItuObsUpstreamError;

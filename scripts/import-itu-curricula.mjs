@@ -1,3 +1,4 @@
+import { requestItu } from "../src/lib/itu/request.mjs";
 import * as cheerio from "cheerio";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -31,7 +32,7 @@ async function request(url, options = {}, attempts = 3) {
   if (cache.has(key)) return cache.get(key);
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     try {
-      const response = await fetch(url, { ...options, signal: AbortSignal.timeout(20_000), headers: { "user-agent": "Simplify curriculum importer", ...options.headers } });
+      const response = await requestItu(url, { ...options, signal: AbortSignal.timeout(20_000), headers: { "user-agent": "Simplify curriculum importer", ...options.headers } });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const value = options.json ? await response.json() : await response.text();
       cache.set(key, value);

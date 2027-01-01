@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
         {
           error: {
             code: "INVALID_BRANCH",
-            message: error.message,
+            message: "The selected branch is invalid.",
           },
         },
         { status: 400 },

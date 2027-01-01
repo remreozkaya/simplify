@@ -1,3 +1,4 @@
+import { requestItu } from "../src/lib/itu/request.mjs";
 import { load } from "cheerio";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { courseInformationQuery } from "../src/lib/itu/courseInformation.mjs";
@@ -7,7 +8,7 @@ const origin = 'https://obs.itu.edu.tr';
 const cache = `/tmp/simplify-course-information-audit/${new Date().toISOString().slice(0, 10)}`;
 await mkdir(cache, { recursive: true });
 async function request(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'Simplify course information audit', 'Accept-Language': 'tr-TR' } });
+  const response = await requestItu(url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'Simplify course information audit', 'Accept-Language': 'tr-TR' } });
   return { status: response.status, html: await response.text() };
 }
 async function mapLimit(items, work) {

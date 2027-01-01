@@ -118,7 +118,7 @@ it("keeps coverage warnings for actual failures scoped to the selected curriculu
 it("loads --targets from an external JSON file instead of the bundled target selection", () => {
   const root = mkdtempSync(join(tmpdir(), "simplify-equivalence-targets-"));
   try {
-    for (const file of ["scripts/import-course-equivalences.mjs", "src/lib/itu/courseCode.mjs", "src/lib/itu/equivalence/parser.mjs", "src/lib/itu/equivalence/importState.mjs"]) {
+    for (const file of ["scripts/import-course-equivalences.mjs", "src/lib/itu/request.mjs", "src/lib/itu/courseCode.mjs", "src/lib/itu/equivalence/parser.mjs", "src/lib/itu/equivalence/importState.mjs"]) {
       const destination = join(root, file);
       mkdirSync(dirname(destination), { recursive: true });
       copyFileSync(resolve(file), destination);

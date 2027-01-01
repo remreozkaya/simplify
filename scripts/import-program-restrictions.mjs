@@ -1,3 +1,4 @@
+import { requestItu } from "../src/lib/itu/request.mjs";
 import { load } from "cheerio";
 import { readFile, writeFile, rename } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -104,7 +105,7 @@ async function main() {
   async function obtain(file, url, optional = false) {
     try {
       if (fixture) return await readFile(resolve(fixture, file), "utf8");
-      const response = await fetch(url, { signal: AbortSignal.timeout(25_000) });
+      const response = await requestItu(url, { signal: AbortSignal.timeout(25_000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return await response.text();
     } catch (error) { if (!optional) throw error; failures.push({ source: url, error: String(error) }); return null; }

@@ -1,3 +1,4 @@
+import { requestItu } from "@/lib/itu/request.mjs";
 import {
   ITU_OBS_ORIGIN,
   ITU_OBS_PATHS,
@@ -35,7 +36,7 @@ export async function fetchCoursePage(
   let response: Response;
 
   try {
-    response = await fetch(url, {
+    response = await requestItu(url, {
       method: "GET",
       headers: ITU_REQUEST_HEADERS,
       // The service caches validated catalogs by semester; raw HTML must not

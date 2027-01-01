@@ -17,6 +17,7 @@ export async function getCurriculumPlans(programCode: string, planType: ItuPlanT
       return { id: plan.id, programCode, title: plan.title, nameTr: plan.title, nameEn: officialAcademicLabel(plan.title, "en"), isCurrent: /(?:sonrası|after|ve sonrası|and after)/i.test(plan.title), planType, validityPeriod: plan.validityPeriod ?? undefined, sourceUrl: plan.sourceUrl, retrievedAt: plan.retrievedAt, associatedPrimaryProgramCodes, associatedPrimaryProgramIds, ...(associatedPrimaryProgramIds.length === 1 ? { primaryProgramId: associatedPrimaryProgramIds[0] } : {}), targetProgramId: baseProgramIdFromCode(programCode), ...(planType === "cap" ? { capPlanId: plan.id } : {}) };
     });
     const plans = storedPlans?.length ? storedPlans : parseCurriculumPlans(await fetchCurriculumPlansPage(programCode, OBS_PLAN_TYPE[planType]), programCode, planType);
+    if (!storedPlans?.length && plans.length > 128) throw new Error("Unexpected plan count.");
     if (planType === "undergraduate" || !primaryProgramCode) return plans;
     // Titles and language suffixes are not authoritative program relationships.
     const checked = await Promise.all(plans.map(async (plan): Promise<ItuCurriculumPlan | null> => {
