@@ -77,6 +77,15 @@ it('enforces RLS, atomic revision checks, reset tombstones and deletion cascade 
   expect(remaining.rows).toEqual([{ user_id: b }]);
 });
 
+it('enforces outer document types even on direct RPC writes', async () => {
+  await asUser(b);
+  const call = 'select * from public.save_academic_record($1, $2::jsonb, 0)';
+  for (const name of ACADEMIC_KEYS.filter(name => name !== key)) {
+    await expect(db.query(call, [name, '{}'])).rejects.toMatchObject({ code: '23514' });
+  }
+  await db.exec('reset role');
+});
+
 it('serializes competing saves and restores a synthetic snapshot with isolation intact', async () => {
   await db.exec('reset role; begin');
   try {

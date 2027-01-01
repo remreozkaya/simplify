@@ -3,6 +3,28 @@
 -- explicitly to auth.uid() and keep all object references schema qualified.
 begin;
 revoke insert, update, delete, truncate on public.academic_records from public, anon, authenticated;
+-- Enforce the outer document contract on new writes, including direct RPC
+-- clients. Preserve historic rows for review before validating the constraint.
+alter table public.academic_records add constraint academic_payload_shape check (
+  payload = 'null'::jsonb or coalesce(case record_key
+    when 'simplify-weekly-programs' then jsonb_typeof(payload) = 'array'
+    when 'simplify-selected-weekly-program' then
+      jsonb_typeof(payload) = 'string' and length(payload #>> '{}') <= 512
+    when 'simplify-schedule-generator-session' then
+      payload->'version' in ('1'::jsonb, '2'::jsonb) and jsonb_typeof(payload->'courses') = 'array'
+    when 'simplify-transcript-v1' then
+      payload->'version' = '1'::jsonb and jsonb_typeof(payload->'courses') = 'array'
+    when 'simplify-current-semester-v1' then
+      payload->'version' = '1'::jsonb and jsonb_typeof(payload->'courses') = 'array'
+    when 'simplify-curriculum-progress-v1' then
+      payload->'version' in ('1'::jsonb, '2'::jsonb, '3'::jsonb) and jsonb_typeof(payload->'plans') = 'object'
+    when 'simplify-saved-curriculum-v1' then
+      payload->'version' = '1'::jsonb and jsonb_typeof(payload->'planId') = 'number'
+      and jsonb_typeof(payload->'programCode') = 'string'
+    else false
+  end, false)
+) not valid;
+
 create or replace function public.save_academic_record(p_key text, p_payload jsonb, p_revision bigint)
 returns setof public.academic_records
 language plpgsql security definer set search_path = '' as $$
