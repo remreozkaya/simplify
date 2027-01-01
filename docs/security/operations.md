@@ -41,6 +41,8 @@ Run the compiled app on 127.0.0.1 port 3122 with `npm start -- --hostname 127.0.
 
 ## Backup and restoration
 
+CI also runs `bash tests/academic/restore.sh` on a disposable Linux runner with PostgreSQL server and client tools. It initializes a separate temporary cluster with TCP disabled, installs synthetic auth roles and the migrations, takes a custom-format dump and restores it into another database. It compares the rows, checks owner visibility and grants, and runs two competing writes through separate connections. Never provide hosted credentials or a production dump to CI. Hosted Auth configuration, external keys and actual recovery times still need a provider-level drill.
+
 - Assign an owner and approver. Agree recovery point and time objectives with the operator. Verify provider backup coverage for Auth, public schema, records, migrations, functions, policies and grants. Document separate SMTP and runtime configuration recovery. Encrypt backups, restrict access independently of deployment credentials and retain only for approved periods.
 - Before a migration and on a recurring schedule check backup age, integrity and restore privileges. Restore a synthetic staging snapshot to a new isolated project with outbound email, jobs and public access disabled. Keep keys environment-specific. Never overwrite the active project in a drill.
 - Compare schema versions, counts, revisions, sample values and constraints against the snapshot. Recheck owner reads and writes, anonymous denial, stale updates, deletion cascades and both language flows. Reconcile post-snapshot deletions before reconnecting clients. Measure actual data loss and recovery time, record approval privately, destroy temporary copies under retention policy and repeat on failure.
