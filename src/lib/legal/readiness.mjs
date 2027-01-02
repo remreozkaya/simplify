@@ -29,7 +29,7 @@ export function legalLaunchBlockers(config, env = process.env) {
     for (const language of ['tr', 'en']) if (!validText(config.retention?.[record]?.[language])) blockers.push(`operator.retention.${record}.${language}`);
   }
   for (const language of ['tr', 'en']) if (!validText(config.transferDisclosure?.[language])) blockers.push(`operator.transferDisclosure.${language}`);
-  for (const review of ['legalBases', 'providerContracts', 'internationalTransfers', 'verbis', 'law5651', 'requestChannelTested', 'requestOwnerAssigned', 'incidentResponse', 'retentionAndDeletion', 'universityPermissions', 'dependencyLicenses']) {
+  for (const review of ['legalBases', 'providerContracts', 'internationalTransfers', 'verbis', 'law5651', 'requestChannelTested', 'requestOwnerAssigned', 'authEmailDelivery', 'incidentResponse', 'retentionAndDeletion', 'universityPermissions', 'dependencyLicenses']) {
     if (config.reviews?.[review] !== true) blockers.push(`operator.reviews.${review}`);
   }
   const recoveryKey = env.RECOVERY_SIGNING_KEY?.trim();

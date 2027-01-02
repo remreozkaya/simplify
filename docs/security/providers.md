@@ -10,7 +10,7 @@ Set the exact canonical HTTPS origin without a trailing slash as NEXT_PUBLIC_SIT
 
 ## Supabase Auth and Resend
 
-Verify a dedicated sending subdomain in Resend using its exact DNS records. Create a sending-only key restricted to that domain. In Supabase Auth → Emails → SMTP Settings use smtp.resend.com, port 465, user resend and the sending key as password. Use Simplify as sender name and a verified sender address. Keep this key out of the app and Git. See [Resend setup](https://resend.com/docs/send-with-supabase-smtp). Disable click tracking on authentication messages. Check rate limits and exercise signup, confirmation and password recovery with disposable accounts in staging before launch.
+Verify a dedicated sending subdomain in Resend using its exact DNS records. Create a sending-only key restricted to that domain. In Supabase Auth → Emails → SMTP Settings use smtp.resend.com, port 465, user resend and the sending key as password. Use Simplify as sender name and a verified sender address. Keep this key out of the app and Git. See [Resend setup](https://resend.com/docs/send-with-supabase-smtp). Disable click tracking on authentication messages. The built-in Supabase mailer is not a substitute because it only reaches organization team members. Record the result in the authEmailDelivery review flag. Check rate limits and exercise signup, confirmation and password recovery with disposable accounts in staging before launch.
 
 ## Off-site backups
 
