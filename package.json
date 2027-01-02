@@ -52,7 +52,7 @@
     "playwright": "1.66.0",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^4.1.9"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "css-what": "8.1.0",
