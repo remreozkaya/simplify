@@ -583,7 +583,7 @@ const en = {
     storageError: "Could not prepare this plan for account saving. Changes remain in memory while this page is open; check the account save status before refreshing.",
     storageRecovery: "Stored data could not be read. The existing record was preserved and has not been overwritten. Export your browser data for recovery.",
     fillCrns: "Fill CRNs",
-    bookmarkletTooltip: "Drag to your bookmarks bar. Review the CRNs and submit the registration yourself on OBS.",
+    bookmarkletTooltip: "Drag to your browser's bookmarks bar.",
     invalidCrn: "Select a valid CRN for every course.",
     localCredits: "Credits: {credits}",
     localCreditsUnavailable: "Credits: unavailable",

@@ -264,11 +264,10 @@ try {
     document.addEventListener("input", (event) => window.fixtureEvents.push(`input:${event.target.id}:${event.bubbles}`));
     document.getElementById("submit").onclick = () => window.fixtureEvents.push("submit");
     document.getElementById("confirm").onclick = () => window.fixtureEvents.push("confirm");
-    new Function("window", bookmarklet.slice(11))({
-      location: { origin: "https://obs.itu.edu.tr" }, getComputedStyle: window.getComputedStyle.bind(window),
-    });
+    new Function(bookmarklet.slice(11))();
   }, snapshot);
-  assert.deepEqual(await registration.evaluate(() => window.fixtureEvents), ["input:first:true", "input:second:true"]);
+  await registration.waitForFunction(() => window.fixtureEvents.includes("confirm"));
+  assert.deepEqual(await registration.evaluate(() => window.fixtureEvents), ["input:first:true", "input:second:true", "submit", "confirm"]);
   assert.deepEqual(await registration.locator('input[type="number"]').evaluateAll((inputs) => inputs.map((input) => input.value)), ["", "", "00123", "", "98765", ""]);
   assert.deepEqual(errors, []);
   console.log("PASS: course information links, missing/error states, mobile popup, planner selection changes, plan switching, reordering, CRNs, native drag data, click suppression, JPEG and calendar export, English/Turkish and 4 viewport widths.");
