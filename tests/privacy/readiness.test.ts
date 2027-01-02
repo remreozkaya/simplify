@@ -29,6 +29,13 @@ describe('legal launch guard and translations', () => {
     expect(blockers).toContain('operator.reviews.internationalTransfers');
     expect(blockers).toContain('server.SUPABASE_SECRET_KEY (account deletion)');
   });
+  it('blocks launch until account emails reach addresses outside the provider team', () => {
+    for (const value of [false, undefined, 'yes']) {
+      const config = configured();
+      config.reviews.authEmailDelivery = value;
+      expect(legalLaunchBlockers(config, env)).toEqual(['operator.reviews.authEmailDelivery']);
+    }
+  });
   it.each(['https://', 'https://127.0.0.1', 'https://[::1]', 'https://app.example.com',
     'https://user:pass@host.com', 'https://host.com/reset', 'https://host.com?code=private',
   ])('rejects invalid production origins %s', value => {
