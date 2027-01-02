@@ -21,6 +21,16 @@ npm run test:browser
 
 Run the compiled app on 127.0.0.1 port 3122 with `npm start -- --hostname 127.0.0.1 --port 3122`. In a second shell run `node tests/i18n/browser/verify.mjs` with the default local base URL. Stop the local server. Check provider-enforced controls in separate, authorized staging using two disposable identities. For every release retain the commit, results, dependency inventory and reviewer decision. Track failed checks through remediation and repeat verification.
 
+### Local Supabase account test
+
+In a disposable Supabase CLI project, copy the repository migrations into the empty migrations directory before starting the stack. Isolate the network, verify only loopback is reachable, and use a local mail sink. Enable the email provider. From the disposable project run the following with the absolute path to this checkout.
+
+```sh
+supabase status -o json | node /path/to/simplify/tests/academic/local-supabase.mjs
+```
+
+Pipe directly without logging the CLI output. The script accepts only local ports 54321 and 55321 on 127.0.0.1. It creates two synthetic confirmed accounts, signs each in, saves distinct records under the same key and checks visibility. It deletes one account, checks cascading removal and checks the surviving record, then cleans up. Destroy the disposable stack after the run even if cleanup fails. This does not exercise hosted email delivery or verify the production database.
+
 ## Release checklist
 
 - [ ] Protect main with required review, status checks for verify, secrets and codeql, and a code scanning rule blocking High and Critical findings. Require current checks on merge. Prohibit bypass, deletion and force pushes. Review any scanner exceptions and block unresolved High or Critical issues regardless of CI status. Enable private vulnerability reporting, secret push protection, Dependabot notifications and MFA for maintainers. Do not expose production secrets to previews or pull requests.
