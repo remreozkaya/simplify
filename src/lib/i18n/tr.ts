@@ -576,7 +576,7 @@ const tr = {
     storageError: "Program hesap kaydı için hazırlanamadı. Değişiklikler bu sayfa açıkken bellekte tutulur; sayfayı yenilemeden önce hesap kayıt durumunu kontrol edin.",
     storageRecovery: "Kaydedilmiş veriler okunamadı. Mevcut kayıt korundu ve üzerine yazılmadı. Kurtarmak için tarayıcı verilerinizi dışa aktarın.",
     fillCrns: "CRN Doldur",
-    bookmarkletTooltip: "Yer imleri çubuğuna sürükleyin. OBS’de CRN’leri kontrol edip kaydı kendiniz onaylayın.",
+    bookmarkletTooltip: "Tarayıcınızın yer imleri çubuğuna sürükleyin.",
     invalidCrn: "Her ders için geçerli bir CRN seçin.",
     localCredits: "Kredi: {credits}",
     localCreditsUnavailable: "Kredi: mevcut değil",
