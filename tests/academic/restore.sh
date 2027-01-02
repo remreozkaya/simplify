@@ -50,7 +50,8 @@ do $$
 begin
   if (select count(*) from public.academic_records) <> 1
      or (select payload from public.academic_records) is distinct from '"second"'::jsonb
-     or has_table_privilege('authenticated','public.academic_records','UPDATE')
+     or has_table_privilege('authenticated','public.academic_records','INSERT, UPDATE, DELETE, TRUNCATE')
+     or has_table_privilege('anon','public.academic_records','SELECT, INSERT, UPDATE, DELETE, TRUNCATE')
      or has_function_privilege('anon','public.save_academic_record(text,jsonb,bigint)','EXECUTE')
   then raise exception 'Restored access policy mismatch'; end if;
 end $$;
@@ -67,4 +68,15 @@ compete > "$root/b" & second=$!
 wait "$first"
 wait "$second"
 test "$(cat "$root/a" "$root/b")" = 2
-echo "PASS PostgreSQL dump, restore, record comparison, owner isolation and competing writes"
+psql -Xq -v ON_ERROR_STOP=1 restored <<'SQL'
+delete from auth.users where id = '11111111-1111-4111-8111-111111111111';
+do $$
+begin
+  if (select count(*) from public.academic_records) <> 1
+     or not exists (select 1 from public.academic_records
+                    where user_id = '22222222-2222-4222-8222-222222222222'
+                      and payload = '"second"'::jsonb and revision = 1)
+  then raise exception 'Account deletion did not preserve the other account'; end if;
+end $$;
+SQL
+echo "PASS PostgreSQL dump, restore, record comparison, owner isolation, competing writes and deletion"
