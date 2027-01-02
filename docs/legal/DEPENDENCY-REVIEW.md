@@ -1,0 +1,15 @@
+# Hosted application dependency and font review
+
+Reviewed lock SHA-256 6ddc6f94cf51cecdc09d095f65fe57cec283cfc2b047f07fd770bce9cb9b9873
+
+The scope is the current hosted Next.js application, browser assets and the source repository. The release process does not distribute a server binary, node_modules, a Docker image or an SDK to students. Repeat the review for a changed lockfile, new embedded assets or a different distribution model.
+
+- The locked inventory contains 557 paths excluding the project root. There are 444 development paths, 49 optional runtime paths, 62 mandatory third-party runtime paths and two paths representing one private first-party DOM adapter and its symlink. Both missing-license entries are this local adapter. Its imports use the upstream domutils and domhandler packages, whose own notices are included.
+- The notice generator groups identical license files without deleting package names. It includes mandatory runtime files, bundled Next.js notices, Tailwind CSS, the two Geist fonts and the Can I use credit. The terms page links the plain text result in both languages. The license texts retain the original wording. Verify the URL after deployment.
+- The locked boolbase package declares ISC but omits its license file. A copy of the [upstream notice](https://github.com/fb55/boolbase/blob/ad69f414088533e7aca22789e373fbf9ddd1a039/LICENSE) is included. The React client-only marker has an empty browser entry, declares MIT and uses the React notice.
+- The build uses the packaged caniuse-lite dataset, credited with source and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) link. Verify attribution again before redistributing modified data.
+- Geist and Geist Mono are the unmodified local WOFF2 files described in [font provenance](../../src/app/fonts/README.md). The distribution includes the full copyright and [SIL OFL](../../src/app/fonts/LICENSE.txt) notice. Recheck reserved names before changing the fonts.
+- MIT, ISC, BSD, 0BSD and Apache packages retain the supplied license and notice texts in the hosted asset workflow. Other build and test dependencies include Python-2.0, BlueOak, CC0 and MPL entries. The MPL entries in the npm inventory are axe-core and Lightning CSS tools. Next also includes the license for its compiled @vercel/og module. Simplify makes no changes to these vendor files. Check the [MPL distribution guidance](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) before shipping covered binaries or modified sources.
+- The 14 LGPL or mixed LGPL entries are optional sharp/libvips platform builds used on the server. They are excluded from the browser distribution. Retain native binary notices, review corresponding source availability, relinking and platform-specific dependencies before any binary or container redistribution.
+
+The technical review covers these dependencies and the current packaging. It grants no rights to university materials, branding or data. Provider contracts, applicable law and the actual deployment remain separate launch decisions.

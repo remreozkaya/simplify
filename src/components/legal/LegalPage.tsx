@@ -57,7 +57,7 @@ export default function LegalPage({ document, sourceDates }: { document: LegalDo
               const item = provider as typeof legalConfig.hosting;
               return <p key={String(label)} className="text-sm leading-7">{String(label)}: {item.name ?? copy.missing} · {tr ? 'İşleme/erişim konumları' : 'Processing/access locations'}: {item.locations ?? copy.missing}</p>;
             })}
-            <p className="text-sm leading-7">{legalConfig.transferDisclosure[language] ?? (tr ? 'Supabase projesinin bölgesi, alt işleyenleri ve yabancı destek erişimi; barındırma ve e-posta konumları henüz doğrulanmadı. Yurt dışı aktarımın gerçekleşip gerçekleşmediği ve varsa KVKK m.9 mekanizması yayın öncesi belirlenmelidir. Genel sağlayıcı koşulları veya toplu rıza bu incelemenin yerine geçmez.' : 'Supabase project region, subprocessors and foreign support access, and hosting/email locations are unverified. Before launch determine whether overseas transfer occurs and, if so, its KVKK Article 9 mechanism. Generic provider terms or blanket consent do not replace this assessment.')}</p>
+            <p className="text-sm leading-7">{legalConfig.transferDisclosure[language] ?? (tr ? 'Supabase’in birincil veritabanı Frankfurt’ta (Almanya). Diğer hizmet sağlayıcıların konumları, alt işleyenler, yurt dışından destek erişimi ve KVKK m.9 kapsamındaki aktarım mekanizması yayın öncesinde doğrulanmalıdır. Genel sağlayıcı koşulları veya toplu rıza bu incelemenin yerine geçmez.' : 'The primary Supabase database is in Frankfurt, Germany. Other provider locations, subprocessors, foreign support access and the applicable KVKK Article 9 transfer mechanism still require review before launch. Generic provider terms or blanket consent do not replace this assessment.')}</p>
           </section>
           <section className="space-y-3"><h2 className="text-lg font-semibold leading-7 text-slate-950 dark:text-white">{tr ? 'Sunucu kayıtlarının saklanması' : 'Server record retention'}</h2>
             {(['account', 'logs', 'requests', 'backups'] as const).map((key, index) => <p key={key} className="text-sm leading-7">{(tr ? ['Hesap/profil', 'Teknik günlükler', 'Veri başvuruları', 'Yedekler'] : ['Account/profile', 'Technical logs', 'Privacy requests', 'Backups'])[index]}: {legalConfig.retention[key][language] ?? copy.missing}</p>)}
@@ -68,6 +68,9 @@ export default function LegalPage({ document, sourceDates }: { document: LegalDo
           <PrivacyControls />
         </>}
         {document === 'terms' && <p className="text-sm leading-7">{tr ? 'Program seçici görüntüsü' : 'Program selector snapshot'}: {sourceDates.catalog} · {tr ? 'Denklik görüntüsü' : 'Equivalence snapshot'}: {sourceDates.equivalences}. <a href="https://obs.itu.edu.tr/public/DersPlan/" rel="noreferrer" className="text-blue-700 underline dark:text-blue-300">İTÜ OBS</a></p>}
+        {document === 'terms' && <a className="block text-sm underline" href="/legal/third-party-notices.txt">
+          {tr ? 'Üçüncü taraf yazılım ve yazı tipi lisansları' : 'Third-party software and font licenses'}
+        </a>}
         <nav className="flex flex-wrap gap-4 border-t border-slate-200 pt-4 text-sm dark:border-slate-700" aria-label={copy.settings}>{(['privacy', 'storage', 'terms', 'requests'] as const).filter(key => key !== document).map(key => <Link key={key} href={`/legal/${key}`} className="inline-flex min-h-11 items-center text-blue-700 underline decoration-blue-300 underline-offset-4 hover:decoration-current dark:text-blue-300">{copy.titles[key]}</Link>)}</nav>
       </article>
     </PageShell>

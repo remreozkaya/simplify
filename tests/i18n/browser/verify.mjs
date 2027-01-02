@@ -20,6 +20,13 @@ const baseUrl = process.env.BROWSER_BASE_URL || 'http://127.0.0.1:3122';
   assert.equal(first.headers()["x-frame-options"], "DENY");
   assert.match(first.headers()["cache-control"], /no-store/);
   assert.equal((await page.request.put(baseUrl + "/api/academic-records", {headers:{Origin:"https://foreign.invalid"}})).status(), 403);
+  const credits = await page.request.get(baseUrl + "/legal/third-party-notices.txt", { maxRedirects: 0 });
+  assert.equal(credits.status(), 200);
+  assert.match(credits.headers()["content-type"], /^text\/plain/);
+  const notices = await credits.text();
+  for (const label of ["SIL OPEN FONT LICENSE", "@dnd-kit/core", "Meta Platforms", "Vercel", "caniuse-lite"]) {
+    assert.ok(notices.includes(label), label);
+  }
   const health = await page.request.get(`${baseUrl}/api/health`, { maxRedirects: 0 });
   assert.equal(health.status(), 200);
   assert.deepEqual(await health.json(), { status: 'ok' });
