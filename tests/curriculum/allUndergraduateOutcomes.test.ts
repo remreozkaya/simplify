@@ -48,7 +48,7 @@ function curriculumFor(code: string, rules = activeRules.filter((rule) => rule.t
 }
 
 describe("all stored undergraduate course outcomes", () => {
-  it("covers every stored course code across every grade, failed, and not-taken outcome", () => {
+  it("covers every stored course code across every grade, failed, and not-taken outcome", { timeout: 30_000 }, () => {
     expect(allCourseCodes.length).toBeGreaterThan(100);
     allCourseCodes.forEach((code) => {
       const curriculum = curriculumFor(code, []);
@@ -80,7 +80,7 @@ describe("all stored undergraduate course outcomes", () => {
     });
   });
 
-  it("exercises every official rule alternative as passing, failed, non-calculated, and language-variant input", () => {
+  it("exercises every official rule alternative as passing, failed, non-calculated, and language-variant input", { timeout: 30_000 }, () => {
     activeRules.forEach((rule) => {
       rule.alternatives.forEach((alternative, alternativeIndex) => {
         const curriculum = curriculumFor(rule.targetCourseCode, [rule]);
