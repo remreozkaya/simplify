@@ -29,10 +29,13 @@ function blocked(request: NextRequest) {
       seen.add(key);
     }
   }
-  // Opt in only behind a sole trusted ingress that replaces this header.
-  const ip = request.headers.get("x-simplify-client-ip");
-  if (process.env.TRUST_SIMPLIFY_INGRESS === "1" && ip && isIP(ip) &&
-      (write || callback) && !allowNetwork(ip)) {
+  if (!write && !callback) return;
+  // Only trust the platform header on Vercel. Never fall back to a client header.
+  const ip = process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production"
+    ? request.headers.get("x-vercel-forwarded-for")
+    : process.env.TRUST_SIMPLIFY_INGRESS === "1"
+      ? request.headers.get("x-simplify-client-ip") : null;
+  if (ip && isIP(ip) && !allowNetwork(ip)) {
     securityEvent("limited");
     return new NextResponse(null, { status: 429, headers: { "Retry-After": "60" } });
   }
